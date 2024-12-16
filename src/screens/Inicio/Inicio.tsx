@@ -1,0 +1,118 @@
+import { StyleSheet, Text, View } from 'react-native'
+import React, { useState } from 'react'
+import LayoutHeader from '@/src/Layouts/LoginLayout/LayoutHeader/LayoutHeader'
+import { tw } from '@/lib'
+import { ScrollView } from 'react-native-gesture-handler'
+import Subheader from '@/src/Layouts/LoginLayout/LayoutHeader/Subheader'
+import ArrowSign from '@/src/Icons/ArrowSign'
+import Cards from '@/src/Components/Cards/Cards'
+import FireExtinguisher from '@/src/Icons/FireExtinguisher'
+import Store from '@/src/Icons/Store'
+import Paid from '@/src/Icons/Paid'
+import { colorpallet } from '@/src/Components/color/color'
+
+const Inicio = () => {
+    
+    const [directAccess, setDirectAccess] = useState([{
+        id:1,
+        name: `Rutas`,
+        image: <ArrowSign color={'#1A5E9C'} />
+    },
+    {
+        id:2,
+        name: `EXTINTORES DE PRÉSTAMO`,
+        image: <FireExtinguisher color={'#D9D9D9'} color1='#1A5E9C' />
+    },
+    {id:3,
+        name: `ALMACÉN`,
+        image: <Store color={'#1A5E9C'} />
+    },
+    {
+        id:4,
+        name: `COBROS
+REALIZADOS`,
+        image: <Paid color={'#D9D9D9'} color1='#1A5E9C' />
+    }])
+
+
+
+    return (
+        <><LayoutHeader text='Inicio' /><Subheader />
+        <ScrollView scrollToOverflowEnabled contentContainerStyle={tw`flex-grow-1 w-full items-center justify-start`}>
+
+            <View style={[tw`flex-grow-1  w-full items-center justify-start border-t rounded-t-2xl `]}>
+                <View style={tw`flex w-full items-center justify-start pt-4 `}>
+                    <Text style={tw`text-black font-bold text-lg`}> Accesos Directos</Text>
+
+                </View>
+
+                <View style={tw`flex w-full flex-row items-start justify-around flex-wrap pt-4 gap-2  `}>
+                    {directAccess.map((s, t) => {
+                        return (
+                            <View style={tw`flex my-4 `}>
+                                <Cards key={s.id} image={s.image} name={s.name.toUpperCase()} type='Image' />
+                            </View>
+
+
+                        )
+                    })}
+                </View>
+                <View style={tw`flex w-full items-center justify-between my-2`}>
+                    <View style={tw`flex-grow-1 w-[350px] bg-white rounded-lg border-black shadow-lg gap-8`}>
+                        <Text style={tw`text-black font-bold text-xl pt-2 px-2`}>Extintores Procesados</Text>
+
+                        <View style={tw`flex flex-col w-full items-start justify-around pt-2 gap-4`}>
+                            <View style={tw`flex flex-row w-full px-4`}>
+                                <View style={tw`flex w-1/2 items-start justify-center`}>
+                                    <Text style={tw`font-bold text-lg`}>Inspecciones</Text>
+                                </View>
+
+                                <View style={tw`flex w-1/2 bg-[${colorpallet.orange}] items-center justify-center rounded-lg`}>
+                                    <Text style={tw`text-white font-bold`}>10 extintores</Text>
+                                </View>
+                            </View>
+                            <View style={tw`flex flex-row w-full px-4`}>
+                                <View style={tw`flex w-1/2 items-start justify-center`}>
+                                    <Text style={tw`font-bold text-lg`}>Instalaciones</Text>
+                                </View>
+
+                                <View style={tw`flex w-1/2 bg-[${colorpallet.orange}] items-center justify-center rounded-lg`}>
+                                    <Text style={tw`text-white font-bold`}>0 extintores</Text>
+                                </View>
+                            </View>
+                            <View style={tw`flex flex-row w-full px-4`}>
+                                <View style={tw`flex w-1/2 items-start justify-center`}>
+                                    <Text style={tw`font-bold text-lg`}>Recolecciones</Text>
+                                </View>
+
+                                <View style={tw`flex w-1/2 bg-[${colorpallet.orange}] items-center justify-center rounded-lg`}>
+                                    <Text style={tw`text-white font-bold`}>15 extintores</Text>
+                                </View>
+                            </View>
+                            <View style={tw`flex flex-row w-full px-4`}>
+                                <View style={tw`flex w-1/2 items-start justify-center`}>
+                                    <Text style={tw`font-bold text-lg`}>Entregas</Text>
+                                </View>
+
+                                <View style={tw`flex w-1/2 bg-[${colorpallet.orange}] items-center justify-center rounded-lg`}>
+                                    <Text style={tw`text-white font-bold`}>8 extintores</Text>
+                                </View>
+                            </View>
+                        </View>
+                    </View>
+                </View>
+
+
+
+            </View>
+
+        </ScrollView></>
+
+
+
+    )
+}
+
+export default Inicio
+
+const styles = StyleSheet.create({})

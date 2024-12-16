@@ -1,0 +1,32 @@
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import React, { ReactNode } from 'react'
+import { tw } from '@/lib'
+import { colorpallet } from '../color/color'
+
+
+interface Props {
+    image?: ReactNode,
+    name?: string,
+    type: 'Image'| 'Source',
+    children?: ReactNode
+}
+
+const Cards = ({ image, name, type, children }: Props) => {
+    return (
+        <TouchableOpacity style={tw`flex w-[150px] h-[150px] bg-white rounded-lg  border-black shadow-lg`}>
+            {/* Your content here */}
+            {type === 'Image' ? <View style={tw`flex-1 w-full items-center justify-center`}>
+                {image && image}
+                <Text style={tw`font-bold text-[${colorpallet.primary}]`} >{name}</Text>
+
+
+
+            </View> : children}
+        </TouchableOpacity>
+
+    )
+}
+
+export default Cards
+
+const styles = StyleSheet.create({})
