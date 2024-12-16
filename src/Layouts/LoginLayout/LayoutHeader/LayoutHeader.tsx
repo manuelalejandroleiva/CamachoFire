@@ -12,22 +12,25 @@ import ArrowBack from '@/src/Icons/ArrowBack'
 interface Props {
   text: string,
   children?: ReactNode,
-  leftIcon?:ReactNode,
-  
-  rightIcon?:ReactNode
+  leftIcon?: ReactNode,
+
+  rightIcon?: ReactNode
 }
 
-const LayoutHeader = ({ text, children,rightIcon,leftIcon }: Props) => {
+const LayoutHeader = ({ text, children, rightIcon, leftIcon }: Props) => {
   return (
     <View style={tw`flex w-full items-center justify-between`}>
       <View style={tw`flex flex-row w-full bg-[${colorpallet.primary}] h-[100px] items-center justify-between px-4 pt-4`}>
         {leftIcon}
         <View style={tw`flex-grow items-start justify-start px-8 pt-3`}>
-          <Text style={tw`font-bold text-lg text-white px-2`}>{text && text}</Text>
+          <Text style={tw`font-bold text-3xl text-white px-2`}>{text && text}</Text>
         </View>
         {rightIcon}
       </View>
-      {children}
+      <View style={tw`flex-grow-1 w-full bg-[${colorpallet.secondary}] `}>
+        {children}
+      </View>
+
     </View>
 
 
