@@ -23,7 +23,7 @@ const LayoutHeader = ({ text, children,rightIcon,leftIcon }: Props) => {
       <View style={tw`flex flex-row w-full bg-[${colorpallet.primary}] h-[100px] items-center justify-between px-4 pt-4`}>
         {leftIcon}
         <View style={tw`flex-grow items-start justify-start px-8 pt-3`}>
-          <Text style={tw`font-bold text-lg text-white px-2`}>{text && text}</Text>
+          <Text style={tw`font-bold text-3xl text-white px-2`}>{text && text}</Text>
         </View>
         {rightIcon}
       </View>
