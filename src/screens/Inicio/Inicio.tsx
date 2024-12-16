@@ -66,7 +66,7 @@ REALIZADOS`,
                     <View style={tw`flex w-full flex-row items-start justify-around flex-wrap pt-4 gap-2  `}>
                         {directAccess.map((s, t) => {
                             return (
-                                <View key={s.id} style={tw`flex my-4 `}>
+                                <View  key={s.id} style={tw`flex my-4 `}>
                                     <Cards  image={s.image} name={s.name.toUpperCase()} type='Image' />
                                 </View>
 
