@@ -13,8 +13,11 @@ import { colorpallet } from '@/src/Components/color/color'
 import { navigates } from '@/RootNavigation'
 import Bell from '@/src/Icons/Bell'
 import HamburguerMenu from '@/src/Icons/HamburguerMenu'
+import useGoBack from '@/src/Hooks/GoBack'
 
 const Inicio = () => {
+
+    const { toggleDrawers } = useGoBack()
 
     const [directAccess, setDirectAccess] = useState([{
         id: 1,
@@ -45,7 +48,7 @@ REALIZADOS`,
 
             text='Inicio'
             leftIcon={
-                <TouchableOpacity onPress={() => { }} style={tw`flex flex-row items-center justify-between pt-4`}>
+                <TouchableOpacity onPress={toggleDrawers} style={tw`flex flex-row items-center justify-between pt-4`}>
                     <HamburguerMenu color='white' />
                 </TouchableOpacity>
             }
@@ -55,7 +58,7 @@ REALIZADOS`,
                     <Bell color='white' />
                 </TouchableOpacity>
             } /><Subheader />
-            <ScrollView scrollToOverflowEnabled contentContainerStyle={[tw`flex-grow-1 w-full items-center justify-start`,{zIndex:2}]}>
+            <ScrollView scrollToOverflowEnabled contentContainerStyle={[tw`flex-grow-1 w-full items-center justify-start`, { zIndex: 2 }]}>
 
                 <View style={[tw`flex-grow-1  w-full items-center justify-start border-t rounded-t-2xl `]}>
                     <View style={tw`flex w-full items-center justify-start pt-4 `}>
@@ -73,7 +76,7 @@ REALIZADOS`,
                         })}
                     </View>
 
-                    <View style={tw`flex w-full items-center justify-between my-2`}>
+                    <View style={tw`flex w-full items-center justify-between  `}>
                         <View style={tw`flex-grow-1 w-[350px] bg-white rounded-lg border-black shadow-lg gap-8`}>
                             <Text style={tw`text-black font-bold text-xl pt-2 px-2`}>Extintores Procesados</Text>
 

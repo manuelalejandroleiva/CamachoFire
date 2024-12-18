@@ -8,6 +8,11 @@ import { tw } from '@/lib';
 import Login from '../screens/Login/Login';
 import Inicio from '../screens/Inicio/Inicio';
 import Notificaciones from '../screens/Notificaciones/Notificaciones';
+import { useAppDispatch, useAppSelector } from '../Store/hooks';
+import { RootState } from '../Store/store';
+import { setRoute } from '../Store/Route.store';
+import { colorpallet } from '../Components/color/color';
+import { Avatar } from 'react-native-elements';
 
 
 
@@ -29,12 +34,26 @@ const CustomDrawerContent = (props: any) => {
 
 
             <DrawerItemList {...props} />
-            {/* <View style={tw`flex items-start justify-start mx-4 mt-4`}>
-                <Text style={[tw`font-bold text-[#00ACAC] text-md`]}>Configuración general</Text>
-                <Text style={tw` text-sm  pt-4`}>Tema oscuro</Text>
+            <View style={tw`flex flex-row w-full items-center justify-between mt-8`}>
+                <Avatar
+                    size={20}
+                    rounded
+                    containerStyle={[tw`w-[114px] h-[114px] pb-4 `, { zIndex: 15 }]}
+                    source={require('@/assets/img/camachologo.png')}
+
+                />
+
+                <View style={tw`flex  items-center justify-around `}>
+                    <Text style={tw` text-white text-lg uppercase mx-1 `}>grupo</Text>
+                    <Text style={tw`font-bold text-white text-xl uppercase mx-1 `}>Camacho Fire</Text>
+
+                </View>
 
 
-            </View> */}
+
+                
+
+            </View>
 
 
 
@@ -47,25 +66,29 @@ const Routes = () => {
     // const Stack = createStackNavigator();
 
     const Drawer = createDrawerNavigator();
-    // const dispatch = useAppDispatch()
-    // const data = useAppSelector((state: RootState) => state.RouteSlice);
+    const dispatch = useAppDispatch()
+    const data = useAppSelector((state: RootState) => state.RouteSlice);
 
-    // const handleSetRoute = (name: string) => {
+    const handleSetRoute = (name: string) => {
 
-    //     if (!data.routes.length) {
-    //         dispatch(
-    //             setRoute({ routes: [name] }));
-    //     } else {
-    //         dispatch(
-    //             setRoute({ routes: [...data.routes, name] }));
-    //     }
-    // };
+        if (!data.routes.length) {
+            dispatch(
+                setRoute({ routes: [name] }));
+        } else {
+            dispatch(
+                setRoute({ routes: [...data.routes, name] }));
+        }
+    };
 
     return (
-        <GestureHandlerRootView style={{ flex: 1 }} >
+        <GestureHandlerRootView style={tw`flex-1 bg-[${colorpallet.primary}]`} >
             <Drawer.Navigator initialRouteName="Login" screenOptions={{
                 swipeEdgeWidth: 0,
-            }} drawerContent={props => <CustomDrawerContent {...props} />} >
+                drawerStyle:{
+                    backgroundColor:colorpallet.primary,
+                    maxWidth:300
+                }
+            }}  drawerContent={props => <CustomDrawerContent {...props} />} >
 
 
 
@@ -82,9 +105,9 @@ const Routes = () => {
 
                 <Drawer.Screen name="Inicio" component={Inicio}
 
-                    // listeners={{
-                    //     focus: () => handleSetRoute('DFotografias')
-                    // }}
+                    listeners={{
+                        focus: () => handleSetRoute('Inicio')
+                    }}
                     options={{
                         headerShown: false,
                         drawerLabel: () => null, // Oculta el ítem en el drawer
@@ -95,9 +118,9 @@ const Routes = () => {
 
                 <Drawer.Screen name="Notificaciones" component={Notificaciones}
 
-                    // listeners={{
-                    //     focus: () => handleSetRoute('DFotografias')
-                    // }}
+                    listeners={{
+                        focus: () => handleSetRoute('Notificaciones')
+                    }}
                     options={{
                         headerShown: false,
                         drawerLabel: () => null, // Oculta el ítem en el drawer
