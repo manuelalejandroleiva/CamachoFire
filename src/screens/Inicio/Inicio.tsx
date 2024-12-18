@@ -21,24 +21,31 @@ const Inicio = () => {
 
     const [directAccess, setDirectAccess] = useState([{
         id: 1,
-        name: `Rutas`,
-        image: <ArrowSign color={'#1A5E9C'} />
+        name: `Ruta`,
+        image: <ArrowSign color={'#1A5E9C'} />,
+        route: `Ruta`
+
     },
     {
         id: 2,
         name: `EXTINTORES DE PRÉSTAMO`,
-        image: <FireExtinguisher color={'#D9D9D9'} color1='#1A5E9C' />
+        image: <FireExtinguisher color={'#D9D9D9'} color1='#1A5E9C' />,
+        route: 'Extintores de préstamo'
+
     },
     {
         id: 3,
         name: `ALMACÉN`,
-        image: <Store color={'#1A5E9C'} />
+        image: <Store color={'#1A5E9C'} />,
+        route: `Almacén`
+
     },
     {
         id: 4,
-        name: `COBROS
-REALIZADOS`,
-        image: <Paid color={'#D9D9D9'} color1='#1A5E9C' />
+        name: `COBROS REALIZADOS`,
+        image: <Paid color={'#D9D9D9'} color1='#1A5E9C' />,
+        route: `Cobros realizados`
+
     }])
 
 
@@ -70,7 +77,7 @@ REALIZADOS`,
                         {directAccess.map((s, t) => {
                             return (
                                 <View key={s.id} style={tw`flex my-4`}>
-                                    <Cards image={s.image} name={s.name.toUpperCase()} type='Image' />
+                                    <Cards image={s.image} name={s.name.toUpperCase()} type='Image' route={s.route} />
                                 </View>
                             )
                         })}

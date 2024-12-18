@@ -2,18 +2,25 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { ReactNode } from 'react'
 import { tw } from '@/lib'
 import { colorpallet } from '../color/color'
+import { navigates } from '@/RootNavigation'
 
 
 interface Props {
     image?: ReactNode,
     name?: string,
-    type: 'Image'| 'Source',
-    children?: ReactNode
+    type: 'Image' | 'Source',
+    children?: ReactNode,
+    route?:string,
+
 }
 
-const Cards = ({ image, name, type, children }: Props) => {
+const Cards = ({ image, name, type, children,route }: Props) => {
+
+    const PostLinks = () => {
+        navigates(route as string)
+    }
     return (
-        <TouchableOpacity style={tw`flex w-[150px] h-[150px] bg-white rounded-lg  border-black shadow-lg`}>
+        <TouchableOpacity style={tw`flex w-[150px] h-[150px] bg-white rounded-lg  border-black shadow-lg`} onPress={PostLinks}>
             {/* Your content here */}
             {type === 'Image' ? <View style={tw`flex-1 w-full items-center justify-center`}>
                 {image && image}

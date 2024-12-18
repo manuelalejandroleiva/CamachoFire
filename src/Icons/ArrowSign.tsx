@@ -5,18 +5,20 @@ import Svg, { Path, Circle, G } from "react-native-svg";
 
 
 interface Props{
-  color:string
+  color:string,
+  width?:number,
+  height?:number
 }
 
 
-const ArrowSign = ({color}:Props) => {
+const ArrowSign = ({color,width=64,height=64}:Props) => {
   return (
     <Svg
       
-    width="64"
-    height="64"
+    width={`${width}`}
+    height={`${height}`}
     fill="none"
-    viewBox="0 0 64 64"
+    viewBox={`0 0 ${width} ${height}`}
   >
     <Path
       fill={color}
