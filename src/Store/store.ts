@@ -1,5 +1,6 @@
 import { configureStore, ThunkAction, Action } from "@reduxjs/toolkit";
 import UserSlice from './user.store'
+import RouteSlice from './Route.store'
 
 
 
@@ -10,7 +11,8 @@ import UserSlice from './user.store'
  */
 export const store = configureStore({
   reducer: {
-    UserSlice
+    UserSlice,
+    RouteSlice
    
   },
   
