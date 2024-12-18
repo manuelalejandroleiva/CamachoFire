@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useMemo } from 'react'
 
 
@@ -13,6 +13,9 @@ import { RootState } from '../Store/store';
 import { setRoute } from '../Store/Route.store';
 import { colorpallet } from '../Components/color/color';
 import { Avatar } from 'react-native-elements';
+import Home from '../Icons/Home';
+import ArrowSign from '../Icons/ArrowSign';
+import Rutas from '../screens/Rutas/Rutas';
 
 
 
@@ -33,7 +36,7 @@ const CustomDrawerContent = (props: any) => {
         <DrawerContentScrollView {...props}>
 
 
-            <DrawerItemList {...props} />
+
             <View style={tw`flex flex-row w-full items-center justify-between mt-8`}>
                 <Avatar
                     size={20}
@@ -46,14 +49,37 @@ const CustomDrawerContent = (props: any) => {
                 <View style={tw`flex  items-center justify-around `}>
                     <Text style={tw` text-white text-lg uppercase mx-1 `}>grupo</Text>
                     <Text style={tw`font-bold text-white text-xl uppercase mx-1 `}>Camacho Fire</Text>
-
                 </View>
 
 
 
-                
+
 
             </View>
+
+            <DrawerItemList {...props} />
+
+            <View style={tw`flex flex-row w-full items-center justify-between mt-8`}>
+                <Avatar
+                    size={10}
+                    rounded
+                    containerStyle={[tw`w-[80px] h-[80px]  `, { zIndex: 15 }]}
+                    source={require('@/assets/img/account_circle.png')}
+
+                />
+
+                <View style={tw`flex  items-center justify-start `}>
+                    
+                    <Text style={tw`font-bold text-white text-lg uppercase mx-1 `}>Auxiliar Servicio 1</Text>
+                </View>
+
+
+
+
+
+            </View>
+
+
 
 
 
@@ -84,11 +110,11 @@ const Routes = () => {
         <GestureHandlerRootView style={tw`flex-1 bg-[${colorpallet.primary}]`} >
             <Drawer.Navigator initialRouteName="Login" screenOptions={{
                 swipeEdgeWidth: 0,
-                drawerStyle:{
-                    backgroundColor:colorpallet.primary,
-                    maxWidth:300
+                drawerStyle: {
+                    backgroundColor: colorpallet.primary,
+                    maxWidth: 300
                 }
-            }}  drawerContent={props => <CustomDrawerContent {...props} />} >
+            }} drawerContent={props => <CustomDrawerContent {...props} />} >
 
 
 
@@ -103,17 +129,24 @@ const Routes = () => {
 
 
 
-                <Drawer.Screen name="Inicio" component={Inicio}
-
+                <Drawer.Screen
+                    name="Inicio"
+                    component={Inicio}
                     listeners={{
-                        focus: () => handleSetRoute('Inicio')
+                        focus: () => handleSetRoute('Inicio'),
                     }}
                     options={{
                         headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                        drawerLabelStyle: {
+                            color: 'white'
+                        },
+                        drawerItemStyle: { marginVertical:8 },
+                        drawerIcon: () => <Home color='white' />,
 
-                    }} />
+
+                    }}
+                />
+
 
 
                 <Drawer.Screen name="Notificaciones" component={Notificaciones}
@@ -127,6 +160,153 @@ const Routes = () => {
                         drawerItemStyle: { display: 'none' }
 
                     }} />
+
+
+                <Drawer.Screen
+                    name="Ruta"
+                    component={Rutas}
+                    listeners={{
+                        focus: () => handleSetRoute('Ruta'),
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabelStyle: {
+                            color: 'white'
+                        },
+                        drawerItemStyle: { marginVertical:8 },
+                        drawerIcon: () => <Image source={require('@/assets/img/directions.png')} />,
+
+
+                    }}
+                />
+                <Drawer.Screen
+                    name="Extintores de préstamo"
+                    component={Inicio}
+                    listeners={{
+                        focus: () => handleSetRoute('Extintores de préstamo'),
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabelStyle: {
+                            color: 'white'
+                        },
+                        
+                        drawerIcon: () => <Image source={require('@/assets/img/fire_extinguisher.png')} />,
+
+
+                    }}
+                />
+
+
+                <Drawer.Screen
+                    name="Almacén"
+                    component={Inicio}
+                    listeners={{
+                        focus: () => handleSetRoute('Almacén'),
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabelStyle: {
+                            color: 'white'
+                        },
+                        drawerItemStyle: { marginVertical:8 },
+                        drawerIcon: () => <Image source={require('@/assets/img/warehouse.png')} />,
+
+
+                    }}
+                />
+                <Drawer.Screen
+                    name="Cobros realizados"
+                    component={Inicio}
+                    listeners={{
+                        focus: () => handleSetRoute('Cobros realizados'),
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabelStyle: {
+                            color: 'white'
+                        },
+                        drawerItemStyle: { marginVertical:8 },
+                        drawerIcon: () => <Image source={require('@/assets/img/monetization_on.png')} />,
+
+
+                    }}
+                />
+
+                <Drawer.Screen
+                    name="Preguntas frecuentes"
+                    component={Inicio}
+                    listeners={{
+                        focus: () => handleSetRoute('Preguntas frecuentes'),
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabelStyle: {
+                            color: 'white'
+                        },
+                        drawerItemStyle: { marginVertical:8 },
+                        drawerIcon: () => <Image source={require('@/assets/img/help.png')} />,
+
+
+                    }}
+                />
+
+
+                <Drawer.Screen
+                    name="Sincronizar"
+                    component={Inicio}
+                    listeners={{
+                        focus: () => handleSetRoute('Sincronizar'),
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabelStyle: {
+                            color: 'white'
+                        },
+                        
+                        drawerIcon: () => <Image source={require('@/assets/img/backup.png')} />,
+
+
+                    }}
+                />
+
+                <Drawer.Screen
+                    name="Acerca de..."
+                    component={Inicio}
+                    listeners={{
+                        focus: () => handleSetRoute('Acerca de...'),
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabelStyle: {
+                            color: 'white'
+                        },
+                        
+                        drawerIcon: () => <Image source={require('@/assets/img/info.png')} />,
+
+
+                    }}
+                />
+
+
+                <Drawer.Screen
+                    name="Cerrar sesión"
+                    component={Inicio}
+                    listeners={{
+                        focus: () => handleSetRoute('Cerrar sesión'),
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabelStyle: {
+                            color: 'white'
+                        },
+                        
+                        drawerIcon: () => <Image source={require('@/assets/img/logout.png')} />,
+
+
+                    }}
+                />
+
 
 
 
