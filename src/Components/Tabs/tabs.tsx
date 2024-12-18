@@ -2,7 +2,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import React, { useState,JSX } from 'react';
 import { TabView, SceneMap, TabBar } from 'react-native-tab-view';
 import { colorpallet } from '../color/color';
-import { tw } from '@/lib';
+
 
 interface ArrayLabel{
     key:string,
@@ -40,19 +40,5 @@ const Tabs = ({routes,firstRoute,secondRoute}:Props) => {
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  scene: {
-    flex: 1,
-    backgroundColor: 'white',
-    justifyContent: 'center', // Centra el contenido dentro del tab
-    alignItems: 'center',     // Centra el texto
-  },
-  text: {
-    color: 'black',
-    fontWeight: 'bold',
-    fontSize: 20,  // Puedes ajustar el tamaño según sea necesario
-  },
-});
 
 export default Tabs;
