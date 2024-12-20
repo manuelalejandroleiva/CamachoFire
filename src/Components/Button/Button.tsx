@@ -1,4 +1,4 @@
-import React from "react";
+import React, { ReactNode } from "react";
 import {
   TouchableOpacity,
   View,
@@ -25,7 +25,7 @@ export const CustomButton = (
       color?: string;
       text_color?: string;
       text: string;
-      icon?: boolean;
+      icon?: ReactNode;
     }
 ) => {
   useDeviceContext(tw);
@@ -45,7 +45,7 @@ export const CustomButton = (
       break;
 
     case "square":
-      btnStyle = tw`border border-[${color}] bg-[${color}] h-[49px] w-[150px] rounded-none `;
+      btnStyle = tw`border border-[${color}] bg-[${color}] h-[49px] w-full  `;
       textStyle = tw`text-base font-semibold text-white`;
       break;
       
@@ -93,7 +93,7 @@ export const CustomButton = (
 
         <View style={tw`flex w-full flex-row items-center justify-center    `}>
           <Text style={textStyle}>{props.text}</Text>
-          <View style={tw`flex items-end justify-end left-12 `}>
+          <View style={tw`flex items-start justify-start  `}>
             {props.icon }
           </View>
 
