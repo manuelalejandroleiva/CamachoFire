@@ -10,7 +10,7 @@ import Notificaciones from '@/src/screens/Notificaciones/Notificaciones'
 import ArrowBack from '@/src/Icons/ArrowBack'
 
 interface Props {
-  text: string,
+  text?: string,
   children?: ReactNode,
   leftIcon?: ReactNode,
 

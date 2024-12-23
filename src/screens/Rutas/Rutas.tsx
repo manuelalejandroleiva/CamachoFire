@@ -80,6 +80,17 @@ const Rutas = () => {
 
     ])
 
+    const handleNavigate = (id: number) => {
+        navigates('Sucursales', {
+            id_sucursal: id
+        })
+    }
+
+
+    const handleMenuAccion=(id:number)=>{
+        navigates('MenuAccion')
+    }
+
 
 
     const visited = () => (
@@ -108,13 +119,13 @@ const Rutas = () => {
             <ScrollView nestedScrollEnabled contentContainerStyle={tw`flex w-full  items-center justify-start`}>
                 {data.filter(x => x.type).map(s => {
                     return (
-                        <TouchableOpacity key={s.id} style={tw`flex-1 w-[350px]  bg-white rounded-lg items-center justify-start my-4  `}>
+                        <TouchableOpacity key={s.id} style={tw`flex-1 w-[350px]  bg-white rounded-lg items-center justify-start my-4  `} onPress={()=>handleMenuAccion(s.id)} >
                             <View style={tw`flex flex-row w-full items-start justify-start pt-2`}>
                                 <View style={tw`flex w-[300px]   px-4 `}>
                                     <Text style={tw`font-bold text-gray-600 text-lg uppercase`}>{s.title}</Text>
 
                                 </View>
-                                <TouchableOpacity style={tw`flex  items-end justify-end `}>
+                                <TouchableOpacity style={tw`flex  items-end justify-end `} onPress={() => handleNavigate(s.id)}>
 
                                     <Image source={require('@/assets/img/Details.png')} />
                                 </TouchableOpacity>
@@ -189,13 +200,13 @@ const Rutas = () => {
             <ScrollView nestedScrollEnabled contentContainerStyle={tw`flex w-full  items-center justify-start`}>
                 {data.filter(x => !x.type).map(s => {
                     return (
-                        <TouchableOpacity key={s.id} style={tw`flex-1 w-[350px]  bg-white rounded-lg items-center justify-start my-4  `}>
+                        <TouchableOpacity key={s.id} style={tw`flex-1 w-[350px]  bg-white rounded-lg items-center justify-start my-4  `} onPress={()=>handleMenuAccion(s.id)} >
                             <View style={tw`flex flex-row w-full items-start justify-start pt-2`}>
                                 <View style={tw`flex w-[300px]   px-4 `}>
                                     <Text style={tw`font-bold text-gray-600 text-lg uppercase`}>{s.title}</Text>
 
                                 </View>
-                                <TouchableOpacity style={tw`flex  items-end justify-end `}>
+                                <TouchableOpacity style={tw`flex  items-end justify-end `} onPress={() => handleNavigate(s.id)}>
 
                                     <Image source={require('@/assets/img/Details.png')} />
                                 </TouchableOpacity>

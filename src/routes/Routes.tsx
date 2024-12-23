@@ -16,6 +16,8 @@ import { Avatar } from 'react-native-elements';
 import Home from '../Icons/Home';
 import ArrowSign from '../Icons/ArrowSign';
 import Rutas from '../screens/Rutas/Rutas';
+import Sucursales from '../screens/Sucursales/Sucursales';
+import MenuAccion from '../screens/Menu/MenuAccion';
 
 
 
@@ -69,7 +71,7 @@ const CustomDrawerContent = (props: any) => {
                 />
 
                 <View style={tw`flex  items-center justify-start `}>
-                    
+
                     <Text style={tw`font-bold text-white text-lg uppercase mx-1 `}>Auxiliar Servicio 1</Text>
                 </View>
 
@@ -140,7 +142,7 @@ const Routes = () => {
                         drawerLabelStyle: {
                             color: 'white'
                         },
-                        drawerItemStyle: { marginVertical:8 },
+                        drawerItemStyle: { marginVertical: 8 },
                         drawerIcon: () => <Home color='white' />,
 
 
@@ -173,7 +175,7 @@ const Routes = () => {
                         drawerLabelStyle: {
                             color: 'white'
                         },
-                        drawerItemStyle: { marginVertical:8 },
+                        drawerItemStyle: { marginVertical: 8 },
                         drawerIcon: () => <Image source={require('@/assets/img/directions.png')} />,
 
 
@@ -190,7 +192,7 @@ const Routes = () => {
                         drawerLabelStyle: {
                             color: 'white'
                         },
-                        
+
                         drawerIcon: () => <Image source={require('@/assets/img/fire_extinguisher.png')} />,
 
 
@@ -209,7 +211,7 @@ const Routes = () => {
                         drawerLabelStyle: {
                             color: 'white'
                         },
-                        drawerItemStyle: { marginVertical:8 },
+                        drawerItemStyle: { marginVertical: 8 },
                         drawerIcon: () => <Image source={require('@/assets/img/warehouse.png')} />,
 
 
@@ -226,7 +228,7 @@ const Routes = () => {
                         drawerLabelStyle: {
                             color: 'white'
                         },
-                        drawerItemStyle: { marginVertical:8 },
+                        drawerItemStyle: { marginVertical: 8 },
                         drawerIcon: () => <Image source={require('@/assets/img/monetization_on.png')} />,
 
 
@@ -244,7 +246,7 @@ const Routes = () => {
                         drawerLabelStyle: {
                             color: 'white'
                         },
-                        drawerItemStyle: { marginVertical:8 },
+                        drawerItemStyle: { marginVertical: 8 },
                         drawerIcon: () => <Image source={require('@/assets/img/help.png')} />,
 
 
@@ -263,7 +265,7 @@ const Routes = () => {
                         drawerLabelStyle: {
                             color: 'white'
                         },
-                        
+
                         drawerIcon: () => <Image source={require('@/assets/img/backup.png')} />,
 
 
@@ -281,7 +283,7 @@ const Routes = () => {
                         drawerLabelStyle: {
                             color: 'white'
                         },
-                        
+
                         drawerIcon: () => <Image source={require('@/assets/img/info.png')} />,
 
 
@@ -300,12 +302,38 @@ const Routes = () => {
                         drawerLabelStyle: {
                             color: 'white'
                         },
-                        
+
                         drawerIcon: () => <Image source={require('@/assets/img/logout.png')} />,
 
 
                     }}
                 />
+
+
+                <Drawer.Screen name="Sucursales" component={Sucursales}
+
+                    listeners={{
+                        focus: () => handleSetRoute('Sucursales')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
+                <Drawer.Screen name="MenuAccion" component={MenuAccion}
+
+                    listeners={{
+                        focus: () => handleSetRoute('MenuAccion')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
 
 
 

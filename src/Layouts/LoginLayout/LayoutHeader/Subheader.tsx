@@ -2,16 +2,26 @@ import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
 import { tw } from '@/lib'
 import { colorpallet } from '@/src/Components/color/color'
+interface Props {
+    title?: string,
+    group?: string
+    total?: number
+}
 
-const Subheader = () => {
+const Subheader = ({ title, group, total }: Props) => {
     const date = new Date()
     const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
     //@ts-ignore
     const formatteddate = date.toLocaleDateString('es-ES', opciones)
     return (
-        <View style={[tw`flex w-full min-h-[150px] bg-[${colorpallet.primary}] items-start justify-center border-b border-white rounded-b-xl`,{zIndex:0}]}>
-            <Text style={tw`text-white font-bold text-2xl px-6`}>Hola Manuel</Text>
-            <Text style={tw`text-white font-semibold text-lg px-6`}>{formatteddate}</Text>
+        <View style={[tw`flex w-full min-h-[150px] bg-[${colorpallet.primary}] items-start justify-center border-b border-white rounded-b-xl`, { zIndex: 0 }]}>
+            {title ? <View style={tw`flex w-full items-start justify-start`}>
+                <Text style={tw`text-white font-bold text-2xl px-6`}>{title}</Text>
+
+                <Text style={tw`text-white  text-lg px-6`}>{group}</Text>
+                <Text style={tw`text-white  text-lg px-6`}>Total de extintores en la sucursal:{total}</Text>
+            </View> : <><Text style={tw`text-white font-bold text-2xl px-6`}>Hola Manuel</Text><Text style={tw`text-white font-semibold text-lg px-6`}>{formatteddate}</Text></>}
+
         </View>
 
     )
