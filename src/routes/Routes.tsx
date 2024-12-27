@@ -18,6 +18,10 @@ import ArrowSign from '../Icons/ArrowSign';
 import Rutas from '../screens/Rutas/Rutas';
 import Sucursales from '../screens/Sucursales/Sucursales';
 import MenuAccion from '../screens/Menu/MenuAccion';
+import RutasGenerales from '../screens/Rutas/RutasGenerales';
+import Geolocation from '../screens/Geolocation/Geolocation';
+import Extintores from '../screens/ExtintoresPrestamos/Extintores';
+import Reporteador from '../screens/Reporteador/Reporteador';
 
 
 
@@ -72,7 +76,7 @@ const CustomDrawerContent = (props: any) => {
 
                 <View style={tw`flex  items-center justify-start `}>
 
-                    <Text style={tw`font-bold text-white text-lg uppercase mx-1 `}>Auxiliar Servicio 1</Text>
+                    <Text style={tw`font-bold text-white text-lg uppercase mx-1 `}>Nombre Apellido</Text>
                 </View>
 
 
@@ -148,6 +152,23 @@ const Routes = () => {
 
                     }}
                 />
+                <Drawer.Screen
+                    name="Catálogo de clientes"
+                    component={Rutas}
+                    listeners={{
+                        focus: () => handleSetRoute('Catálogo de clientes'),
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabelStyle: {
+                            color: 'white'
+                        },
+                        drawerItemStyle: { marginVertical: 8 },
+                        drawerIcon: () => <Image source={require('@/assets/img/directions.png')} />,
+
+
+                    }}
+                />
 
 
 
@@ -166,7 +187,7 @@ const Routes = () => {
 
                 <Drawer.Screen
                     name="Ruta"
-                    component={Rutas}
+                    component={RutasGenerales}
                     listeners={{
                         focus: () => handleSetRoute('Ruta'),
                     }}
@@ -181,7 +202,7 @@ const Routes = () => {
 
                     }}
                 />
-                <Drawer.Screen
+                {/* <Drawer.Screen
                     name="Extintores de préstamo"
                     component={Inicio}
                     listeners={{
@@ -197,14 +218,14 @@ const Routes = () => {
 
 
                     }}
-                />
+                /> */}
 
 
                 <Drawer.Screen
-                    name="Almacén"
+                    name="Órdenes de servicio"
                     component={Inicio}
                     listeners={{
-                        focus: () => handleSetRoute('Almacén'),
+                        focus: () => handleSetRoute('Órdenes de servicio'),
                     }}
                     options={{
                         headerShown: false,
@@ -218,7 +239,7 @@ const Routes = () => {
                     }}
                 />
                 <Drawer.Screen
-                    name="Cobros realizados"
+                    name="Reportes de inspección"
                     component={Inicio}
                     listeners={{
                         focus: () => handleSetRoute('Cobros realizados'),
@@ -230,6 +251,57 @@ const Routes = () => {
                         },
                         drawerItemStyle: { marginVertical: 8 },
                         drawerIcon: () => <Image source={require('@/assets/img/monetization_on.png')} />,
+
+
+                    }}
+                />
+                <Drawer.Screen
+                    name="Extintores de préstamo"
+                    component={Inicio}
+                    listeners={{
+                        focus: () => handleSetRoute('Extintores de préstamo'),
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabelStyle: {
+                            color: 'white'
+                        },
+                        drawerItemStyle: { marginVertical: 8 },
+                        drawerIcon: () => <Image source={require('@/assets/img/monetization_on.png')} />,
+
+
+                    }}
+                />
+                <Drawer.Screen
+                    name="Reporteador"
+                    component={Reporteador}
+                    listeners={{
+                        focus: () => handleSetRoute('Reporteador'),
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabelStyle: {
+                            color: 'white'
+                        },
+                        drawerItemStyle: { marginVertical: 8 },
+                        drawerIcon: () => <Image source={require('@/assets/img/monetization_on.png')} />,
+
+
+                    }}
+                />
+                <Drawer.Screen
+                    name="Sincronizar"
+                    component={Inicio}
+                    listeners={{
+                        focus: () => handleSetRoute('Sincronizar'),
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabelStyle: {
+                            color: 'white'
+                        },
+
+                        drawerIcon: () => <Image source={require('@/assets/img/backup.png')} />,
 
 
                     }}
@@ -254,23 +326,7 @@ const Routes = () => {
                 />
 
 
-                <Drawer.Screen
-                    name="Sincronizar"
-                    component={Inicio}
-                    listeners={{
-                        focus: () => handleSetRoute('Sincronizar'),
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabelStyle: {
-                            color: 'white'
-                        },
 
-                        drawerIcon: () => <Image source={require('@/assets/img/backup.png')} />,
-
-
-                    }}
-                />
 
                 <Drawer.Screen
                     name="Acerca de..."
@@ -334,6 +390,46 @@ const Routes = () => {
                         drawerItemStyle: { display: 'none' }
 
                     }} />
+
+
+
+                <Drawer.Screen name="RutasAccion" component={Rutas}
+
+                    listeners={{
+                        focus: () => handleSetRoute('RutasAccion')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
+                <Drawer.Screen name="GeoLocation" component={Geolocation}
+
+                    listeners={{
+                        focus: () => handleSetRoute('GeoLocation')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+                <Drawer.Screen name="ExtintoresPrestamos" component={Extintores}
+
+                    listeners={{
+                        focus: () => handleSetRoute('ExtintoresPrestamos')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
 
 
 

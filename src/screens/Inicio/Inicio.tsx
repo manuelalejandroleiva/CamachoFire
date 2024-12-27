@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useState } from 'react'
 import LayoutHeader from '@/src/Layouts/LoginLayout/LayoutHeader/LayoutHeader'
 import { tw } from '@/lib'
@@ -14,39 +14,58 @@ import { navigates } from '@/RootNavigation'
 import Bell from '@/src/Icons/Bell'
 import HamburguerMenu from '@/src/Icons/HamburguerMenu'
 import useGoBack from '@/src/Hooks/GoBack'
+import Person from '@/src/Icons/Person'
 
 const Inicio = () => {
 
     const { toggleDrawers } = useGoBack()
 
-    const [directAccess, setDirectAccess] = useState([{
-        id: 1,
-        name: `Ruta`,
-        image: <ArrowSign color={'#1A5E9C'} />,
-        route: `Ruta`
+    const [directAccess, setDirectAccess] = useState([
+        {
 
-    },
-    {
-        id: 2,
-        name: `EXTINTORES DE PRÉSTAMO`,
-        image: <FireExtinguisher color={'#D9D9D9'} color1='#1A5E9C' />,
-        route: 'Extintores de préstamo'
+            id: 0,
+            name: `CATÁLOGO DE CLIENTES`,
+            image: <Person />,
+            route: `Catalogos`
 
-    },
-    {
-        id: 3,
-        name: `ALMACÉN`,
-        image: <Store color={'#1A5E9C'} />,
-        route: `Almacén`
+        },
+        {
 
-    },
-    {
-        id: 4,
-        name: `COBROS REALIZADOS`,
-        image: <Paid color={'#D9D9D9'} color1='#1A5E9C' />,
-        route: `Cobros realizados`
+            id: 1,
+            name: `Ruta`,
+            image: <ArrowSign color={'#1A5E9C'} />,
+            route: `Ruta`
 
-    }])
+        },
+        {
+            id: 2,
+            name: `Ordenes de Servicio`,
+            image: <Image source={require('@/assets/img/Sheet.png')} />,
+            route: 'Ordenes de Servicio'
+
+        },
+        {
+            id: 3,
+            name: `Reporte de Inspeccion`,
+            image: <Image source={require('@/assets/img/Sheet.png')} />,
+            route: `Almacén`
+
+        },
+        {
+            id: 4,
+            name: `Extintores de Prestamo`,
+            image: <Image source={require('@/assets/img/fire_extinguisher.png')} />,
+
+            route: `ExtintoresPrestamos`
+
+        }, {
+            id: 5,
+            name: `Reporteador`,
+            image: <Image source={require('@/assets/img/stats-chart.png')} />,
+            route: `Reporteador`
+
+
+        }])
 
 
 

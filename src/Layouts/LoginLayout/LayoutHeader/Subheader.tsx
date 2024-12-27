@@ -4,11 +4,12 @@ import { tw } from '@/lib'
 import { colorpallet } from '@/src/Components/color/color'
 interface Props {
     title?: string,
-    group?: string
+    group?: string,
+    motivo?:string
     total?: number
 }
 
-const Subheader = ({ title, group, total }: Props) => {
+const Subheader = ({ title, group, total,motivo }: Props) => {
     const date = new Date()
     const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
     //@ts-ignore
@@ -19,8 +20,10 @@ const Subheader = ({ title, group, total }: Props) => {
                 <Text style={tw`text-white font-bold text-2xl px-6`}>{title}</Text>
 
                 <Text style={tw`text-white  text-lg px-6`}>{group}</Text>
+                {motivo && <Text style={tw`text-white  text-lg px-6`}>Motivo de Visita:{motivo}</Text>}
                 <Text style={tw`text-white  text-lg px-6`}>Total de extintores en la sucursal:{total}</Text>
-            </View> : <><Text style={tw`text-white font-bold text-2xl px-6`}>Hola Manuel</Text><Text style={tw`text-white font-semibold text-lg px-6`}>{formatteddate}</Text></>}
+            </View> :
+                <><Text style={tw`text-white font-bold text-2xl px-6`}>Hola Manuel</Text><Text style={tw`text-white font-semibold text-lg px-6`}>{formatteddate}</Text></>}
 
         </View>
 

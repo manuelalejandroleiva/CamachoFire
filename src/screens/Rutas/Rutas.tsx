@@ -10,6 +10,9 @@ import Tabs from '@/src/Components/Tabs/tabs'
 import { ScrollView } from 'react-native-gesture-handler'
 import { colorpallet } from '@/src/Components/color/color'
 import { CustomButton as Button } from '@/src/Components/Button/Button'
+import { useAppSelector } from '@/src/Store/hooks'
+import { RootState } from '@/src/Store/store'
+import ArrowBack from '@/src/Icons/ArrowBack'
 
 
 interface Data {
@@ -25,16 +28,17 @@ interface Data {
     deadtime?: string
 }
 const Rutas = () => {
-    const { toggleDrawers } = useGoBack()
+    const { handlegoBack } = useGoBack()
+    const { route } = useAppSelector((state: RootState) => state.RouteGeneral);
 
     const [data, setData] = useState<Data[]>([
         {
             id: 1,
-            title: 'RE22-0001',
-            client: 'Grupo Camacho - Chihuahua',
-            motive: 'Inspección',
+            title: 'E24-0001',
+            client: 'Grupo Camacho - Protección Industrial',
+            motive: 'Recolección',
             extintores: 5,
-            type: true,
+            type: false,
             prestamo: true,
             starttime: "8:10 a.m",
             deadtime: '8:30 a.m.',
@@ -57,7 +61,7 @@ const Rutas = () => {
             title: 'OS22-0001',
             client: 'Grupo Camacho - Chihuahua',
             motive: 'Inspección',
-            type: true,
+            type: false,
             extintores: 5,
             prestamo: true,
             timesuggested: "9:00 am",
@@ -87,7 +91,7 @@ const Rutas = () => {
     }
 
 
-    const handleMenuAccion=(id:number)=>{
+    const handleMenuAccion = (id: number) => {
         navigates('MenuAccion')
     }
 
@@ -95,31 +99,11 @@ const Rutas = () => {
 
     const visited = () => (
         <ScrollView nestedScrollEnabled contentContainerStyle={tw`flex w-full h-full items-center bg-[${colorpallet.secondary}]  justify-between`}>
-            <View style={tw`flex w-full min-h-[85px] items-center justify-around pt-2 border-b border-gray-300`} >
-
-                <Text style={tw`text-black text-lg font-bold `}>
-                    RUT22-0001 / 01 de enero de 2023
-                </Text>
-                <View style={tw`flex flex-row w-full items-center justify-around`}>
-
-                    <View style={tw`flex flex-row w-full w-1/2 items-center justify-center `}>
-                        <Text style={tw`text-gray-500 font-semibold`}>Taller:</Text>
-                        <Text style={tw`text-black font-semibold`}>Local</Text>
-
-                    </View>
-
-                    <View style={tw`flex flex-row w-full w-1/2 items-center justify-center `}>
-                        <Text style={tw`text-gray-500 font-semibold`}>Ruta Foranea:</Text>
-                        <Text style={tw`text-black font-semibold`}>Si</Text>
-
-                    </View>
-                </View>
-
-            </View>
+            
             <ScrollView nestedScrollEnabled contentContainerStyle={tw`flex w-full  items-center justify-start`}>
                 {data.filter(x => x.type).map(s => {
                     return (
-                        <TouchableOpacity key={s.id} style={tw`flex-1 w-[350px]  bg-white rounded-lg items-center justify-start my-4  `} onPress={()=>handleMenuAccion(s.id)} >
+                        <TouchableOpacity key={s.id} style={tw`flex-1 w-[350px]  bg-white rounded-lg items-center justify-start my-4  `} onPress={() => handleMenuAccion(s.id)} >
                             <View style={tw`flex flex-row w-full items-start justify-start pt-2`}>
                                 <View style={tw`flex w-[300px]   px-4 `}>
                                     <Text style={tw`font-bold text-gray-600 text-lg uppercase`}>{s.title}</Text>
@@ -136,8 +120,15 @@ const Rutas = () => {
                             <View style={tw`flex w-full items-start justify-start px-4 flex-wrap`}>
                                 <Text style={tw`text-gray-600 font-semibold text-lg `}> Cliente: {s.client}</Text>
                                 <Text style={tw`text-gray-600 font-semibold text-lg `}> Motivo: {s.motive}</Text>
-                                <Text style={tw`text-gray-600 font-semibold text-lg `}> Extintores: {s.extintores}</Text>
-                                <Text style={tw`text-gray-600 font-semibold text-lg `}> Préstamo: {s.prestamo ? `Si` : `No`}</Text>
+                                <View style={tw`flex flex-row w-full items-start justify-between`}>
+                                    <Text style={tw`text-gray-600 font-semibold text-lg `}> Extintores: {s.extintores}</Text>
+
+                                    <View style={tw`flex items-end justify-end`}>
+                                        <Text style={tw`text-gray-600 font-semibold text-lg `}> Préstamo: {s.prestamo ? `Si` : `No`}</Text>
+                                    </View>
+
+
+                                </View>
                                 <Text style={tw`text-gray-600 font-semibold text-lg `}> Hora de inicio: {s.starttime}</Text>
                                 <Text style={tw`text-gray-600 font-semibold text-lg `}> Hora de término: {s.deadtime}</Text>
 
@@ -176,31 +167,11 @@ const Rutas = () => {
 
     const nonevisited = () => (
         <ScrollView nestedScrollEnabled contentContainerStyle={tw`flex w-full h-full items-center bg-[${colorpallet.secondary}]  justify-between`}>
-            <View style={tw`flex w-full min-h-[85px] items-center justify-around pt-2 border-b border-gray-300`} >
 
-                <Text style={tw`text-black text-lg font-bold `}>
-                    RUT22-0001 / 01 de enero de 2023
-                </Text>
-                <View style={tw`flex flex-row w-full items-center justify-around`}>
-
-                    <View style={tw`flex flex-row w-full w-1/2 items-center justify-center `}>
-                        <Text style={tw`text-gray-500 font-semibold`}>Taller:</Text>
-                        <Text style={tw`text-black font-semibold`}>Local</Text>
-
-                    </View>
-
-                    <View style={tw`flex flex-row w-full w-1/2 items-center justify-center `}>
-                        <Text style={tw`text-gray-500 font-semibold`}>Ruta Foranea:</Text>
-                        <Text style={tw`text-black font-semibold`}>Si</Text>
-
-                    </View>
-                </View>
-
-            </View>
             <ScrollView nestedScrollEnabled contentContainerStyle={tw`flex w-full  items-center justify-start`}>
                 {data.filter(x => !x.type).map(s => {
                     return (
-                        <TouchableOpacity key={s.id} style={tw`flex-1 w-[350px]  bg-white rounded-lg items-center justify-start my-4  `} onPress={()=>handleMenuAccion(s.id)} >
+                        <TouchableOpacity key={s.id} style={tw`flex-1 w-[350px]  bg-white rounded-lg items-center justify-start my-4  `} onPress={() => handleMenuAccion(s.id)} >
                             <View style={tw`flex flex-row w-full items-start justify-start pt-2`}>
                                 <View style={tw`flex w-[300px]   px-4 `}>
                                     <Text style={tw`font-bold text-gray-600 text-lg uppercase`}>{s.title}</Text>
@@ -217,9 +188,18 @@ const Rutas = () => {
                             <View style={tw`flex w-full items-start justify-start px-4 flex-wrap`}>
                                 <Text style={tw`text-gray-600 font-semibold text-lg `}> Cliente: {s.client}</Text>
                                 <Text style={tw`text-gray-600 font-semibold text-lg `}> Motivo: {s.motive}</Text>
-                                <Text style={tw`text-gray-600 font-semibold text-lg `}> Extintores: {s.extintores}</Text>
-                                <Text style={tw`text-gray-600 font-semibold text-lg `}> Préstamo: {s.prestamo ? `Si` : `No`}</Text>
-                                <Text style={tw`text-gray-600 font-semibold text-lg `}> Hora sugerida: {s.timesuggested}</Text>
+
+                                <View style={tw`flex flex-row w-full items-start justify-between`}>
+                                    <Text style={tw`text-gray-600 font-semibold text-lg `}> Extintores: {s.extintores}</Text>
+
+                                    <View style={tw`flex items-end justify-end`}>
+                                        <Text style={tw`text-gray-600 font-semibold text-lg `}> Préstamo: {s.prestamo ? `Si` : `No`}</Text>
+                                    </View>
+
+
+                                </View>
+
+                                {/* <Text style={tw`text-gray-600 font-semibold text-lg `}> Hora sugerida: {s.timesuggested}</Text> */}
 
 
                             </View>
@@ -258,9 +238,9 @@ const Rutas = () => {
 
     return (
         <><LayoutHeader
-            text='Ruta'
-            leftIcon={<TouchableOpacity onPress={toggleDrawers} style={tw`flex flex-row items-center justify-between pt-4`}>
-                <HamburguerMenu color='white' />
+            text={route && route}
+            leftIcon={<TouchableOpacity style={tw`flex pt-2`} onPress={handlegoBack}>
+                <ArrowBack color='#D9D9D9' />
             </TouchableOpacity>}
 
             rightIcon={<TouchableOpacity style={tw`flex items-end justify-end pt-4`} onPress={() => { }}>

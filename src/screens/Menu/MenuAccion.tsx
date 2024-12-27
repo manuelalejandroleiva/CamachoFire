@@ -5,6 +5,9 @@ import ArrowBack from '@/src/Icons/ArrowBack'
 import { tw } from '@/lib'
 import useGoBack from '@/src/Hooks/GoBack'
 import Subheader from '@/src/Layouts/LoginLayout/LayoutHeader/Subheader'
+import { ScrollView } from 'react-native-gesture-handler'
+import { colorpallet } from '@/src/Components/color/color'
+import FireExtinguisher from '@/src/Icons/FireExtinguisher'
 
 const MenuAccion = () => {
     const { handlegoBack } = useGoBack()
@@ -19,11 +22,61 @@ const MenuAccion = () => {
             </TouchableOpacity>} />
 
             <Subheader
-            title='RE22-0001'
-            group='Grupo Camacho - Chihuahua'
-            total={5}
+                title='RE22-0001'
+                motivo='Recolección'
+                group='Grupo Camacho - Chihuahua'
+                total={5}
 
-            /></>
+            />
+
+            <ScrollView contentContainerStyle={tw`flex-grow w-full bg-[${colorpallet.secondary}] items-center justify-between`}>
+
+
+                <View style={tw`flex w-full items-center justify-around pt-4`}>
+                    <TouchableOpacity style={tw`flex flex-row w-[320px] h-[65px] bg-white rounded-lg items-center justify-evenly `}>
+                        <FireExtinguisher color1={colorpallet.primary} color={colorpallet.secondary} />
+                        <Text style={tw` font-bold text-lg text-[${colorpallet.primary}] `}>Extintores del cliente</Text>
+
+                    </TouchableOpacity>
+
+                    <TouchableOpacity style={tw`flex flex-row w-[320px] h-[65px] bg-white rounded-lg items-center justify-evenly my-3 `}>
+                        <Image source={require('@/assets/img/add_circle.png')} />
+                        <Text style={tw` font-bold text-lg text-[${colorpallet.primary}] `}>Nuevo extintor</Text>
+
+                    </TouchableOpacity>
+
+
+
+                    <TouchableOpacity style={tw`flex flex-row w-[320px] h-[65px] bg-white rounded-lg items-center justify-evenly my-2 `}>
+                        <Image source={require('@/assets/img/frame_inspect.png')} />
+                        <Text style={tw` font-bold text-lg text-[${colorpallet.primary}] `}>Inspeccion</Text>
+
+                    </TouchableOpacity>
+
+                    <TouchableOpacity style={tw`flex flex-row w-[320px] h-[65px] bg-white rounded-lg items-center justify-evenly my-2 `}>
+                        <Image source={require('@/assets/img/picture_as_pdf.png')} />
+                        <Text style={tw` font-bold text-lg text-[${colorpallet.primary}] `}>Reporte de Inspección</Text>
+
+                    </TouchableOpacity>
+                    <TouchableOpacity style={tw`flex flex-row w-[320px] h-[65px] bg-white rounded-lg items-center justify-evenly my-2 `}>
+                        <Image source={require('@/assets/img/construction.png')} />
+                        <Text style={tw` font-bold text-lg text-[${colorpallet.primary}] `}>Orden de servicio</Text>
+
+                    </TouchableOpacity>
+                    <TouchableOpacity style={tw`flex flex-row w-[320px] h-[65px] bg-white rounded-lg items-center justify-evenly my-2 `}>
+                        <Image source={require('@/assets/img/picture_as_pdf.png')} />
+                        <Text style={tw` font-bold text-lg text-[${colorpallet.primary}] `}>Reporte de la orden </Text>
+
+                    </TouchableOpacity>
+
+
+
+                </View>
+
+            </ScrollView>
+
+
+        </>
     )
 }
 

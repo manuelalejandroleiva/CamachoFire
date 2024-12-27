@@ -7,6 +7,7 @@ import useGoBack from '@/src/Hooks/GoBack'
 import Camera from '@/src/Icons/Camera'
 import { useRoute } from '@react-navigation/native'
 import { colorpallet } from '@/src/Components/color/color'
+import { navigates } from '@/RootNavigation'
 
 const Sucursales = () => {
     const { handlegoBack } = useGoBack()
@@ -46,7 +47,9 @@ const Sucursales = () => {
                             <Text style={tw` text-[${colorpallet.primary}] text-lg uppercase`}>Chihuahua</Text>
 
                         </View>
-                        <TouchableOpacity style={tw`flex  items-end justify-end `}>
+                        <TouchableOpacity style={tw`flex  items-end justify-end `} onPress={() => { 
+                            navigates('GeoLocation')
+                        }}>
                             <Image source={require('@/assets/img/Details.png')} />
                         </TouchableOpacity>
 
@@ -55,103 +58,98 @@ const Sucursales = () => {
                     <View style={tw`flex  w-full items-start justify-start pt-2 border border-gray-300    `}>
                         <View style={tw`flex w-full flex-row items-center justify-start`}>
                             <Text style={tw`text-gray-600 font-semibold text-lg `}> Dirección: </Text>
-                            <View style={tw`flex w-[250px] items-end justify-end text-wrap `}>
-                                <Text style={tw`text-gray-600 font-semibold text-lg `}> Calle 31 802 </Text>
 
-                            </View>
+                            <Text style={tw`text-gray-600 font-semibold text-lg `}> Calle 31 802 </Text>
+
                         </View>
 
                         <View style={tw`flex w-full flex-row items-center justify-start`}>
                             <Text style={tw`text-gray-600 font-semibold text-lg `}> Colonia: </Text>
-                            <View style={tw`flex w-[250px] items-end justify-end text-wrap `}>
-                                <Text style={tw`text-gray-600 font-semibold text-lg `}> Obrera</Text>
 
-                            </View>
+                            <Text style={tw`text-gray-600 font-semibold text-lg `}> Obrera</Text>
+
+
                         </View>
                         <View style={tw`flex w-full flex-row items-center justify-start`}>
                             <Text style={tw`text-gray-600 font-semibold text-lg `}> Codigo postal: </Text>
-                            <View style={tw`flex w-[200px] items-end justify-end text-wrap `}>
-                                <Text style={tw`text-gray-600 font-semibold text-lg `}> 31350</Text>
 
-                            </View>
+                            <Text style={tw`text-gray-600 font-semibold text-lg `}> 31350</Text>
+
+
                         </View>
                         <View style={tw`flex w-full flex-row items-center justify-start`}>
                             <Text style={tw`text-gray-600 font-semibold text-lg `}> Ciudad: </Text>
-                            <View style={tw`flex w-[260px] items-end justify-end text-wrap `}>
-                                <Text style={tw`text-gray-600 font-semibold text-lg `}> Chiuaua</Text>
 
-                            </View>
+                            <Text style={tw`text-gray-600 font-semibold text-lg `}> Chihuahua,Chihuhaua,Mexico</Text>
+
+
                         </View>
                     </View>
 
                     <View style={tw`flex  w-full items-start justify-start pt-2 border border-gray-300`}>
+
+                        <View style={tw`flex w-full items-center justify-center   px-4  border-gray-300 `}>
+                            <Text style={tw`font-bold text-[${colorpallet.primary}] text-lg `}>Contacto en Sucursal</Text>
+
+
+                        </View>
                         <View style={tw`flex w-full flex-row items-center justify-start`}>
                             <Text style={tw`text-gray-600 font-semibold text-lg `}> Contacto: </Text>
-                            <View style={tw`flex w-[250px] items-end justify-end text-wrap `}>
-                                <Text style={tw`text-gray-600 font-semibold text-lg `}> Nombre Apellido</Text>
 
-                            </View>
+                            <Text style={tw`text-gray-600 font-semibold text-lg `}> Nombre Apellido</Text>
+
+
                         </View>
                         <View style={tw`flex w-full flex-row items-center justify-start`}>
                             <Text style={tw`text-gray-600 font-semibold text-lg `}> Tipo de contacto: </Text>
-                            <View style={tw`flex w-[180px] items-end justify-end text-wrap `}>
-                                <Text style={tw`text-gray-600 font-semibold text-lg `}> Mostrador</Text>
 
-                            </View>
+                            <Text style={tw`text-gray-600 font-semibold text-lg `}> Mostrador</Text>
+
+
                         </View>
                         <View style={tw`flex w-full flex-row items-center justify-start`}>
                             <Text style={tw`text-gray-600 font-semibold text-lg `}> Telefono: </Text>
-                            <View style={tw`flex w-[250px] items-end justify-end text-wrap `}>
-                                <Text style={tw`text-gray-600 font-semibold text-lg underline `}> 6141234567</Text>
 
-                            </View>
+                            <Text style={tw`text-gray-600 font-semibold text-lg underline `}> 6141234567</Text>
+
+
                         </View>
                         <View style={tw`flex w-full flex-row items-center justify-start`}>
                             <Text style={tw`text-gray-600 font-semibold text-lg `}> Ext: </Text>
-                            <View style={tw`flex w-[290px] items-end justify-end text-wrap `}>
-                                <Text style={tw`text-gray-600 font-semibold text-lg `}> 01</Text>
 
-                            </View>
+                            <Text style={tw`text-gray-600 font-semibold text-lg `}> 01</Text>
+
+
                         </View>
                         <View style={tw`flex w-full flex-row items-center justify-start`}>
                             <Text style={tw`text-gray-600 font-semibold text-lg `}> Celular: </Text>
-                            <View style={tw`flex w-[270px] items-end justify-end text-wrap `}>
-                                <Text style={tw`text-gray-600 font-semibold text-lg underline `}> 6141234567</Text>
+                            <Text style={tw`text-gray-600 font-semibold text-lg underline `}> 6141234567</Text>
 
-                            </View>
+
                         </View>
                     </View>
 
                     <View style={tw`flex  w-full items-start justify-start pt-2 border border-gray-300`}>
+                        <View style={tw`flex w-full items-center justify-center    border-gray-300 `}>
+                            <Text style={tw`font-bold text-[${colorpallet.primary}] text-lg `}>Datos de Pago</Text>
+
+
+                        </View>
                         <View style={tw`flex w-full flex-row items-center justify-start`}>
                             <Text style={tw`text-gray-600 font-semibold text-lg `}> Forma de Pago: </Text>
-                            <View style={tw`flex w-[200px] items-end justify-end text-wrap `}>
-                                <Text style={tw`text-gray-600 font-semibold text-lg  `}> 01-Efectivo</Text>
 
-                            </View>
+                            <Text style={tw`text-gray-600 font-semibold text-lg  `}> 04-Tarjeta de crédito</Text>
+
+
                         </View>
-                        <View style={tw`flex w-full flex-row items-center justify-start`}>
+                        <View style={tw`flex w-full flex-row items-center justify-start flex-wrap`}>
                             <Text style={tw`text-gray-600 font-semibold text-lg `}> Metodo de Pago: </Text>
-                            <View style={tw`flex  items-end justify-end text-wrap `}>
-                                <Text style={tw`text-gray-600 font-semibold text-lg  `}> Pago en una exhibición</Text>
 
-                            </View>
+                            <Text style={tw`text-gray-600 font-semibold text-lg  `}> PUE-Pago en una sola exhibicion</Text>
+
+
                         </View>
-                        <View style={tw`flex w-full flex-row items-center justify-start`}>
-                            <Text style={tw`text-gray-600 font-semibold text-lg `}> Uso de CFDI: </Text>
-                            <View style={tw`flex w-[230px]  items-end justify-end text-wrap `}>
-                                <Text style={tw`text-gray-600 font-semibold text-lg  `}> Gastos en general</Text>
-
-                            </View>
-                        </View>
-                        <View style={tw`flex w-full flex-row items-center justify-start`}>
-                            <Text style={tw`text-gray-600 font-semibold text-lg `}> Documento: </Text>
-                            <View style={tw`flex w-[230px]  items-end justify-end text-wrap `}>
-                                <Text style={tw`text-gray-600 font-semibold text-lg  `}> Factura</Text>
-
-                            </View>
-                        </View>
-
+                       
                     </View>
 
 

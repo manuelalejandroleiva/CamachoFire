@@ -11,7 +11,7 @@ interface Props{
 const FireExtinguisher = ({color,color1}:Props) => {
     return (
         <Svg width="76" height="76" viewBox="0 0 76 76" fill="none">
-            <Mask id="mask0_1059_10404" maskUnits="userSpaceOnUse" x="0" y="0" width="76" height="76">
+            <Mask id="mask0_1059_10404" maskUnits="userSpaceOnUse" x="0" y="0" width="60" height="60">
                 <Rect width="76" height="76" fill={color} />
             </Mask>
             <G mask="url(#mask0_1059_10404)">
