@@ -22,6 +22,8 @@ import RutasGenerales from '../screens/Rutas/RutasGenerales';
 import Geolocation from '../screens/Geolocation/Geolocation';
 import Extintores from '../screens/ExtintoresPrestamos/Extintores';
 import Reporteador from '../screens/Reporteador/Reporteador';
+import ExtintoresClientes from '../screens/ExtintoresClientes/ExtintoresClientes';
+import Inspeccion from '../screens/Inspeccion/Inspeccion';
 
 
 
@@ -422,6 +424,32 @@ const Routes = () => {
 
                     listeners={{
                         focus: () => handleSetRoute('ExtintoresPrestamos')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
+                <Drawer.Screen name="ExtintoresCliente" component={ExtintoresClientes}
+
+                    listeners={{
+                        focus: () => handleSetRoute('ExtintoresCliente')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
+                <Drawer.Screen name="InspeccionCliente" component={Inspeccion}
+
+                    listeners={{
+                        focus: () => handleSetRoute('InspeccionCliente')
                     }}
                     options={{
                         headerShown: false,

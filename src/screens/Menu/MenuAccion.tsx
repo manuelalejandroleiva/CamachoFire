@@ -8,6 +8,7 @@ import Subheader from '@/src/Layouts/LoginLayout/LayoutHeader/Subheader'
 import { ScrollView } from 'react-native-gesture-handler'
 import { colorpallet } from '@/src/Components/color/color'
 import FireExtinguisher from '@/src/Icons/FireExtinguisher'
+import { navigates } from '@/RootNavigation'
 
 const MenuAccion = () => {
     const { handlegoBack } = useGoBack()
@@ -33,7 +34,8 @@ const MenuAccion = () => {
 
 
                 <View style={tw`flex w-full items-center justify-around pt-4`}>
-                    <TouchableOpacity style={tw`flex flex-row w-[320px] h-[65px] bg-white rounded-lg items-center justify-evenly `}>
+                    <TouchableOpacity style={tw`flex flex-row w-[320px] h-[65px] bg-white rounded-lg items-center justify-evenly `} onPress={() =>
+                        navigates('ExtintoresCliente')}>
                         <FireExtinguisher color1={colorpallet.primary} color={colorpallet.secondary} />
                         <Text style={tw` font-bold text-lg text-[${colorpallet.primary}] `}>Extintores del cliente</Text>
 
@@ -47,7 +49,8 @@ const MenuAccion = () => {
 
 
 
-                    <TouchableOpacity style={tw`flex flex-row w-[320px] h-[65px] bg-white rounded-lg items-center justify-evenly my-2 `}>
+                    <TouchableOpacity style={tw`flex flex-row w-[320px] h-[65px] bg-white rounded-lg items-center justify-evenly my-2 `}
+                        onPress={() => navigates('InspeccionCliente')}>
                         <Image source={require('@/assets/img/frame_inspect.png')} />
                         <Text style={tw` font-bold text-lg text-[${colorpallet.primary}] `}>Inspeccion</Text>
 
@@ -74,6 +77,22 @@ const MenuAccion = () => {
                 </View>
 
             </ScrollView>
+
+
+
+            <View style={tw`flex w-full items-center justify-center `}>
+                <Text style={tw`text-gray-600 `}>Visita iniciada el 02/01/2024 a las 9:00</Text>
+
+            </View>
+
+            <TouchableOpacity style={tw`flex flex-row w-full h-[50px] bg-[${colorpallet.green}] items-center justify-between`}>
+                <Image source={require('@/assets/img/double_arrow.png')} />
+                <View style={tw`flex w-full items-center justify-center pr-8`}>
+                    <Text style={tw`text-white font-bold uppercase`}>Iniciar VISITA</Text>
+                </View>
+
+
+            </TouchableOpacity>
 
 
         </>

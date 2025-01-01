@@ -24,7 +24,7 @@ const Cards = ({ image, name, type, children,route,width=150,height=150 }: Props
     return (
         <TouchableOpacity style={tw`flex w-[${width}px] h-[${height}px] bg-white rounded-lg  border-black shadow-lg`} onPress={PostLinks}>
             {/* Your content here */}
-            {type === 'Image' ? <View style={tw`flex-1 w-full items-center justify-center`}>
+            {type === 'Image' ? <View style={tw`flex-1 w-[140px] items-center justify-center`}>
                 {image && image}
                 <Text style={tw`font-bold text-[${colorpallet.primary}]`} >{name}</Text>
 
