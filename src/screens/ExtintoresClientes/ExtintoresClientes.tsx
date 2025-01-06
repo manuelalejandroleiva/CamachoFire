@@ -8,6 +8,9 @@ import Tabs from '@/src/Components/Tabs/tabs'
 import { ScrollView } from 'react-native-gesture-handler'
 import TextInput from '@/src/Components/TextInput/TextInput'
 import { colorpallet } from '@/src/Components/color/color'
+import { useAppDispatch } from '@/src/Store/hooks'
+import { setRouteGeneral } from '@/src/Store/RouteAppsGeneral'
+import { navigates } from '@/RootNavigation'
 
 
 interface Data {
@@ -25,6 +28,7 @@ interface Data {
 
 const ExtintoresClientes = () => {
     const { handlegoBack } = useGoBack()
+    const dispatch=useAppDispatch()
     const [data, setData] = useState<Data[]>([
 
         {
@@ -52,6 +56,11 @@ const ExtintoresClientes = () => {
 
 
     ])
+
+    const navigatesRouteDetallesExtintor=(s:Data)=>{
+        dispatch(setRouteGeneral({id:s.id,route:s.name}))
+        navigates('ExtintoresClienteDetalles')
+    }
     const showCliente = () => (
         <ScrollView nestedScrollEnabled contentContainerStyle={tw`flex-grow-1 w-full items-center justify-between`}>
             <View style={tw`flex flex-row  items-center justify-around px-8 border-b-1`}>
@@ -62,14 +71,14 @@ const ExtintoresClientes = () => {
                 </TouchableOpacity>
             </View>
             <View style={tw`flex-1 w-full   px-2 px-6 `}>
-                <Text style={tw`text-gray-400`}>Total de extintores:3</Text>
+                <Text style={tw`text-gray-400`}>Total de extintores:{data.filter(x => x.type === 'C').length}</Text>
 
 
             </View>
             <ScrollView nestedScrollEnabled contentContainerStyle={tw`flex-grow-1 w-full  items-center justify-between pt-4`}>
                 {data.filter(x => x.type === 'C').map(s => {
                     return (
-                        <TouchableOpacity key={s.id} style={tw`flex w-[350px] bg-white rounded-lg items-center justify-start my-4`}>
+                        <TouchableOpacity key={s.id} style={tw`flex w-[350px] bg-white rounded-lg items-center justify-start my-4`} onPress={()=>navigatesRouteDetallesExtintor(s)}>
                             <View style={tw`flex flex-row w-full items-start justify-start pt-2`}>
                                 <View style={tw`flex w-[250px] px-4`}>
                                     <Text style={tw`font-bold text-gray-600 text-lg uppercase`}>{s.name}</Text>
@@ -119,7 +128,7 @@ const ExtintoresClientes = () => {
                 </View><ScrollView nestedScrollEnabled contentContainerStyle={tw`flex-grow-1 w-full  items-center justify-between pt-4`}>
                     {data.filter(x => x.type === 'P').map(s => {
                         return (
-                            <TouchableOpacity key={s.id} style={tw`flex w-[350px] bg-white rounded-lg items-center justify-start my-4`}>
+                            <TouchableOpacity key={s.id} style={tw`flex w-[350px] bg-white rounded-lg items-center justify-start my-4`} onPress={()=>navigatesRouteDetallesExtintor(s)}>
                                 <View style={tw`flex flex-row w-full items-start justify-start pt-2`}>
                                     <View style={tw`flex w-[250px] px-4`}>
                                         <Text style={tw`font-bold text-gray-600 text-lg uppercase`}>{s.name}</Text>

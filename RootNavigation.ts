@@ -2,6 +2,8 @@ import { createRef } from "react";
 
 export const navigationRef = createRef<any>();
 
+export const modalPorta=createRef<any>()
+
 export function navigates(name: string, params?: any) {
   navigationRef.current?.navigate(name, params);
 }

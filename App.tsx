@@ -9,9 +9,10 @@ import { ToastProvider } from 'react-native-toast-notifications';
 import { NavigationContainer } from '@react-navigation/native';
 
 
-import { navigationRef } from './RootNavigation';
+import { modalPorta, navigationRef } from './RootNavigation';
 import Routes from './src/routes/Routes';
 import NetInfo from '@react-native-community/netinfo';
+import  ModalPortal  from 'react-native-modals';
 import { store } from './src/Store/store';
 
 export default function App() {
@@ -21,8 +22,17 @@ export default function App() {
       <ToastProvider>
         <NavigationContainer ref={navigationRef}>
           <Routes />
+         
         </NavigationContainer>
       </ToastProvider>
+      
+      <React.Fragment>
+    
+
+
+      </React.Fragment>
+
+      
       
     </Provider>
   );
