@@ -254,9 +254,8 @@ const ReporteInspeccion = () => {
 
                 {noinspeccionados && data.filter(x => x.type == "NI").map(s => {
 
-                    const coloracceso = s.access?.acceso === "true" ? `#2DD36F` : `transparent`
-                    const coloraltura = s.access?.altura === 'medium' ? `#F59E0B` : coloracceso
-                    const colorsennal = s.access?.sennal === "false" ? `#EF4444` : coloracceso
+                    
+                   
                     return (
                         <TouchableOpacity key={s.id} style={tw`flex-grow-1 flex-row w-[350px]  bg-white rounded-lg items-center justify-start my-4  `}  >
 
@@ -268,42 +267,7 @@ const ReporteInspeccion = () => {
                                 <Text style={tw`text-gray-600 `}>¿Requiere PH?: {s.requireph ? `Si` : `No`}</Text>
                                 <Text style={tw`text-gray-600 `}>Última recarga:{s.lastrecharge?.toDateString()}</Text>
                                 <Text style={tw`text-gray-600 `}>Último mantenimiento:{s.lastmaintenance?.toDateString()}</Text>
-                                <View style={tw`flex w-full flex-row items-center justify-around gap-2`}>
-                                    <View
-                                        style={[
-                                            tw`flex flex-row items-center justify-center rounded-full w-[106.6px] h-[25px] bg-white border`, // Mantiene el fondo blanco y aplica bordes
-                                            { borderColor: coloracceso, borderWidth: 2 }, // Estilo dinámico para el color del borde
-                                        ]}
-                                    >
-                                        <Text style={tw`text-[${coloracceso}] font-bold`}>Acceso</Text>
-                                        <Tick color='#D9D9D9' colorsecundary='#2DD36F' />
-                                    </View>
-
-
-
-                                    <View
-                                        style={[
-                                            tw`flex flex-row items-center justify-center rounded-full w-[106.6px] h-[25px] bg-white border`, // Mantiene el fondo blanco y aplica bordes
-                                            { borderColor: coloraltura, borderWidth: 2 }, // Estilo dinámico para el color del borde
-                                        ]}
-                                    >
-                                        <Text style={tw`text-[${coloraltura}] font-bold`}>Altura</Text>
-                                        <Tick color='#D9D9D9' colorsecundary={coloraltura} />
-                                    </View>
-
-
-
-                                    <View
-                                        style={[
-                                            tw`flex flex-row items-center justify-center rounded-full w-[106.6px] h-[25px] bg-white border`, // Mantiene el fondo blanco y aplica bordes
-                                            { borderColor: colorsennal, borderWidth: 2 }, // Estilo dinámico para el color del borde
-                                        ]}
-                                    >
-                                        <Text style={tw`text-[${colorsennal}] font-bold`}>Altura</Text>
-                                        <Tick color='#D9D9D9' colorsecundary={colorsennal} />
-                                    </View>
-                                </View>
-
+                                
 
 
 
