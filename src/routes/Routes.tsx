@@ -28,6 +28,7 @@ import Extintor from '../screens/ExtintoresClientes/Extintor';
 import ReplaceTag from '../screens/ExtintoresClientes/ReplaceTag';
 import NewExtinguisher from '../screens/NewExtinguisher/NewExtinguisher';
 import ExtinguisherInspeccion from '../screens/ExtintoresClientes/ExtinguisherInspeccion';
+import ReporteInspeccion from '../screens/Reporteinspeccion/ReporteInspeccion';
 
 
 
@@ -512,6 +513,20 @@ const Routes = () => {
                         drawerItemStyle: { display: 'none' }
 
                     }} />
+
+
+                <Drawer.Screen name="ReporteInspeccion" component={ReporteInspeccion}
+
+                    listeners={{
+                        focus: () => handleSetRoute('ReporteInspeccion')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
 
 
 

@@ -12,10 +12,75 @@ import { Modals } from '@/src/Components/Modal'
 
 
 
+
+interface Access {
+    acceso: string,
+    altura: string,
+    sennal: string
+}
+interface Data {
+    id: number,
+    name: string,
+    extintor: string,
+    location: string,
+    estado?: string,
+    type: 'I' | 'NI'
+    motivo?: string
+    requireph?: boolean,
+    lastrecharge?: Date,
+    lastmaintenance?: Date,
+    access?: Access
+}
+
 const Extintor = () => {
     const { handlegoBack } = useGoBack()
     const { route } = useAppSelector((state: RootState) => state.RouteGeneral);
     const [visible, setVisible] = useState<boolean>(false)
+    const [data, setData] = useState<Data[]>([
+        {
+            id: 1,
+            name: "EXT23-000001",
+            extintor: 'EXTINTOR PQS ABC CAP 4.5 KG',
+            location: 'Oficina del departamento de ventas',
+            estado: 'Buen estado',
+            type: "I",
+            requireph: true,
+            lastrecharge: new Date(25, 5, 2022),
+            lastmaintenance: new Date(25, 5, 2023),
+            access: {
+                acceso: "true",
+                altura: "medium",
+                sennal: "false"
+            }
+
+        },
+        {
+            id: 2,
+            name: "EXT23-000002",
+            extintor: 'EXTINTOR PQS ABC CAP 9.0 KG',
+            location: 'Oficina del departamento de compras',
+            estado: 'Mantenimiento Preventivo',
+            type: "I",
+            requireph: true,
+            lastrecharge: new Date(25, 5, 2022),
+            lastmaintenance: new Date(25, 5, 2023),
+            access: {
+                acceso: "true",
+                altura: "true",
+                sennal: "true"
+            }
+
+        },
+        {
+            id: 3,
+            name: "EXT23-000004",
+            extintor: 'EXTINTOR PQS ABC CAP 9.0 KG',
+            location: 'Rampa',
+
+            type: "NI",
+            motivo: 'No se brindo acceso a la rampa'
+        }
+    ])
 
 
     return (
