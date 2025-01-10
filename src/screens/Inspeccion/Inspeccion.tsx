@@ -8,6 +8,9 @@ import Tabs from '@/src/Components/Tabs/tabs'
 import { ScrollView } from 'react-native-gesture-handler'
 import { colorpallet } from '@/src/Components/color/color'
 import Tick from '@/src/Icons/Tick'
+import { useAppDispatch } from '@/src/Store/hooks'
+import { setInspeccion } from '@/src/Store/Inspeccion.store'
+import { navigates } from '@/RootNavigation'
 
 
 
@@ -33,7 +36,7 @@ interface Data {
 
 const Inspeccion = () => {
     const { handlegoBack } = useGoBack()
-
+    const dispatch=useAppDispatch()
     const [data, setData] = useState<Data[]>([
         {
             id: 1,
@@ -80,6 +83,11 @@ const Inspeccion = () => {
         }
     ])
 
+    const handleNewExtinguisher=(s:Data)=>{
+        dispatch(setInspeccion({extintor:s.extintor,name:s.name}))
+        navigates('NewExtinguisherInspeccion')
+    }
+
 
     const showInspeccionados = () => (
         <View style={tw`flex-grow-1 w-full items-center`}>
@@ -103,7 +111,7 @@ const Inspeccion = () => {
                         const coloraltura = s.access?.altura === 'medium' ? `#F59E0B` : coloracceso
                         const colorsennal=s.access?.sennal ==="false"?`#EF4444`:coloracceso
                         return (
-                            <TouchableOpacity key={s.id} style={tw`flex-grow-1 flex-row w-[350px]  bg-white rounded-lg items-center justify-start my-4  `}  >
+                            <TouchableOpacity key={s.id} style={tw`flex-grow-1 flex-row w-[350px]  bg-white rounded-lg items-center justify-start my-4  `} onPress={()=>handleNewExtinguisher(s)} >
 
                                 <View style={tw`flex  items-start justify-between px-2 gap-2`}>
                                     <Text style={tw`text-gray-700 font-bold text-xl`}>{s.name}</Text>
@@ -183,7 +191,7 @@ const Inspeccion = () => {
 
                     {data.filter(x => x.type == "NI").map(s => {
                         return (
-                            <TouchableOpacity key={s.id} style={tw`flex-1 flex-row w-[350px]  bg-white rounded-lg items-center justify-start my-4  `}  >
+                            <TouchableOpacity key={s.id} style={tw`flex-1 flex-row w-[350px]  bg-white rounded-lg items-center justify-start my-4  `} onPress={()=>handleNewExtinguisher(s)}  >
 
                                 <View style={tw`flex  items-start justify-between px-2 gap-2`}>
                                     <Text style={tw`text-gray-700 font-bold text-xl`}>{s.name}</Text>

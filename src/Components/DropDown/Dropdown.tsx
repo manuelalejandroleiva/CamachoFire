@@ -26,6 +26,9 @@ export const CustomDropdown = (
   props: InputProps & {
     lazy?: boolean;
     loading?: boolean;
+    border?: boolean,
+    correct?: boolean,
+
     widthbottom: number,
     data?: DropDownItem[];
     onSelect?: (input: DropDownItem, metaInfo?: any) => void;
@@ -245,7 +248,7 @@ export const CustomDropdown = (
             "h-input",
             "border",
 
-            "rounded-3",
+
             "px-2",
             "bg-white",
             state.isFocused ? "rounded-b-0" : ""
@@ -267,7 +270,7 @@ export const CustomDropdown = (
         onKeyPress={keyHandled}
       />
 
-      <View style={tw`${state.isFocused ? `flex-1` : `hidden`} px-2 z-50`}>
+      {!props.border && <View style={tw`${state.isFocused ? `flex-1` : `hidden`} px-2 z-50`}>
         <View style={tw`relative w-[320px]`}>
           <ScrollView
             ref={menu}
@@ -280,13 +283,13 @@ export const CustomDropdown = (
 
               "border",
 
-              "-top-5",
+              props.correct ? "-top-9" : "-top-5",
             ])}
           >
             {showInsideContent()}
           </ScrollView>
         </View>
-      </View>
+      </View>}
     </Pressable>
   );
 };

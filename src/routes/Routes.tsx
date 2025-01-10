@@ -24,6 +24,11 @@ import Extintores from '../screens/ExtintoresPrestamos/Extintores';
 import Reporteador from '../screens/Reporteador/Reporteador';
 import ExtintoresClientes from '../screens/ExtintoresClientes/ExtintoresClientes';
 import Inspeccion from '../screens/Inspeccion/Inspeccion';
+import Extintor from '../screens/ExtintoresClientes/Extintor';
+import ReplaceTag from '../screens/ExtintoresClientes/ReplaceTag';
+import NewExtinguisher from '../screens/NewExtinguisher/NewExtinguisher';
+import ExtinguisherInspeccion from '../screens/ExtintoresClientes/ExtinguisherInspeccion';
+import ReporteInspeccion from '../screens/Reporteinspeccion/ReporteInspeccion';
 
 
 
@@ -446,6 +451,19 @@ const Routes = () => {
                     }} />
 
 
+                <Drawer.Screen name="ExtintoresClienteDetalles" component={Extintor}
+
+                    listeners={{
+                        focus: () => handleSetRoute('ExtintoresClienteDetalles')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
                 <Drawer.Screen name="InspeccionCliente" component={Inspeccion}
 
                     listeners={{
@@ -457,6 +475,58 @@ const Routes = () => {
                         drawerItemStyle: { display: 'none' }
 
                     }} />
+                <Drawer.Screen name="ReplaceTag" component={ReplaceTag}
+
+                    listeners={{
+                        focus: () => handleSetRoute('ReplaceTag')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
+
+                <Drawer.Screen name="NewExtinguisher" component={NewExtinguisher}
+
+                    listeners={{
+                        focus: () => handleSetRoute('NewExtinguisher')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
+                <Drawer.Screen name="NewExtinguisherInspeccion" component={ExtinguisherInspeccion}
+
+                    listeners={{
+                        focus: () => handleSetRoute('NewExtinguisherInspeccion')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
+                <Drawer.Screen name="ReporteInspeccion" component={ReporteInspeccion}
+
+                    listeners={{
+                        focus: () => handleSetRoute('ReporteInspeccion')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
 
 
 
