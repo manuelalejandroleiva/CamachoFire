@@ -169,7 +169,7 @@ const NewExtinguisher = () => {
 
                         )
                     })}
-                    <View style={tw`flex w-[350px] items-center justify-center`}>
+                    <View style={tw`flex w-[350px] items-center justify-center my-4`}>
                         <Button
                             color={colorpallet.orange}
 
