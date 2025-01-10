@@ -1,0 +1,278 @@
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import React, { useState } from 'react'
+import LayoutHeader from '@/src/Layouts/LoginLayout/LayoutHeader/LayoutHeader'
+import ArrowBack from '@/src/Icons/ArrowBack'
+import { tw } from '@/lib'
+import useGoBack from '@/src/Hooks/GoBack'
+import { ScrollView } from 'react-native-gesture-handler'
+import { colorpallet } from '@/src/Components/color/color'
+import TextInput from '@/src/Components/TextInput/TextInput'
+import { CustomButton as Button } from '@/src/Components/Button/Button'
+import { CustomDropdown as DropDown } from '@/src/Components/DropDown/Dropdown'
+import { Modals } from '@/src/Components/Modal'
+import AccountCircle from '@/src/Icons/AccountCircle'
+import { useFieldControl } from '@/lib/Forms'
+import Search from '@/src/Icons/Search'
+import SearchIcon from '@/src/Icons/Search'
+import { graphData } from './data'
+import { Calendar, LocaleConfig } from 'react-native-calendars';
+import DateTimepicker from "@react-native-community/datetimepicker"
+import CalendarPicker from '@/src/Components/Calendar/Calendar'
+
+export interface DataModel {
+    id?: number,
+    name?: string
+}
+
+export interface Ph {
+    date: string
+}
+const NewExtinguisher = () => {
+    const { handlegoBack } = useGoBack()
+
+    const [visible, setVisible] = useState<boolean>(false)
+    
+
+    const [ph, setPH] = useState<Ph[]>([])
+    const search = {
+        search: useFieldControl<string>("")
+    }
+
+    const changevisiblestate = () => setVisible(!visible)
+  
+
+
+   
+    const handlePh = () => {
+        setPH([...ph, { date: "" }])
+
+    }
+
+    
+    
+
+    return (
+        <><LayoutHeader
+            text='Nuevo Extintor'
+            leftIcon={<TouchableOpacity onPress={handlegoBack} style={tw`flex flex-row items-center justify-between pt-4`}>
+                <ArrowBack color='#D9D9D9' />
+            </TouchableOpacity>} /><ScrollView nestedScrollEnabled contentContainerStyle={tw`flex  w-full items-center justify-between`}>
+
+
+                <View style={tw`flex w-[350px]  bg-white rounded-lg border-black shadow-lg my-8  `}>
+                    <View style={tw`flex flex-row  w-[240px] items-center justify-evenly  border-b-1`}>
+                        <TextInput style={tw`bg-${colorpallet.secondary} w-[235px] px-4 mx-4 `} placeholder='Nueva etiqueta' />
+                        <TouchableOpacity style={tw`flex w-[45px] h-[45px] bg-white rounded-lg border items-center justify-center mt-3 mx-2 `}>
+                            <Image source={require('@/assets/img/qr_code_scanner.png')} />
+
+                        </TouchableOpacity>
+                    </View>
+
+
+                    <View style={tw`flex w-[340px] items-center border-gray-300 justify-between border-b-1`}>
+                        <Text style={tw`flex text-center text-lg text-gray-400 w-[290px]`}>
+                            Antes realizar el escaneo, favor de pegar la etiqueta en el cuerpo del extintor.
+
+                        </Text>
+
+
+                    </View>
+
+
+
+
+
+                </View>
+
+                <View style={tw`flex w-[350px] justify-start  bg-white rounded-lg border-black shadow-lg   `}>
+
+                    <View style={tw`flex w-full items-center justify-between border-b border-b-[${colorpallet.blue}]`}>
+                        <Text style={tw`text-lg font-bold`}>Extintor</Text>
+
+                    </View>
+
+
+                    <View style={tw`flex w-[350px] items-center justify-around pt-4`}>
+
+                        <DropDown
+
+                            border
+                            autoCorrect={false}
+                            widthbottom={141}
+                            loading={false}
+                            value={""}
+                            placeholder='Extintor'
+                            data={[
+                                { label: 'Enero', value: 'Enero' },
+                                { label: 'Febrero', value: 'Febrero' },
+                            ]}
+                            onPress={changevisiblestate}
+
+
+                        />
+
+
+                    </View>
+                    <View style={tw`flex w-[350px]  items-center justify-around bottom-4 `}>
+                        <CalendarPicker formatted={s => {
+                            console.log(s)
+                        }} text='Fecha de fabricación' />
+
+                    </View>
+                    <View style={tw`flex w-[350px]  items-center justify-around  `}>
+                        <TextInput style={tw` w-[320px] px-4 mx-4 `} placeholder='Folio del cliente' />
+
+                    </View>
+                    <View style={tw`flex w-[350px]  items-center justify-around  `}>
+                        <TextInput style={tw` w-[320px] px-4 mx-4 `} multiline numberOfLines={8} placeholder='Ubicación del cliente' scrollEnabled />
+
+                    </View>
+                    <View style={tw`flex w-[350px]  items-center justify-around  `}>
+                        <TextInput style={tw` w-[320px] px-4 mx-4 `} multiline numberOfLines={8} placeholder='Comentarios Adicionales' scrollEnabled />
+
+                    </View>
+
+
+                    <View style={tw`flex w-full items-center justify-between border-b border-b-[${colorpallet.blue}]`}>
+                        <Text style={tw`text-lg font-bold`}>Servicios</Text>
+
+                    </View>
+
+                    <View style={tw`flex w-[350px]  items-center justify-around  `}>
+                        <CalendarPicker formatted={s => {
+                            console.log(s)
+                        }} text='Última recarga' />
+
+                    </View>
+                    <View style={tw`flex w-[350px]  items-center justify-around  `}>
+                        <CalendarPicker formatted={s => {
+                            console.log(s)
+                        }} text='Último mantenimiento' />
+
+                    </View>
+
+                    <View style={tw`flex w-[350px] items-center justify-between border-b border-b-[${colorpallet.blue}] pt-4`}>
+                        <Text style={tw`text-lg font-bold`}>Pruebas Hidrostáticas</Text>
+
+                    </View>
+                    {ph.map((l,index) => {
+                        return (
+                            <View key={index} style={tw`flex w-[350px]  items-center justify-around  `}>
+
+                                <CalendarPicker formatted={s => {
+                                    const updatedPh = [...ph]
+                                    updatedPh[index].date = s
+                                    setPH(updatedPh)
+                                }} text={`Prueba Hidrostatica ${index+1}`} />
+
+                            </View>
+
+                        )
+                    })}
+                    <View style={tw`flex w-[350px] items-center justify-center`}>
+                        <Button
+                            color={colorpallet.orange}
+
+                            text='Agregar'
+                            style={tw`w-[150px] pt-8`}
+                            onPress={handlePh} />
+
+                    </View>
+
+
+
+
+
+
+
+
+                </View>
+                <View style={tw`flex-1 w-[350px]`}>
+                    <Button
+                        color={colorpallet.green}
+
+                        text='Guardar'
+                        style={tw`w-[350px] pt-8 `} onPress={()=>{}} />
+
+                </View>
+
+
+
+
+
+
+            </ScrollView>
+
+
+            <Modals heigt='100' stateappear={visible}  >
+                <View style={tw`flex w-full flex-row h-[40px] items-start justify-start  border-b border-b-[${colorpallet.blue}]`} >
+                    <TouchableOpacity style={tw`w-[100px]`}>
+                        <Text style={tw`text-gray-400 text-lg  `}>
+                            Cancelar
+                        </Text>
+
+                    </TouchableOpacity>
+                    <TouchableOpacity>
+                        <Text style={tw`text-[${colorpallet.primary}] text-lg font-bold  `}>
+                            Extintor
+                        </Text>
+
+                    </TouchableOpacity>
+
+                    <TouchableOpacity style={tw`flex w-[180px] items-end justify-end`}>
+                        <Text style={tw`text-gray-400 text-lg font-bold  `}>
+                            Guardar
+                        </Text>
+
+                    </TouchableOpacity>
+                </View>
+
+                <View style={tw`flex w-full items-center justify-around`}>
+                    <TextInput
+                        type='email'
+                        leftIcon={<SearchIcon />}
+                        style={[tw`rounded border-2 w-[350px]`, { borderBottomWidth: 1 }]}
+                        placeholder="Search"
+                        placeholderTextColor={colorpallet.primary}
+                        value={search.search.value}
+                        onChangeText={(s) => search.search.handleInputValue(s)}
+                    />
+
+                </View>
+
+                <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw`  w-full flex-grow bg-white`}>
+                    {graphData?.map((s, t) => {
+                        return (
+                            <TouchableOpacity key={s.id} style={tw`flex w-full flex-row py-2 px-4`}  >
+                                <View style={tw`flex flex-row w-full items-center justify-between`}>
+                                    <Text style={tw`text-black`}>{s.name}</Text>
+
+
+
+                                </View>
+
+
+                            </TouchableOpacity>
+
+
+                        )
+                    })}
+                </ScrollView>
+
+                <TouchableOpacity style={tw`flex-grow-1 w-full items-end justify-end px-4 pb-4`} onPress={changevisiblestate}
+                >
+                    <Text style={tw`font-bold text-lg text-[${colorpallet.primary}]`}>Continuar</Text>
+                </TouchableOpacity>
+
+            </Modals>
+
+
+
+
+        </>
+    )
+}
+
+export default NewExtinguisher
+
+const styles = StyleSheet.create({})

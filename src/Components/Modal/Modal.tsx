@@ -7,7 +7,7 @@ import { colorpallet } from '../color/color'
 interface Props {
 
     stateappear: boolean
-    title: string
+    title?: string
     heigt: string,
     margin?: string
     children: ReactNode

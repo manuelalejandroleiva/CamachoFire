@@ -71,9 +71,14 @@ const Login = () => {
             onChangeText={(s) => userData.password.handleInputValue(s)}
           />
 
-          <Button
+          
+
+
+
+        </View>
+        <Button
             color={colorpallet.primary}
-            type='button'
+            
             text='Iniciar sesión'
             style={[tw`w-[350px] h-[36px] `, { borderRadius: 0 }]}
             onPress={() => {
@@ -82,10 +87,6 @@ const Login = () => {
 
             }}
           />
-
-
-
-        </View>
 
 
 

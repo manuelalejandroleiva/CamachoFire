@@ -74,9 +74,9 @@ export const CustomButton = (
 
     default:
 
-      btnStyle = tw`bg-btn`;
+      btnStyle = tw`   items-center justify-around  h-[43px]   bg-[${color}]`;
 
-      textStyle = tw`text-[#FFFFFF] text-base`;
+      textStyle = tw`text-white text-lg`;
       break;
   }
 
@@ -87,7 +87,7 @@ export const CustomButton = (
         style={[
          ! props.disabled ?btnStyle:tw` bg-[#A9A9A9] h-[43px] rounded-full`,
 
-          tw`rounded-full  flex flex-row justify-center items-center`,
+          tw`  flex flex-row justify-center items-center`,
         ]}
       >
 

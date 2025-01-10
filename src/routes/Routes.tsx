@@ -26,6 +26,8 @@ import ExtintoresClientes from '../screens/ExtintoresClientes/ExtintoresClientes
 import Inspeccion from '../screens/Inspeccion/Inspeccion';
 import Extintor from '../screens/ExtintoresClientes/Extintor';
 import ReplaceTag from '../screens/ExtintoresClientes/ReplaceTag';
+import NewExtinguisher from '../screens/NewExtinguisher/NewExtinguisher';
+import ExtinguisherInspeccion from '../screens/ExtintoresClientes/ExtinguisherInspeccion';
 
 
 
@@ -476,6 +478,33 @@ const Routes = () => {
 
                     listeners={{
                         focus: () => handleSetRoute('ReplaceTag')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
+
+                <Drawer.Screen name="NewExtinguisher" component={NewExtinguisher}
+
+                    listeners={{
+                        focus: () => handleSetRoute('NewExtinguisher')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
+                <Drawer.Screen name="NewExtinguisherInspeccion" component={ExtinguisherInspeccion}
+
+                    listeners={{
+                        focus: () => handleSetRoute('NewExtinguisherInspeccion')
                     }}
                     options={{
                         headerShown: false,

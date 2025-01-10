@@ -1,4 +1,4 @@
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Image, Keyboard, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React from 'react'
 import LayoutHeader from '@/src/Layouts/LoginLayout/LayoutHeader/LayoutHeader'
 import { tw } from '@/lib'
@@ -7,6 +7,7 @@ import useGoBack from '@/src/Hooks/GoBack'
 import { ScrollView } from 'react-native-gesture-handler'
 import { colorpallet } from '@/src/Components/color/color'
 import TextInput from '@/src/Components/TextInput/TextInput'
+import { CustomButton as Button } from '@/src/Components/Button/Button'
 
 
 const ReplaceTag = () => {
@@ -74,14 +75,17 @@ const ReplaceTag = () => {
 
 
                 </View>
+                <View style={tw`flex w-[350px]`}>
+                    <Button
+                        color={colorpallet.primary}
 
-                <TouchableOpacity style={tw`flex w-[350px] h-[36px] items-center justify-around  top-8 bg-[${colorpallet.primary}] `} >
-                    <Text style={tw`text-white text-lg`}>
-                        Guardar
+                        text='Guardar'
+                        style={tw`w-[350px] pt-8`}
 
-                    </Text>
+                    />
 
-                </TouchableOpacity>
+                </View>
+
 
 
 

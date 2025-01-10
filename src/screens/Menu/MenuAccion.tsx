@@ -41,7 +41,8 @@ const MenuAccion = () => {
 
                     </TouchableOpacity>
 
-                    <TouchableOpacity style={tw`flex flex-row w-[320px] h-[65px] bg-white rounded-lg items-center justify-evenly my-3 `}>
+                    <TouchableOpacity style={tw`flex flex-row w-[320px] h-[65px] bg-white rounded-lg items-center justify-evenly my-3 `}
+                        onPress={() => navigates('NewExtinguisher')}>
                         <Image source={require('@/assets/img/add_circle.png')} />
                         <Text style={tw` font-bold text-lg text-[${colorpallet.primary}] `}>Nuevo extintor</Text>
 
