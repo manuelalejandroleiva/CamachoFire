@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { Input, InputProps } from "react-native-elements";
 import { useDeviceContext } from "twrnc";
+import { colorpallet } from "../color/color";
 
 
 
@@ -171,7 +172,7 @@ const TextInput = (
   const [words, setWords] = useState(0);
   return (
     <View style={tw`flex relative `}>
-      <Text style={tw`text-[#474A56] font-bold text-lg`}>{props.label}</Text>
+      <Text style={tw`text-[${colorpallet.gray}]  text-lg`}>{props.label}</Text>
 
       <Input
         {...{
