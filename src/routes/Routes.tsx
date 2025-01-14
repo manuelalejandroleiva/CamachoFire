@@ -29,6 +29,9 @@ import ReplaceTag from '../screens/ExtintoresClientes/ReplaceTag';
 import NewExtinguisher from '../screens/NewExtinguisher/NewExtinguisher';
 import ExtinguisherInspeccion from '../screens/ExtintoresClientes/ExtinguisherInspeccion';
 import ReporteInspeccion from '../screens/Reporteinspeccion/ReporteInspeccion';
+import ResumenInspeccion from '../screens/Reporteinspeccion/ResumenInspeccion';
+import Signature from '../screens/Reporteinspeccion/Signature';
+import Signatures from '../screens/Reporteinspeccion/Signature';
 
 
 
@@ -526,6 +529,31 @@ const Routes = () => {
                         drawerItemStyle: { display: 'none' }
 
                     }} />
+                <Drawer.Screen name="ResumenInspeccion" component={ResumenInspeccion}
+
+                    listeners={{
+                        focus: () => handleSetRoute('ResumenInspeccion')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
+                <Drawer.Screen name="Signatures" component={Signatures}
+
+                    listeners={{
+                        focus: () => handleSetRoute('Signatures')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
 
 
 

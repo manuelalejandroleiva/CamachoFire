@@ -11,6 +11,7 @@ import Tick from '@/src/Icons/Tick'
 import { useAppDispatch } from '@/src/Store/hooks'
 import { setInspeccion } from '@/src/Store/Inspeccion.store'
 import { navigates } from '@/RootNavigation'
+import { CustomButton as Button } from '@/src/Components/Button/Button'
 
 
 
@@ -169,6 +170,17 @@ const Inspeccion = () => {
 
                 </ScrollView>
             </View>
+            <View style={tw`flex w-[350px]`}>
+                    <Button
+                        color={colorpallet.blue}
+                        onPress={()=>navigates('ResumenInspeccion')}
+
+                        text='FINALIZAR INSPECCION'
+                        style={tw`w-[350px] uppercase pt-4 `}
+
+                    />
+
+                </View>
         </View>
 
     )
@@ -230,7 +242,13 @@ const Inspeccion = () => {
                     { key: 'second', title: 'NO INSPECCIONADOS' },
                 ]}
                 firstRoute={showInspeccionados}
-                secondRoute={showNoInspeccionados} /></>
+                secondRoute={showNoInspeccionados} />
+                
+               
+                
+                </>
+
+                
     )
 }
 
