@@ -10,10 +10,15 @@ import AccountCircle from '@/src/Icons/AccountCircle';
 import { Icon } from 'react-native-elements';
 import { useFieldControl } from '@/lib/Forms';
 import { navigates } from '@/RootNavigation';
+import { useAuth } from '@/src/Hooks/useAuth';
+import { Authpayload } from '@/src/Interfaces/AuthInterfaces';
+import AuthService from '@/src/services/Auth.service'
+import TokenService from '@/src/services/token.service'
+import { ScrollView } from 'react-native-gesture-handler';
 
 
 
-const Login = () => {
+const Login = ({navigation}:any) => {
 
   const [isSecureEntry, setIsSecureEntry] = useState(true);
   const userData = {
@@ -22,18 +27,18 @@ const Login = () => {
     error: useFieldControl<boolean>(false, [])
   };
 
+  const {handleAuth}= useAuth()
 
   const handleLogin = async () => {
-    navigates('Inicio')
+    await handleAuth(userData.email.value,userData.password.value)
 
   }
 
   return (
     <LoginLayout>
-      <KeyboardAvoidingView
-        style={[tw`flex-grow-1 w-full items-center justify-center rounded-xl pt-4`, { zIndex: 10 }]}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 14} // Ajusta según sea necesario
+      <ScrollView
+        contentContainerStyle={[tw`flex w-full items-center justify-center rounded-xl pt-4`, { zIndex: 10 }]}
+      
       >
         <View style={[tw`flex-grow-1 w-full items-center justify-center mt-16`]}>
           <Image source={require('@/assets/img/logo.png')} style={tw`w-[300px] h-[300px]`} />
@@ -42,7 +47,7 @@ const Login = () => {
 
         <View style={[tw`flex w-[350px] items-center justify-around mb-2`, { zIndex: 14 }]}>
           <TextInput
-            type='email'
+            type='user'
             rightIcon={<AccountCircle color='#1A5E9C' />}
             style={[tw`rounded border-2 w-[350px]`, { borderBottomWidth: 1, borderBottomColor: colorpallet.primary }]}
             placeholder="Usuario"
@@ -80,9 +85,9 @@ const Login = () => {
             color={colorpallet.primary}
             
             text='Iniciar sesión'
-            style={[tw`w-[350px] h-[36px] `, { borderRadius: 0 }]}
+            style={[tw`w-[350px] h-[50px] `, { borderRadius: 0 }]}
             onPress={() => {
-              Keyboard.dismiss();
+              
               handleLogin()
 
             }}
@@ -90,7 +95,7 @@ const Login = () => {
 
 
 
-      </KeyboardAvoidingView>
+      </ScrollView>
 
 
     </LoginLayout>
