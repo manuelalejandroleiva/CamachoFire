@@ -63,7 +63,9 @@ const MenuAccion = () => {
                         <Text style={tw` font-bold text-lg text-[${colorpallet.primary}] `}>Reporte de Inspección</Text>
 
                     </TouchableOpacity>
-                    <TouchableOpacity style={tw`flex flex-row w-[320px] h-[65px] bg-white rounded-lg items-center justify-evenly my-2 `}>
+                    <TouchableOpacity style={tw`flex flex-row w-[320px] h-[65px] bg-white rounded-lg items-center justify-evenly my-2 `} onPress={()=>
+                        navigates('OrdenesServicios')
+                    }>
                         <Image source={require('@/assets/img/construction.png')} />
                         <Text style={tw` font-bold text-lg text-[${colorpallet.primary}] `}>Orden de servicio</Text>
 
