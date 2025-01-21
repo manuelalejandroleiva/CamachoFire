@@ -32,6 +32,7 @@ import ReporteInspeccion from '../screens/Reporteinspeccion/ReporteInspeccion';
 import ResumenInspeccion from '../screens/Reporteinspeccion/ResumenInspeccion';
 import Signature from '../screens/Reporteinspeccion/Signature';
 import Signatures from '../screens/Reporteinspeccion/Signature';
+import OrdenesServicios from '../screens/OrdenesServicios /OrdenesServicios';
 
 
 
@@ -553,6 +554,20 @@ const Routes = () => {
                         drawerItemStyle: { display: 'none' }
 
                     }} />
+
+
+                <Drawer.Screen name="OrdenesServicios" component={OrdenesServicios}
+
+                    listeners={{
+                        focus: () => handleSetRoute('OrdenesServicios')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
 
 
 

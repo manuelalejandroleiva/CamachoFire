@@ -1,51 +1,40 @@
-interface DataInput{
-    email:string,
-    password:string
+export interface TokenData {
+  msg: string;
+  code: number;
+  user: User;
+  token: string;
+  error: null;
 }
-
-
-export interface AuthInput{
-    user:DataInput
-}
-
 
 export interface User {
+  id: number;
+  name: string;
+  lastNames: string;
+  email: string;
+  userName: string;
+  userLogo: string | null;
+  country: string | null;
+  state: string;
+  city: string;
+  zip: string;
+  neighborhood: string;
+  street: string;
+  extNumber: string;
+  intNumber: string;
+  phone: string;
+  cellphone: string;
+  status: boolean;
+  position: string;
+  createdAt: Date;
+  updatedAt: Date;
+  warehouse_idwarehouse: number;
+  roles_idroles: number;
+  clients_idclient: null;
+  offices_idoffice: null;
+}
 
-  id:              number;
-  email:           string;
-  active:          boolean;
-  imei:            string;
-  block_imei:      boolean;
-  connect:         string;
-  employee_id:     null;
-  auto_check:      number;
-  photo:           string;
-  employee_number: string;
-  fullname:        string;
-    
-  }
-  
-  
-export interface Data {
-    token: string;
-    user: User;
-  }
 
-  export interface Error{
-    success:boolean,
-    error:string
-  }
-  
- export  interface Response {
-    data: Data;
-    message: string;
-    success: boolean;
-  }
-
-  export interface TOkenData{
-    token:string,
-    connect:string,
-    user?:User
-  }
-
-  type Responses = Response;
+export interface Authpayload{
+  userName:string,
+  password:string
+}

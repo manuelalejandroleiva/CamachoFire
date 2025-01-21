@@ -1,24 +1,26 @@
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import LayoutHeader from '@/src/Layouts/LoginLayout/LayoutHeader/LayoutHeader'
 import { tw } from '@/lib'
 import { ScrollView } from 'react-native-gesture-handler'
 import Subheader from '@/src/Layouts/LoginLayout/LayoutHeader/Subheader'
 import ArrowSign from '@/src/Icons/ArrowSign'
 import Cards from '@/src/Components/Cards/Cards'
-import FireExtinguisher from '@/src/Icons/FireExtinguisher'
-import Store from '@/src/Icons/Store'
-import Paid from '@/src/Icons/Paid'
+
 import { colorpallet } from '@/src/Components/color/color'
 import { navigates } from '@/RootNavigation'
 import Bell from '@/src/Icons/Bell'
 import HamburguerMenu from '@/src/Icons/HamburguerMenu'
 import useGoBack from '@/src/Hooks/GoBack'
 import Person from '@/src/Icons/Person'
+import { TokenData } from '@/src/Interfaces/AuthInterfaces'
+import TokenService from '@/src/services/token.service'
 
 const Inicio = () => {
 
     const { toggleDrawers } = useGoBack()
+    const [token, setToken] = useState<TokenData>()
+
 
     const [directAccess, setDirectAccess] = useState([
         {
@@ -68,6 +70,17 @@ const Inicio = () => {
         }])
 
 
+    const getTOken = useCallback(async () => {
+        const token = await TokenService.getFullToken()
+
+        setToken(token as TokenData)
+    }, [])
+
+    useEffect(() => {
+        getTOken()
+    }, [getTOken])
+
+
 
     return (
         <><LayoutHeader
@@ -83,7 +96,8 @@ const Inicio = () => {
                 <TouchableOpacity style={tw`flex items-end justify-end`} onPress={() => navigates('Notificaciones')}>
                     <Bell color='white' />
                 </TouchableOpacity>
-            } /><Subheader />
+            } />
+            <Subheader msg={token?.msg} />
             <ScrollView scrollToOverflowEnabled contentContainerStyle={[tw`flex-grow-1 w-full items-center justify-start`, { zIndex: 2 }]}>
 
                 <View style={[tw`flex-grow-1  w-full items-center justify-start border-t rounded-t-2xl `]}>
