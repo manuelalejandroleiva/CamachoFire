@@ -11,9 +11,7 @@ import { Icon } from 'react-native-elements';
 import { useFieldControl } from '@/lib/Forms';
 import { navigates } from '@/RootNavigation';
 import { useAuth } from '@/src/Hooks/useAuth';
-import { Authpayload } from '@/src/Interfaces/AuthInterfaces';
-import AuthService from '@/src/services/Auth.service'
-import TokenService from '@/src/services/token.service'
+
 import { ScrollView } from 'react-native-gesture-handler';
 
 
@@ -30,7 +28,8 @@ const Login = ({navigation}:any) => {
   const {handleAuth}= useAuth()
 
   const handleLogin = async () => {
-    await handleAuth(userData.email.value,userData.password.value)
+    // await handleAuth(userData.email.value,userData.password.value)
+    navigates('Inicio')
 
   }
 

@@ -3,8 +3,8 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 
 export interface InspeccionFlow {
-  name:string,
-  extintor:string
+  name?:string,
+  extintor?:string
   
   
 }

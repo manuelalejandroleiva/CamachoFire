@@ -6,7 +6,8 @@ export const colorpallet={
     secondary:'#EBF6FD',
     green:'#2dd36f',
     red:'#EB445A',
-    blue:'#004C91'
+    blue:'#004C91',
+    white:'#FFFFFF'
     
     
 }

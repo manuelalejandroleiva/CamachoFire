@@ -30,7 +30,7 @@ export const CustomButton = (
 ) => {
   useDeviceContext(tw);
 
-  const { color = colorpallet.textprimary, text_color = "#FFFFFF" } = props;
+  const { color = colorpallet.white, text_color = colorpallet.blue } = props;
 
   let btnStyle;
 
@@ -75,8 +75,9 @@ export const CustomButton = (
     default:
 
       btnStyle = tw`   items-center justify-around  h-[43px]   bg-[${color}]`;
+      
 
-      textStyle = tw`text-white text-lg`;
+      textStyle = tw `${color===colorpallet.white ? `text-blue-600`:`text-white`} text-lg`;
       break;
   }
 
@@ -85,7 +86,7 @@ export const CustomButton = (
       <TouchableOpacity
         {...{ ...props, style: null }}
         style={[
-         ! props.disabled ?btnStyle:tw` bg-[#A9A9A9] h-[43px] rounded-full`,
+         ! props.disabled ?btnStyle:tw` bg-[${colorpallet.white}] h-[43px] rounded-full`,
 
           tw`  flex flex-row justify-center items-center`,
         ]}
