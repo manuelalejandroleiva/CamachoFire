@@ -33,6 +33,10 @@ import ResumenInspeccion from '../screens/Reporteinspeccion/ResumenInspeccion';
 import Signature from '../screens/Reporteinspeccion/Signature';
 import Signatures from '../screens/Reporteinspeccion/Signature';
 import OrdenesServicios from '../screens/OrdenesServicios /OrdenesServicios';
+import OrdenServicioLotes from '../screens/OrdenesServicios /OrdenServicioLotes';
+import OrdenesServiciosLotesList from '../screens/OrdenesServicios /OrdenesServiciosLotesList';
+import InformationPago from '../screens/OrdenesServicios /InformationPago';
+import EvidenciaRecoleccion from '../screens/OrdenesServicios /EvidenciaRecoleccion';
 
 
 
@@ -567,6 +571,61 @@ const Routes = () => {
                         drawerItemStyle: { display: 'none' }
 
                     }} />
+
+
+
+                <Drawer.Screen name="OrdenServicioLotes" component={OrdenServicioLotes}
+
+                    listeners={{
+                        focus: () => handleSetRoute('OrdenServicioLotes')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
+
+                <Drawer.Screen name="OrdenesServiciosLotesList" component={OrdenesServiciosLotesList}
+
+                    listeners={{
+                        focus: () => handleSetRoute('OrdenesServiciosLotesList')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
+
+                <Drawer.Screen name="Informationpago" component={InformationPago}
+
+                    listeners={{
+                        focus: () => handleSetRoute('Informationpago')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+                <Drawer.Screen name="EvidenciaRecoleccion" component={EvidenciaRecoleccion}
+
+                    listeners={{
+                        focus: () => handleSetRoute('EvidenciaRecoleccion')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
 
 
 

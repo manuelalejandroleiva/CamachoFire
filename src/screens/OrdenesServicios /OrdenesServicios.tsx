@@ -6,6 +6,7 @@ import useGoBack from '@/src/Hooks/GoBack'
 import HamburguerMenu from '@/src/Icons/HamburguerMenu'
 import Plus from '@/src/Icons/Plus'
 import { ScrollView } from 'react-native-gesture-handler'
+import { navigates } from '@/RootNavigation'
 
 
 
@@ -61,7 +62,7 @@ const OrdenesServicios = () => {
             leftIcon={<TouchableOpacity onPress={toggleDrawers} style={tw`flex flex-row items-center justify-between pt-4`}>
                 <HamburguerMenu color='white' />
             </TouchableOpacity>}
-            rightIcon={<TouchableOpacity onPress={() => { }} style={tw`flex flex-row items-center justify-between pt-4`}>
+            rightIcon={<TouchableOpacity onPress={() => navigates('OrdenServicioLotes')} style={tw`flex flex-row items-center justify-between pt-4`}>
                 <Plus />
 
             </TouchableOpacity>} /><ScrollView nestedScrollEnabled contentContainerStyle={tw`flex  w-full items-center justify-between`}>
