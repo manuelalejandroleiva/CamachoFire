@@ -3,6 +3,7 @@ export const colorpallet={
     textprimary:"#FFC52D",
     orange:'#FF8F1C',
     gray:'#707070',
+    gray_lighter:'#A0A0A0',
     secondary:'#EBF6FD',
     green:'#2dd36f',
     red:'#EB445A',

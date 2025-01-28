@@ -37,6 +37,8 @@ import OrdenServicioLotes from '../screens/OrdenesServicios /OrdenServicioLotes'
 import OrdenesServiciosLotesList from '../screens/OrdenesServicios /OrdenesServiciosLotesList';
 import InformationPago from '../screens/OrdenesServicios /InformationPago';
 import EvidenciaRecoleccion from '../screens/OrdenesServicios /EvidenciaRecoleccion';
+import ResumenOrden from '../screens/OrdenesServicios /ResumenOrden';
+import SignatureRecoleccion from '../screens/OrdenesServicios /SignatureRecoleccion';
 
 
 
@@ -625,6 +627,31 @@ const Routes = () => {
                         drawerItemStyle: { display: 'none' }
 
                     }} />
+
+                <Drawer.Screen name="ResumenOrden" component={ResumenOrden}
+
+                    listeners={{
+                        focus: () => handleSetRoute('ResumenOrden')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+                <Drawer.Screen name="FirmaRecoleccion" component={SignatureRecoleccion}
+
+                    listeners={{
+                        focus: () => handleSetRoute('FirmaRecoleccion')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
 
 
 

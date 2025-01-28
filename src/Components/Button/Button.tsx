@@ -39,7 +39,7 @@ export const CustomButton = (
   switch (props.type) {
     case "button":
 
-      btnStyle = [tw`border border-1 bg-[${color}] h-[50px] `,{borderRadius:0}];
+      btnStyle = [tw`border border-1 bg-[${color}] h-[50px] `, { borderRadius: 0 }];
       textStyle = tw` text-base font-semibold text-white`;
 
       break;
@@ -48,7 +48,7 @@ export const CustomButton = (
       btnStyle = tw`border border-[${color}] bg-[${color}] h-[49px] w-full  `;
       textStyle = tw`text-base font-semibold text-white`;
       break;
-      
+
     case "modal":
       btnStyle = tw`border border-[${color}] bg-[${color}] h-[49px] rounded-none`;
       textStyle = tw`text-base font-semibold text-white`;
@@ -67,17 +67,17 @@ export const CustomButton = (
 
       break;
     case "primary":
-        btnStyle=tw`border border-[${color}] border-1 bg-[${color}] h-[43px] `
-        textStyle = tw`text-base`;
+      btnStyle = tw`border border-[${color}] border-1 bg-[${color}] h-[43px] `
+      textStyle = tw`text-base`;
 
 
 
     default:
 
       btnStyle = tw`   items-center justify-around  h-[43px]   bg-[${color}]`;
-      
 
-      textStyle = tw `${color===colorpallet.white ? `text-blue-600`:`text-white`} text-lg`;
+
+      textStyle = tw`${color === colorpallet.white ? `text-blue-600` : `text-white`} text-lg font-bold`;
       break;
   }
 
@@ -86,17 +86,18 @@ export const CustomButton = (
       <TouchableOpacity
         {...{ ...props, style: null }}
         style={[
-         ! props.disabled ?btnStyle:tw` bg-[${colorpallet.white}] h-[43px] rounded-full`,
+          !props.disabled ? btnStyle : tw` bg-[${colorpallet.white}]  border-[${colorpallet.blue}]  h-[43px] rounded-full`,
 
           tw`  flex flex-row justify-center items-center`,
         ]}
       >
 
         <View style={tw`flex w-full flex-row items-center justify-center    `}>
-          <Text style={textStyle}>{props.text}</Text>
           <View style={tw`flex items-start justify-start  `}>
-            {props.icon }
+            {props.icon}
           </View>
+          <Text style={textStyle}>{props.text}</Text>
+
 
 
         </View>

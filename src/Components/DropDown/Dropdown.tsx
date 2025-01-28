@@ -14,6 +14,7 @@ import Icon from "react-native-vector-icons/FontAwesome";
 import { tw } from "@/lib";
 import { Input, InputProps } from "react-native-elements";
 import { Text } from "react-native";
+import { colorpallet } from "../color/color";
 
 export interface DropDownItem {
   label: string;
@@ -277,7 +278,7 @@ export const CustomDropdown = (
             scrollToOverflowEnabled
             nestedScrollEnabled
             style={tw.style([
-              "bg-white",
+              `bg-[${colorpallet.gray_lighter}]`,
               state.isFocused ? "absolute max-h-[150px]" : "hidden",
               `w-[${props.widthbottom}px]`,
 
