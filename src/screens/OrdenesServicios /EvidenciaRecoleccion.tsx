@@ -53,7 +53,7 @@ const EvidenciaRecoleccion = () => {
                     color={colorpallet.blue}
                     text='Continuar'
                     style={tw`w-[350px] pt-8 uppercase `}
-                    onPress={() => navigates('EvidenciaRecoleccion')} />
+                    onPress={() => navigates('ResumenOrden')} />
 
 
 
