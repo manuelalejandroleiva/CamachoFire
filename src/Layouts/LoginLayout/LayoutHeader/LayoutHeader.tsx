@@ -27,7 +27,7 @@ const LayoutHeader = ({ text, children, rightIcon, leftIcon }: Props) => {
         </View>
         {rightIcon}
       </View>
-      <View style={tw`flex-grow-1 w-full bg-[${colorpallet.secondary}] `}>
+      <View style={tw`flex-grow-1 w-full bg-[${colorpallet.primary}] items-center justify-start bottom-4 `}>
         {children}
       </View>
 

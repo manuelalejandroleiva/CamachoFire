@@ -166,12 +166,12 @@ const Rutas = () => {
     );
 
     const nonevisited = () => (
-        <ScrollView nestedScrollEnabled contentContainerStyle={tw`flex w-full h-full items-center bg-[${colorpallet.secondary}]  justify-between`}>
+        <ScrollView nestedScrollEnabled contentContainerStyle={tw`flex w-full h-full items-center bg-[${colorpallet.secondary}]  justify-between my-2`}>
 
             <ScrollView nestedScrollEnabled contentContainerStyle={tw`flex w-full  items-center justify-start`}>
                 {data.filter(x => !x.type).map(s => {
                     return (
-                        <TouchableOpacity key={s.id} style={tw`flex-grow-1 w-[350px]   bg-white rounded-lg items-center justify-start my-4  `} onPress={() => handleMenuAccion(s.id)} >
+                        <TouchableOpacity key={s.id} style={tw`flex-grow-1 w-[350px]   bg-white rounded-lg items-center justify-start my-1  `} onPress={() => handleMenuAccion(s.id)} >
                             <View style={tw`flex flex-row w-full items-start justify-start pt-2`}>
                                 <View style={tw`flex w-[300px]   px-4 `}>
                                     <Text style={tw`font-bold text-gray-600 text-lg uppercase`}>{s.title}</Text>

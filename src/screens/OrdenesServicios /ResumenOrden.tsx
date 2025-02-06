@@ -51,7 +51,7 @@ const ResumenOrden = () => {
                 <ArrowBack color='white' />
             </TouchableOpacity>} />
             <ScrollView nestedScrollEnabled contentContainerStyle={tw`flex  w-full items-center justify-between`}>
-                <View style={tw`flex w-[350px]  bg-white rounded-lg border-black shadow-lg my-2 gap-4 px-2 mt-4`}>
+                <View style={tw`flex w-[350px]  bg-white rounded-lg border-black shadow-lg my-2 gap-4 px-2 mt-2`}>
                     <View style={tw`flex w-[320px] items-center justify-center border-b-1 border-b-gray-500`}>
 
                         <Text style={tw`text-lg font-semibold text-[${colorpallet.blue}]`}>Extintores - Lote 1</Text>
@@ -92,7 +92,7 @@ const ResumenOrden = () => {
                     </View>
 
                 </View>
-                <View style={tw`flex w-[350px]  bg-white rounded-lg border-black shadow-lg my-2 gap-4 px-2 mt-4`}>
+                <View style={tw`flex w-[350px]  bg-white rounded-lg border-black shadow-lg my-2 gap-4 px-2 mt-2`}>
                     <View style={tw`flex w-[320px] items-center justify-center border-b-1 border-b-gray-500`}>
 
                         <Text style={tw`text-lg font-semibold text-[${colorpallet.blue}]`}>Total</Text>
@@ -120,7 +120,7 @@ const ResumenOrden = () => {
 
 
                 </View>
-                <View style={tw`flex w-[350px]  bg-white rounded-lg border-black shadow-lg my-2 gap-4 px-2 mt-4`}>
+                <View style={tw`flex w-[350px]  bg-white rounded-lg border-black shadow-lg my-2 gap-4 px-2 mt-2`}>
                     <View style={tw`flex w-[320px] items-center justify-center border-b-1 border-b-gray-500`}>
                         <Text style={tw`text-lg font-semibold text-[${colorpallet.blue}]`}>Información de Pago</Text>
                     </View>
@@ -153,7 +153,7 @@ const ResumenOrden = () => {
                     <Button
                         color={colorpallet.blue}
                         text='Continuar'
-                        style={tw`w-[350px] pt-8 uppercase `} onPress={() => {
+                        style={tw`w-[350px] pt-4 uppercase `} onPress={() => {
                             navigates('FirmaRecoleccion')
                         }} />
 

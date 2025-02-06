@@ -257,7 +257,7 @@ const ExtinguisherInspeccion = () => {
                         color={colorpallet.green}
 
                         text='Guardar'
-                        style={tw`w-[350px] pt-8 `} onPress={() => { }} />
+                        style={tw`w-[350px] pt-2 `} onPress={() => { }} />
 
                 </View>
 

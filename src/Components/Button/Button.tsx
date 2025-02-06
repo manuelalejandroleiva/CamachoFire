@@ -74,7 +74,8 @@ export const CustomButton = (
 
     default:
 
-      btnStyle = tw`   items-center justify-around  h-[43px]   bg-[${color}]`;
+    btnStyle = tw`items-center justify-around h-[43px] bg-[${color}] border border-[#1A5E9C]`;
+
 
 
       textStyle = tw`${color === colorpallet.white ? `text-blue-600` : `text-white`} text-lg font-bold`;

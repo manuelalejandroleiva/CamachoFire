@@ -176,7 +176,7 @@ export const CustomDropdown = (
     // Otherwise, close the dropdown if focus was lost
     let noBlur = false;
 
-    if (menu.current._children) {
+    if (menu.current && menu.current._children) {
       menu.current._children.forEach((i: any) => {
         if (i == e.relatedTarget) noBlur = true;
       });

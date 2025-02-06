@@ -40,10 +40,10 @@ const RutasGenerales = () => {
         dispatch(setRouteGeneral({ id: s.id, route: s.name }))
         navigates('RutasAccion')
 
-    } 
+    }
 
 
-    
+
 
     return (
         <><LayoutHeader
@@ -53,40 +53,40 @@ const RutasGenerales = () => {
             </TouchableOpacity>} /><ScrollView contentContainerStyle={tw`flex w-full  items-center justify-start`}>
 
                 {data.map(s => {
-                    const color=s.state ==='finalizada' ? `bg-red-200`: s.state=='iniciada'?`bg-green-200`:`bg-gray-200`
-                    const textcolor=s.state ==='finalizada' ? `text-red-600`: s.state=='iniciada'?`text-green-200`:`text-gray-200`
+                    const color = s.state === 'finalizada' ? `bg-red-200` : s.state == 'iniciada' ? `bg-green-200` : `bg-gray-200`
+                    const textcolor = s.state === 'finalizada' ? `text-red-600` : s.state == 'iniciada' ? `text-green-200` : `text-gray-200`
                     return (
-                        <GestureRecognizer key={s.id} onSwipeLeft={s=>alert('Swipedleft')}  >
-                        <TouchableOpacity  style={tw`flex-1 w-[350px]  bg-white rounded-lg items-center justify-start my-4  `} onPress={() => saveStoreRoute(s)} >
-                            <View style={tw`flex flex-row w-full items-start justify-start pt-2`}>
-                                <View style={tw`flex w-[250px]   px-4 `}>
-                                    <Text style={tw`font-bold text-gray-600 text-lg uppercase`}>{s.name}</Text>
+                        <GestureRecognizer key={s.id} onSwipeLeft={s => alert('Swipedleft')}  >
+                            <TouchableOpacity style={tw`flex-1 w-[350px]  bg-white rounded-lg items-center justify-start my-1  `} onPress={() => saveStoreRoute(s)} >
+                                <View style={tw`flex flex-row w-full items-start justify-start pt-2`}>
+                                    <View style={tw`flex w-[250px]   px-4 `}>
+                                        <Text style={tw`font-bold text-gray-600 text-lg uppercase`}>{s.name}</Text>
+
+                                    </View>
+                                    <TouchableOpacity style={tw`flex ${color}  items-end justify-end px-[4] `} onPress={() => { }}>
+
+                                        <Text style={tw`uppercase ${textcolor} `}> {s.state} </Text>
+                                    </TouchableOpacity>
+
 
                                 </View>
-                                <TouchableOpacity style={tw`flex ${color}  items-end justify-end px-[4] `} onPress={() => { }}>
 
-                                    <Text style={tw`uppercase ${textcolor} `}> {s.state} </Text>
-                                </TouchableOpacity>
-
-
-                            </View>
-
-                            <View style={tw`flex w-full items-start justify-start px-4 flex-wrap`}>
-                                <Text style={tw`text-gray-600 font-semibold text-lg `}> Fecha: {s.date}</Text>
-                                <Text style={tw`text-gray-600 font-semibold text-lg `}> Sucursales a visitar: {s.amountsucursales}</Text>
-                                <Text style={tw`text-gray-600 font-semibold text-lg `}> Tipo de Ruta: {s.routetype}</Text>
-                                <Text style={tw`text-gray-600 font-semibold text-lg `}> Taller : {s.taller}</Text>
+                                <View style={tw`flex w-full items-start justify-start px-4 flex-wrap`}>
+                                    <Text style={tw`text-gray-600 font-semibold text-lg `}> Fecha: {s.date}</Text>
+                                    <Text style={tw`text-gray-600 font-semibold text-lg `}> Sucursales a visitar: {s.amountsucursales}</Text>
+                                    <Text style={tw`text-gray-600 font-semibold text-lg `}> Tipo de Ruta: {s.routetype}</Text>
+                                    <Text style={tw`text-gray-600 font-semibold text-lg `}> Taller : {s.taller}</Text>
 
 
 
-                            </View>
+                                </View>
 
 
 
 
 
 
-                        </TouchableOpacity>
+                            </TouchableOpacity>
                         </GestureRecognizer>
 
                     )
