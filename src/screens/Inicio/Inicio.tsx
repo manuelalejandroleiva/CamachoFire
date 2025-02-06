@@ -28,7 +28,7 @@ const Inicio = () => {
             id: 0,
             name: `CATÁLOGO DE CLIENTES`,
             image: <Person />,
-            route: `Catalogos`
+            route: `CatalogoClientes`
 
         },
         {

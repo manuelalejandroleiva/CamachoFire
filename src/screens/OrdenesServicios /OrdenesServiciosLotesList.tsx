@@ -4,12 +4,13 @@ import LayoutHeader from '@/src/Layouts/LoginLayout/LayoutHeader/LayoutHeader'
 import { tw } from '@/lib'
 import ArrowBack from '@/src/Icons/ArrowBack'
 import useGoBack from '@/src/Hooks/GoBack'
-import { useAppSelector } from '@/src/Store/hooks'
+import { useAppDispatch, useAppSelector } from '@/src/Store/hooks'
 import { RootState } from '@/src/Store/store'
 import { colorpallet } from '@/src/Components/color/color'
 import { ScrollView } from 'react-native-gesture-handler'
 import { CustomButton as Button } from '@/src/Components/Button/Button'
 import { navigates } from '@/RootNavigation'
+import { setInspeccion } from '@/src/Store/Inspeccion.store'
 
 
 interface DataName {
@@ -24,6 +25,7 @@ interface DataName {
 const OrdenesServiciosLotesList = () => {
     const { handlegoBack } = useGoBack()
     const { name } = useAppSelector((state: RootState) => state.InspeccionSlice);
+    const dispatch=useAppDispatch()
 
     const [data, setData] = useState<DataName[]>([
         {
@@ -50,7 +52,11 @@ const OrdenesServiciosLotesList = () => {
 
                 {data.map((s) => {
                     return (
-                        <><TouchableOpacity key={s.id} style={tw`flex w-[350px]  bg-white rounded-lg border-black shadow-lg my-2 gap-4 px-2`}
+                        <><TouchableOpacity key={s.id} style={tw`flex w-[350px]  bg-white rounded-lg border-black shadow-lg my-2 gap-4 px-2`} 
+                        onPress={()=>{
+                                dispatch(setInspeccion({name:s.name,extintor:s.extintor}))
+                                navigates('OrdenServicioProperties')
+                        }}
                         >
                             <View style={tw`flex  w-full items-start justify-start pt-2     `}>
                                 <View style={tw`flex w-full flex-row items-start gap-4 justify-start`}>

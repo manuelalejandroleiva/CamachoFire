@@ -93,7 +93,7 @@ const Inspeccion = () => {
     const showInspeccionados = () => (
         <View style={tw`flex-grow-1 w-full items-center`}>
             <View style={tw`flex w-full items-center justify-start`}>
-                <TouchableOpacity style={tw`w-[320px] flex-row h-[36px] bg-white rounded items-center justify-center my-4`}>
+                <TouchableOpacity style={tw`w-[320px] flex-row h-[36px] bg-white rounded items-center justify-center my-2`}>
                     <Image source={require('@/assets/img/qr_code_scanner.png')} />
                     <Text style={tw`text-[${colorpallet.primary}] font-bold`}>INSPECCIONAR EXTINTOR</Text>
                 </TouchableOpacity>
@@ -112,9 +112,9 @@ const Inspeccion = () => {
                         const coloraltura = s.access?.altura === 'medium' ? `#F59E0B` : coloracceso
                         const colorsennal=s.access?.sennal ==="false"?`#EF4444`:coloracceso
                         return (
-                            <TouchableOpacity key={s.id} style={tw`flex-grow-1 flex-row w-[350px]  bg-white rounded-lg items-center justify-start my-4  `} onPress={()=>handleNewExtinguisher(s)} >
+                            <TouchableOpacity key={s.id} style={tw`flex-grow-1 flex-row w-[350px]  bg-white rounded-lg items-center justify-start my-2  `} onPress={()=>handleNewExtinguisher(s)} >
 
-                                <View style={tw`flex  items-start justify-between px-2 gap-2`}>
+                                <View style={tw`flex  items-start justify-between px-2 gap-2 my-4`}>
                                     <Text style={tw`text-gray-700 font-bold text-xl`}>{s.name}</Text>
                                     <Text style={tw`text-gray-600 `}>Extintor:{s.extintor}</Text>
                                     <Text style={tw`text-gray-600 `}>Ubicación:{s.location}</Text>
@@ -203,7 +203,7 @@ const Inspeccion = () => {
 
                     {data.filter(x => x.type == "NI").map(s => {
                         return (
-                            <TouchableOpacity key={s.id} style={tw`flex-1 flex-row w-[350px]  bg-white rounded-lg items-center justify-start my-4  `} onPress={()=>handleNewExtinguisher(s)}  >
+                            <TouchableOpacity key={s.id} style={tw`flex-1 flex-row w-[350px]  bg-white rounded-lg items-center justify-start my-1  `} onPress={()=>handleNewExtinguisher(s)}  >
 
                                 <View style={tw`flex  items-start justify-between px-2 gap-2`}>
                                     <Text style={tw`text-gray-700 font-bold text-xl`}>{s.name}</Text>

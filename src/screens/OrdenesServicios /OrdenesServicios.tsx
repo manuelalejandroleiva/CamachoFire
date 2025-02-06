@@ -12,7 +12,7 @@ import { navigates } from '@/RootNavigation'
 
 type estadotype = "-" | "PAGADA" | "ABIERTA"
 interface Data {
-    index:number
+    index: number
     name: string,
     cliente: string,
     sucursal: string,
@@ -27,7 +27,7 @@ const OrdenesServicios = () => {
 
     const [data, setData] = useState<Data[]>([
         {
-            index:1,
+            index: 1,
             name: "OS24-####",
             cliente: "Público en general",
             sucursal: "Carlos Rivera",
@@ -36,7 +36,7 @@ const OrdenesServicios = () => {
             estado: "-"
         },
         {
-            index:2,
+            index: 2,
             name: "OS23-1060",
             cliente: "Oxxo",
             sucursal: "Mirador",
@@ -45,7 +45,7 @@ const OrdenesServicios = () => {
             estado: "PAGADA"
         },
         {
-            index:3,
+            index: 3,
             name: "OS24-0001",
             cliente: "Grupo Camacho",
             sucursal: "Protección Industrial",
@@ -56,13 +56,26 @@ const OrdenesServicios = () => {
     ])
 
 
+
+    const linkTag = (s: string) => {
+        if (s === '-') navigates('OrdenServicioLotes')
+        if (s === 'PAGADA') navigates('ReporteOrden',{
+            start:false
+        })
+        if (s === 'ABIERTA') navigates('ReporteOrden', {
+            start: true
+        })
+
+
+    }
+
     return (
         <><LayoutHeader
             text='Órdenes de servicio'
             leftIcon={<TouchableOpacity onPress={toggleDrawers} style={tw`flex flex-row items-center justify-between pt-4`}>
                 <HamburguerMenu color='white' />
             </TouchableOpacity>}
-            rightIcon={<TouchableOpacity onPress={() => navigates('OrdenServicioLotes')} style={tw`flex flex-row items-center justify-between pt-4`}>
+            rightIcon={<TouchableOpacity style={tw`flex flex-row items-center justify-between pt-4`}>
                 <Plus />
 
             </TouchableOpacity>} /><ScrollView nestedScrollEnabled contentContainerStyle={tw`flex  w-full items-center justify-between`}>
@@ -70,16 +83,17 @@ const OrdenesServicios = () => {
 
                 {data.map(s => {
                     return (
-                        <TouchableOpacity key={s.index} style={tw`flex w-[350px]  bg-white rounded-lg border-black shadow-lg my-2 gap-4 px-2`}>
+                        <TouchableOpacity key={s.index} style={tw`flex w-[350px]  bg-white rounded-lg border-black shadow-lg my-2 gap-4 px-2 pt-3 pb-4`}
+                            onPress={() => linkTag(s.estado)}>
 
 
                             <View style={tw`flex  w-full items-start justify-start pt-2     `}>
                                 <View style={tw`flex w-full flex-row items-start justify-start`}>
                                     <Text style={tw`text-lg text-[#707070] font-bold px-2`}>{s.name}</Text>
                                     <View style={tw`flex w-[220px] items-end justify-end`}>
-                                        {s.estado==='-' ? <Image source={require('@/assets/img/bookmark.png')} /> :
-                                        <Image source={require('@/assets/img/check.png')} /> }
-                                        
+                                        {s.estado === '-' ? <Image source={require('@/assets/img/bookmark.png')} /> :
+                                            <Image source={require('@/assets/img/check.png')} />}
+
 
                                     </View>
 

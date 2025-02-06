@@ -39,6 +39,10 @@ import InformationPago from '../screens/OrdenesServicios /InformationPago';
 import EvidenciaRecoleccion from '../screens/OrdenesServicios /EvidenciaRecoleccion';
 import ResumenOrden from '../screens/OrdenesServicios /ResumenOrden';
 import SignatureRecoleccion from '../screens/OrdenesServicios /SignatureRecoleccion';
+import ReporteOrden from '../screens/ReporteOrden/ReporteOrden';
+import CatalogoClientes from '../screens/CatalogoClientes/CatalogoClientes';
+import SucursalesClientes from '../screens/CatalogoClientes/SucursalesClientes';
+import OrdenServicioLoteProperties from '../screens/OrdenesServicios /OrdenServicioLoteProperties';
 
 
 
@@ -653,16 +657,54 @@ const Routes = () => {
                     }} />
 
 
+                <Drawer.Screen name="ReporteOrden" component={ReporteOrden}
+
+                    listeners={{
+                        focus: () => handleSetRoute('ReporteOrden')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
 
 
+                <Drawer.Screen name="CatalogoClientes" component={CatalogoClientes}
+
+                    listeners={{
+                        focus: () => handleSetRoute('CatalogoClientes')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+                <Drawer.Screen name="SucursalesCliente" component={SucursalesClientes}
+
+                    listeners={{
+                        focus: () => handleSetRoute('SucursalesCliente')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
 
 
+                <Drawer.Screen name="OrdenServicioProperties" component={OrdenServicioLoteProperties}
 
+                    listeners={{
+                        focus: () => handleSetRoute('OrdenServicioProperties')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
 
-
-
-
-
+                    }} />
 
             </Drawer.Navigator>
         </GestureHandlerRootView>
