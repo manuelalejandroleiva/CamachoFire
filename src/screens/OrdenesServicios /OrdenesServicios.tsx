@@ -59,8 +59,8 @@ const OrdenesServicios = () => {
 
     const linkTag = (s: string) => {
         if (s === '-') navigates('OrdenServicioLotes')
-        if (s === 'PAGADA') navigates('ReporteOrden',{
-            start:false
+        if (s === 'PAGADA') navigates('ReporteOrden', {
+            start: false
         })
         if (s === 'ABIERTA') navigates('ReporteOrden', {
             start: true
@@ -75,7 +75,7 @@ const OrdenesServicios = () => {
             leftIcon={<TouchableOpacity onPress={toggleDrawers} style={tw`flex flex-row items-center justify-between pt-4`}>
                 <HamburguerMenu color='white' />
             </TouchableOpacity>}
-            rightIcon={<TouchableOpacity style={tw`flex flex-row items-center justify-between pt-4`}>
+            rightIcon={<TouchableOpacity style={tw`flex flex-row items-center justify-between pt-4`} onPress={()=>navigates('OrdenServicioProperties')}>
                 <Plus />
 
             </TouchableOpacity>} /><ScrollView nestedScrollEnabled contentContainerStyle={tw`flex  w-full items-center justify-between`}>
