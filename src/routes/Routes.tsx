@@ -43,6 +43,7 @@ import ReporteOrden from '../screens/ReporteOrden/ReporteOrden';
 import CatalogoClientes from '../screens/CatalogoClientes/CatalogoClientes';
 import SucursalesClientes from '../screens/CatalogoClientes/SucursalesClientes';
 import OrdenServicioLoteProperties from '../screens/OrdenesServicios /OrdenServicioLoteProperties';
+import QrCode from '../screens/QrCode/QrCode';
 
 
 
@@ -698,6 +699,18 @@ const Routes = () => {
 
                     listeners={{
                         focus: () => handleSetRoute('OrdenServicioProperties')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+                <Drawer.Screen name="Qrcode" component={QrCode}
+
+                    listeners={{
+                        focus: () => handleSetRoute('Qrcode')
                     }}
                     options={{
                         headerShown: false,

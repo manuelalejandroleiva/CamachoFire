@@ -3,6 +3,7 @@ import UserSlice from './user.store'
 import RouteSlice from './Route.store'
 import RouteGeneral from './RouteAppsGeneral'
 import InspeccionSlice from './Inspeccion.store'
+import RouteInternalSlice from './IntenalRoute.store'
 
 
 
@@ -16,7 +17,8 @@ export const store = configureStore({
     UserSlice,
     RouteSlice,
     RouteGeneral,
-    InspeccionSlice
+    InspeccionSlice,
+    RouteInternalSlice
    
   },
   

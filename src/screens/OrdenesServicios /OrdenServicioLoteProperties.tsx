@@ -25,7 +25,8 @@ const OrdenServicioLoteProperties = () => {
       text={`${name}`}
       leftIcon={<TouchableOpacity style={tw`flex pt-2`} onPress={handlegoBack}>
         <ArrowBack color='#D9D9D9' />
-      </TouchableOpacity>} /><ScrollView contentContainerStyle={tw`flex w-full  items-center justify-start`}>
+      </TouchableOpacity>} />
+      <ScrollView contentContainerStyle={tw`flex w-full  items-center justify-start`}>
         <View style={tw`flex-grow w-[340px]   bg-white  rounded items-center justify-start my-4`}>
           <View style={tw`flex w-full flex-row flex-wrap pt-4 px-4  `}>
             <Text style={[{}, { fontSize: 16, fontWeight: 400 }]} >Escanear extintor :</Text>

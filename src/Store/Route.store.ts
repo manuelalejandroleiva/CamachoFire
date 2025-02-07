@@ -3,13 +3,15 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 
 export interface Route {
-  routes:string[]
+  routes:string[],
+  route_internal?:string
   
   
 }
 
 const initialState: Route = {
     routes: [],
+    route_internal:""
     
 };
 
