@@ -9,6 +9,7 @@ export interface TokenData {
 export interface User {
   id: number;
   name: string;
+  
   lastNames: string;
   email: string;
   userName: string;
@@ -25,8 +26,8 @@ export interface User {
   cellphone: string;
   status: boolean;
   position: string;
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: string;
+  updatedAt: string;
   warehouse_idwarehouse: number;
   roles_idroles: number;
   clients_idclient: null;

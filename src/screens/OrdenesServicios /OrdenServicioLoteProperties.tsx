@@ -4,7 +4,7 @@ import LayoutHeader from '@/src/Layouts/LoginLayout/LayoutHeader/LayoutHeader'
 import { tw } from '@/lib'
 import ArrowBack from '@/src/Icons/ArrowBack'
 import useGoBack from '@/src/Hooks/GoBack'
-import { useAppSelector } from '@/src/Store/hooks'
+import { useAppDispatch, useAppSelector } from '@/src/Store/hooks'
 import { RootState } from '@/src/Store/store'
 import { ScrollView } from 'react-native-gesture-handler'
 import { Image } from 'react-native'
@@ -14,12 +14,17 @@ import TextInput from '@/src/Components/TextInput/TextInput'
 import { CustomButton as Button } from '@/src/Components/Button/Button'
 import { CustomCheckBoxs as Checkboxcomponent } from '@/src/Components/Checkbox/Checkbox'
 import { CheckBox } from 'react-native-elements'
+import { setRouteInternalDigital } from '@/src/Store/IntenalRoute.store'
+import { setCamera } from '@/src/Store/Camera.store'
+import { navigates } from '@/RootNavigation'
 
 const OrdenServicioLoteProperties = () => {
   const { handlegoBack } = useGoBack()
 
   const [acceso, setAcceso] = useState<boolean>(false)
+  const dispatch = useAppDispatch()
   const { extintor, name } = useAppSelector((state: RootState) => state.InspeccionSlice);
+  const { code } = useAppSelector((state: RootState) => state.RouteInternalSlice);
   return (
     <><LayoutHeader
       text={`${name}`}
@@ -122,8 +127,19 @@ const OrdenServicioLoteProperties = () => {
             <View style={tw`flex w-[340px] items-center border-b border-[${colorpallet.blue}] justify-between`}>
             </View>
             <View style={tw`flex flex-row  w-[240px] items-center justify-evenly  border-b-1`}>
-              <TextInput style={tw`bg-${colorpallet.secondary} w-[235px] px-4 mx-4 `} label='Extintor de préstamo' />
-              <TouchableOpacity style={tw`flex w-[45px] h-[45px] bg-white rounded-lg border items-center justify-center mt-3 mx-2 `}>
+              <TextInput style={tw`bg-${colorpallet.secondary} w-[235px] px-4 mx-4 `} label='Extintor de préstamo'
+              
+              value={code && code.length > 0 ? [...code].reverse().find(s=>s.name==="EPNE")?.code as string : ''}/>
+              <TouchableOpacity style={tw`flex w-[45px] h-[45px] bg-white rounded-lg border items-center justify-center mt-3 mx-2 `}
+                onPress={() => {
+                  dispatch(setCamera({ active: true }))
+                  // dispatch(setDynamicCode({ name: "Cliente", route: 'ExtintoresCliente'}));
+                  dispatch(setRouteInternalDigital({ route: 'OrdenServicioProperties', name: 'EPNE' }
+
+                  ))
+                  
+                  navigates('Qrcode');
+                }}>
                 <Image source={require('@/assets/img/qr_code_scanner.png')} />
 
               </TouchableOpacity>

@@ -14,6 +14,7 @@ import { navigates } from '@/RootNavigation'
 import { setRoute } from '@/src/Store/Route.store'
 import { setRouteInternalDigital } from '@/src/Store/IntenalRoute.store'
 import { RootState } from '@/src/Store/store'
+import { setCamera } from '@/src/Store/Camera.store'
 
 
 
@@ -66,78 +67,36 @@ const ExtintoresClientes = () => {
         dispatch(setRouteGeneral({ id: s.id, route: s.name }))
         navigates('ExtintoresClienteDetalles')
     }
-    const showCliente = () => (
-        <ScrollView nestedScrollEnabled contentContainerStyle={tw`flex-grow-1 w-full items-center justify-between`}>
-            <View style={tw`flex flex-row  items-center justify-around px-8 border-b-1`}>
-                <TextInput style={tw`bg-${colorpallet.secondary} w-[290px] px-4 mx-4 `} placeholder='Buscar Extintor' value={code} />
-                <TouchableOpacity style={tw`flex w-[45px] h-[45px] bg-white rounded-lg items-center justify-center pt-2 `} onPress={() => {
-                    dispatch(setRouteInternalDigital({ route: "ExtintoresCliente" }))
-                    navigates('Qrcode')
-                }}>
-                    <Image source={require('@/assets/img/qr_code_scanner.png')} />
+    const showCliente = () => {
+        return (
+            <ScrollView nestedScrollEnabled contentContainerStyle={tw`flex-grow-1 w-full items-center justify-between`}>
+                <View style={tw`flex flex-row  items-center justify-around px-8 border-b-1`}>
+                    <TextInput
+                        style={tw`bg-${colorpallet.secondary} w-[290px] px-4 mx-4 `}
+                        placeholder='Buscar Extintor'
+                        value={code && code.length > 0 ? [...code].reverse().find(s => s.name === "Cliente")?.code as string : ''} // Muestra el primer código escaneado
+                    />
+                    <TouchableOpacity
+                        style={tw`flex w-[45px] h-[45px] bg-white rounded-lg items-center justify-center pt-2 `}
+                        onPress={() => {
+                            // dispatch(setDynamicCode({ name: "Cliente", route: 'ExtintoresCliente'}));
+                            dispatch(setCamera({ active: true }))
+                            dispatch(setRouteInternalDigital({ route: 'ExtintoresCliente', name: 'Cliente' }
 
-                </TouchableOpacity>
-            </View>
-            <View style={tw`flex-1 w-full   px-2 px-6 `}>
-                <Text style={tw`text-gray-400`}>Total de extintores:{data.filter(x => x.type === 'C').length}</Text>
+                            ))
 
+                            navigates('Qrcode');
+                        }}>
+                        <Image source={require('@/assets/img/qr_code_scanner.png')} />
+                    </TouchableOpacity>
+                </View>
 
-            </View>
-            <ScrollView nestedScrollEnabled contentContainerStyle={tw`flex-grow-1 w-full  items-center justify-between pt-4`}>
-                {data.filter(x => x.type === 'C').map(s => {
-                    return (
-                        <TouchableOpacity key={s.id} style={tw`flex w-[350px] bg-white rounded-lg items-center justify-start my-4`} onPress={() => navigatesRouteDetallesExtintor(s)}>
-                            <View style={tw`flex flex-row w-full items-start justify-start pt-2`}>
-                                <View style={tw`flex w-[250px] px-4`}>
-                                    <Text style={tw`font-bold text-gray-600 text-lg uppercase`}>{s.name}</Text>
-                                </View>
-                            </View>
+                <View style={tw`flex-1 w-full px-2 px-6`}>
+                    <Text style={tw`text-gray-400`}>Total de extintores: {data.filter(x => x.type === 'C').length}</Text>
+                </View>
 
-                            <View style={tw`flex w-full items-start justify-start px-4 flex-wrap`}>
-                                <Text style={tw`text-gray-600 font-semibold text-lg`}>Extintor: {s.extintor}</Text>
-                                <Text style={tw`text-gray-600 font-semibold text-lg`}>Ubicacion: {s.location}</Text>
-                                <Text style={tw`text-gray-600 font-semibold text-lg`}>Ultimo servicio: {s.ultimoservicio}</Text>
-
-                                {/* Add a conditional check before calling toLocaleDateString */}
-                                <Text style={tw`text-gray-600 font-semibold text-lg`}>
-                                    Fecha de ultimo servicio: {s.fecha_lastservice ? s.fecha_lastservice.toLocaleDateString() : 'N/A'}
-                                </Text>
-
-                                {/* Add a conditional check before calling toLocaleDateString */}
-                                <Text style={tw`text-gray-600 font-semibold text-lg`}>
-                                    Fecha de ultima PH: {s.fecha_lastPh ? s.fecha_lastPh.toLocaleDateString() : 'N/A'}
-                                </Text>
-                            </View>
-                        </TouchableOpacity>
-                    );
-                })}
-
-
-
-            </ScrollView>
-
-
-        </ScrollView>
-    )
-
-
-    const showPrestamo = () => (
-        < ScrollView nestedScrollEnabled contentContainerStyle={tw`flex-grow-1 w-full items-center justify-between`}>
-            <><View style={tw`flex flex-row  items-center justify-around px-8 border-b-1`}>
-                <TextInput style={tw`bg-${colorpallet.secondary} w-[290px] px-4 mx-4 `} placeholder='Buscar Extintor' />
-                <TouchableOpacity style={tw`flex w-[45px] h-[45px] bg-white rounded-lg items-center justify-center pt-2 `} onPress={() => {
-                    dispatch(setRouteInternalDigital({ route: "ExtintoresCliente" }))
-                    navigates('Qrcode')
-                }}>
-                    <Image source={require('@/assets/img/qr_code_scanner.png')} />
-
-                </TouchableOpacity>
-            </View><View style={tw`flex-1 w-full   px-2 px-6 `}>
-                    <Text style={tw`text-gray-400`}>Total de extintores:3</Text>
-
-
-                </View><ScrollView nestedScrollEnabled contentContainerStyle={tw`flex-grow-1 w-full  items-center justify-between pt-4`}>
-                    {data.filter(x => x.type === 'P').map(s => {
+                <ScrollView nestedScrollEnabled contentContainerStyle={tw`flex-grow-1 w-full items-center justify-between pt-4`}>
+                    {data.filter(x => x.type === 'C').map(s => {
                         return (
                             <TouchableOpacity key={s.id} style={tw`flex w-[350px] bg-white rounded-lg items-center justify-start my-4`} onPress={() => navigatesRouteDetallesExtintor(s)}>
                                 <View style={tw`flex flex-row w-full items-start justify-start pt-2`}>
@@ -149,20 +108,76 @@ const ExtintoresClientes = () => {
                                 <View style={tw`flex w-full items-start justify-start px-4 flex-wrap`}>
                                     <Text style={tw`text-gray-600 font-semibold text-lg`}>Extintor: {s.extintor}</Text>
                                     <Text style={tw`text-gray-600 font-semibold text-lg`}>Ubicacion: {s.location}</Text>
-                                    <Text style={tw`text-gray-600 font-semibold text-lg`}>Fecha de Prestamo: {s.prestamo_date?.toLocaleDateString()}</Text>
+                                    <Text style={tw`text-gray-600 font-semibold text-lg`}>Ultimo servicio: {s.ultimoservicio}</Text>
 
+                                    {/* Condicional para mostrar la fecha de último servicio */}
+                                    <Text style={tw`text-gray-600 font-semibold text-lg`}>
+                                        Fecha de último servicio: {s.fecha_lastservice ? s.fecha_lastservice.toLocaleDateString() : 'N/A'}
+                                    </Text>
+
+                                    {/* Condicional para mostrar la fecha de última PH */}
+                                    <Text style={tw`text-gray-600 font-semibold text-lg`}>
+                                        Fecha de última PH: {s.fecha_lastPh ? s.fecha_lastPh.toLocaleDateString() : 'N/A'}
+                                    </Text>
                                 </View>
                             </TouchableOpacity>
-                        )
+                        );
                     })}
+                </ScrollView>
+            </ScrollView>
+        )
+    };
+
+
+    const showPrestamo = () => {
+
+
+        return (
+            < ScrollView nestedScrollEnabled contentContainerStyle={tw`flex-grow-1 w-full items-center justify-between`}>
+                <><View style={tw`flex flex-row  items-center justify-around px-8 border-b-1`}>
+                    <TextInput style={tw`bg-${colorpallet.secondary} w-[290px] px-4 mx-4 `} placeholder='Buscar Extintor'
+                        value={code && code.length > 0 ? [...code].reverse().find(s => s.name === "Prestamo")?.code ?? '' : ''} />
+
+                    <TouchableOpacity style={tw`flex w-[45px] h-[45px] bg-white rounded-lg items-center justify-center pt-2 `} onPress={() => {
+                        dispatch(setRouteInternalDigital({ route: "ExtintoresCliente", name: 'Prestamo' }))
+                        dispatch(setCamera({ active: true }))
+                        navigates('Qrcode')
+                    }}>
+                        <Image source={require('@/assets/img/qr_code_scanner.png')} />
+
+                    </TouchableOpacity>
+                </View><View style={tw`flex-1 w-full   px-2 px-6 `}>
+                        <Text style={tw`text-gray-400`}>Total de extintores:3</Text>
+
+
+                    </View><ScrollView nestedScrollEnabled contentContainerStyle={tw`flex-grow-1 w-full  items-center justify-between pt-4`}>
+                        {data.filter(x => x.type === 'P').map(s => {
+                            return (
+                                <TouchableOpacity key={s.id} style={tw`flex w-[350px] bg-white rounded-lg items-center justify-start my-4`} onPress={() => navigatesRouteDetallesExtintor(s)}>
+                                    <View style={tw`flex flex-row w-full items-start justify-start pt-2`}>
+                                        <View style={tw`flex w-[250px] px-4`}>
+                                            <Text style={tw`font-bold text-gray-600 text-lg uppercase`}>{s.name}</Text>
+                                        </View>
+                                    </View>
+
+                                    <View style={tw`flex w-full items-start justify-start px-4 flex-wrap`}>
+                                        <Text style={tw`text-gray-600 font-semibold text-lg`}>Extintor: {s.extintor}</Text>
+                                        <Text style={tw`text-gray-600 font-semibold text-lg`}>Ubicacion: {s.location}</Text>
+                                        <Text style={tw`text-gray-600 font-semibold text-lg`}>Fecha de Prestamo: {s.prestamo_date?.toLocaleDateString()}</Text>
+
+                                    </View>
+                                </TouchableOpacity>
+                            )
+                        })}
 
 
 
-                </ScrollView></>
+                    </ScrollView></>
 
 
-        </ScrollView>
-    )
+            </ScrollView>
+        )
+    }
     return (
         <><LayoutHeader
             text='Extintores de cliente'

@@ -7,17 +7,30 @@ import { User } from "../Interfaces/AuthInterfaces";
 
 
 const initialState: User = {
-    active: false,
-    auto_check: 0,
-    block_imei: false,
-    connect: "",
-    email: "",
-    employee_id: null,
-    employee_number: "",
-    fullname: "",
-    id: 0,
-    imei: "",
-    photo: ""
+  id: 0,
+  name: "",
+  lastNames: "",
+  email: "",
+  userName: "",
+  userLogo: null,
+  country: null,
+  state: "",
+  city: "",
+  zip: "",
+  neighborhood: "",
+  street: "",
+  extNumber: "",
+  intNumber: "",
+  phone: "",
+  cellphone: "",
+  status: false,
+  position: "",
+  createdAt: "",
+  updatedAt: "",
+  warehouse_idwarehouse: 0,
+  roles_idroles: 0,
+  clients_idclient: null,
+  offices_idoffice: null
 };
 
 const userSlice = createSlice({
