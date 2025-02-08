@@ -18,6 +18,11 @@ import { graphData } from './data'
 import { Calendar, LocaleConfig } from 'react-native-calendars';
 import DateTimepicker from "@react-native-community/datetimepicker"
 import CalendarPicker from '@/src/Components/Calendar/Calendar'
+import { useAppDispatch, useAppSelector } from '@/src/Store/hooks'
+import { setRouteInternalDigital } from '@/src/Store/IntenalRoute.store'
+import { RootState } from '@/src/Store/store'
+import { navigates } from '@/RootNavigation'
+import { setCamera } from '@/src/Store/Camera.store'
 
 export interface DataModel {
     id?: number,
@@ -31,6 +36,8 @@ const NewExtinguisher = () => {
     const { handlegoBack } = useGoBack()
 
     const [visible, setVisible] = useState<boolean>(false)
+    const { code } = useAppSelector((state: RootState) => state.RouteInternalSlice);
+    const dispatch=useAppDispatch()
     
 
     const [ph, setPH] = useState<Ph[]>([])
@@ -61,8 +68,16 @@ const NewExtinguisher = () => {
 
                 <View style={tw`flex w-[350px]  bg-white rounded-lg border-black shadow-lg my-8  `}>
                     <View style={tw`flex flex-row  w-[240px] items-center justify-evenly  border-b-1`}>
-                        <TextInput style={tw`bg-${colorpallet.secondary} w-[235px] px-4 mx-4 `} placeholder='Nueva etiqueta' />
-                        <TouchableOpacity style={tw`flex w-[45px] h-[45px] bg-white rounded-lg border items-center justify-center mt-3 mx-2 `}>
+                        <TextInput style={tw`bg-${colorpallet.secondary} w-[235px] px-4 mx-4 `} placeholder='Nueva etiqueta' 
+                        value={code && code.length > 0 ? [...code].reverse().find(s=>s.name==="NE")?.code as string : ''} // Muestra el primer código escaneado
+                        />
+                        <TouchableOpacity style={tw`flex w-[45px] h-[45px] bg-white rounded-lg border items-center justify-center mt-3 mx-2 `}
+                        onPress={()=>{
+                            dispatch(setCamera({active:true}))
+                            dispatch(setRouteInternalDigital({ route: 'NewExtinguisher', name: 'NE' }))
+                            
+                            navigates('Qrcode');
+                        }}>
                             <Image source={require('@/assets/img/qr_code_scanner.png')} />
 
                         </TouchableOpacity>

@@ -4,6 +4,7 @@ import RouteSlice from './Route.store'
 import RouteGeneral from './RouteAppsGeneral'
 import InspeccionSlice from './Inspeccion.store'
 import RouteInternalSlice from './IntenalRoute.store'
+import CameraSlice from './Camera.store'
 
 
 
@@ -18,7 +19,8 @@ export const store = configureStore({
     RouteSlice,
     RouteGeneral,
     InspeccionSlice,
-    RouteInternalSlice
+    RouteInternalSlice,
+    CameraSlice
    
   },
   

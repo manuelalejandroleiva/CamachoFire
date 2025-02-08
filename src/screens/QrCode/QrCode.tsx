@@ -11,16 +11,18 @@ import { navigates } from '@/RootNavigation';
 import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
 import { RootState } from '@/src/Store/store';
 import { setRouteInternalDigital } from '@/src/Store/IntenalRoute.store';
+import { setCamera } from '@/src/Store/Camera.store';
 
 const QrCode = () => {
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const cameraref = useRef<CameraView | null>(null);
   const [facing, setFacing] = useState<CameraType>('back')
   const [connect, setConnect] = useState<string>();
-  const {route} = useAppSelector((state: RootState) => state.RouteInternalSlice);
-  const dispatch=useAppDispatch()
-  
-  
+  const { route, code, name } = useAppSelector((state: RootState) => state.RouteInternalSlice);
+  const { active } = useAppSelector((state: RootState) => state.CameraSlice);
+  const dispatch = useAppDispatch()
+
+
 
 
   const checkPermissions = useCallback(async () => {
@@ -49,7 +51,7 @@ const QrCode = () => {
   }
 
 
-  const takePictures=async()=>{
+  const takePictures = async () => {
 
     if (cameraref.current) {
       try {
@@ -77,29 +79,41 @@ const QrCode = () => {
   }
 
   const handleBarCodeScanned = ({ type, data }: { type: string, data: string }) => {
-    console.log(`this is the code ${data}`);
     
+    if(active){
+      dispatch(setRouteInternalDigital({
+        // Cambia 'cliente' por el nombre real del cliente
+        route: route,
+        name: name,
+        //@ts-ignore
+        code: [...code, { name: name, code: data }]
+      }));
+      dispatch(setCamera({active:false}))
+
+    }
     // You can handle the QR scan result here
-    dispatch(setRouteInternalDigital({code:data}))
-    route && data && navigates(route)
    
+  
+    route && data && navigates(route)
+
 
 
   };
 
   return (
+    
     <CameraView
       ref={cameraref}
       style={tw`flex w-full h-full bg-black`}
       onBarcodeScanned={handleBarCodeScanned}
       facing={facing}
-      onCameraReady={takePictures}
-      
+
+
       barcodeScannerSettings={{
         barcodeTypes: ["qr"],
-        
+
       }}
-    />
+    /> 
   );
 };
 
