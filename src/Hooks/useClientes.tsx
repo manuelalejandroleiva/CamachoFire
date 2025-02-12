@@ -38,7 +38,7 @@ export const useClientes = () => {
       x.contactName?.toLowerCase().includes(lowerCaseClient)
     );
   
-    setClientes(findClientes);
+    setClientes(findClientes ?? [...clientes]);
   }
   
 
