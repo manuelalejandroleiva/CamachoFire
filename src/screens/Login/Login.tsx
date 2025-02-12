@@ -20,15 +20,15 @@ const Login = ({navigation}:any) => {
 
   const [isSecureEntry, setIsSecureEntry] = useState(true);
   const userData = {
-    email: useFieldControl<string>("", []),
-    password: useFieldControl<string>("", []),
+    email: useFieldControl<string>("SUPERUSER", []),
+    password: useFieldControl<string>("superuser", []),
     error: useFieldControl<boolean>(false, [])
   };
 
   const {handleAuth}= useAuth()
 
   const handleLogin = async () => {
-    // await handleAuth(userData.email.value,userData.password.value)
+    await handleAuth(userData.email.value,userData.password.value)
     navigates('Inicio')
 
   }

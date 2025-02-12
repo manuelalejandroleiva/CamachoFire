@@ -13,17 +13,18 @@ interface Props {
   text?: string,
   children?: ReactNode,
   leftIcon?: ReactNode,
+  change?:boolean,
 
   rightIcon?: ReactNode
 }
 
-const LayoutHeader = ({ text, children, rightIcon, leftIcon }: Props) => {
+const LayoutHeader = ({ text, children, rightIcon, leftIcon,change=false }: Props) => {
   return (
     <View style={tw`flex w-full items-center justify-between`}>
-      <View style={tw`flex flex-row w-full bg-[${colorpallet.primary}] h-[100px] items-center justify-between px-4 pt-4`}>
+      <View style={tw`flex flex-row w-full bg-[${!change?colorpallet.primary:colorpallet.white}] h-[100px] items-center justify-between px-4 pt-4`}>
         {leftIcon}
         <View style={tw`flex-grow items-start justify-start px-8 pt-3`}>
-          <Text style={tw`font-bold text-xl text-white px-2`}>{text && text}</Text>
+          <Text style={tw`font-bold text-xl ${!change?`text-white`:`text-[${colorpallet.blue}]` } px-2`}>{text && text}</Text>
         </View>
         {rightIcon}
       </View>

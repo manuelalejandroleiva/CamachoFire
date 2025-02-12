@@ -140,13 +140,13 @@ const ResumenOrden = () => {
                 </View>
 
 
-                <View style={tw`flex w-full items-center justify-around`}>
+                <View key={Math.random().toString()} style={tw`flex w-full items-center justify-around`}>
 
                     <View style={tw`flex w-full items-center justify-around`}>
                         <Button
                             text='Ver Evidencias'
                             style={tw`w-[350px] pt-8 uppercase  `}
-                            onPress={() => navigates('Informationpago')}
+                            onPress={() => navigates('Evidence')}
                         />
                     </View>
 
