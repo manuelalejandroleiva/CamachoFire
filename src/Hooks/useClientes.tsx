@@ -4,9 +4,13 @@ import { CompanyData } from "../Interfaces/ClientInterface";
 
 export const useClientes = () => {
   const [clientes, setClientes] = useState<CompanyData[]>([]);
-  const [loading,setLoading]=useState<boolean>(false)
+  const [loading, setLoading] = useState<boolean>(false)
 
-  // Define the function to fetch the clients using useCallback
+
+
+
+
+  //Get all the clients
   const getClientes = useCallback(async () => {
     setLoading(true)
     try {
@@ -21,12 +25,26 @@ export const useClientes = () => {
       console.error("Error fetching clients:", error);
       setLoading(false)
     }
-  }, []); // Empty dependency array ensures that getClientes is memoized
+  }, []);
 
-  // useEffect is triggered after the component mounts, and it calls getClientes
+
+  //Search Clients
+  const searchClientesSU = (client: string) => {
+    const lowerCaseClient = client.toLowerCase();
+  
+    const findClientes = clientes.filter(x => 
+      x.companyName.toLowerCase().includes(lowerCaseClient) ||
+      x.comercialName.toLowerCase().includes(lowerCaseClient) ||
+      x.contactName?.toLowerCase().includes(lowerCaseClient)
+    );
+  
+    setClientes(findClientes);
+  }
+  
+
   useEffect(() => {
-    getClientes(); // Trigger fetching clients when the component mounts
-  }, [getClientes]); // Dependency on getClientes to ensure re-run when the function changes (though memoized here)
+    getClientes();
+  }, [getClientes]);
 
-  return { getClientes, clientes,loading };
+  return { getClientes, clientes, loading,searchClientesSU };
 };
