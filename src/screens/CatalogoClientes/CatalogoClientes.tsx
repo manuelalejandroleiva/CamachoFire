@@ -12,13 +12,16 @@ import { colorpallet } from '@/src/Components/color/color';
 import SearchIcon from '@/src/Icons/Search';
 import { ScrollView } from 'react-native-gesture-handler';
 import ClienteService from '@/src/services/Clientes.service';
-import { CompanyData, ResponseCLient } from '@/src/Interfaces/ClientInterface';
+import { CompanyData, Office, ResponseCLient } from '@/src/Interfaces/ClientInterface';
 import { useClientes } from '@/src/Hooks/useClientes';
 import { useFieldControl } from '@/lib/Forms';
+import { useAppDispatch } from '@/src/Store/hooks';
+import { setCliente } from '@/src/Store/Cliente.store';
 
 const CatalogoClientes = () => {
     const { toggleDrawers } = useGoBack();
-    const { clientes, searchClientesSU } = useClientes()
+    const dispatch = useAppDispatch()
+    const { clientes, searchClientesSU, loadMoreClientes } = useClientes()
     const fieldform = {
         search: useFieldControl<string>('', [])
     }
@@ -26,6 +29,20 @@ const CatalogoClientes = () => {
 
     const searchclientes = (client: string) => {
         searchClientesSU(client)
+    }
+
+    const dispatchClienteProperties = (data: CompanyData) => {
+        dispatch(setCliente({
+            ...data, // Spreads the properties of the data object
+            contactName: data.contactName as string,
+            sucursales: data.offices.map(office => ({
+                id: office.id,
+                companyName: office.companyName || '', // Handle case where companyName could be null,
+                extintores:0 ,
+                matriz: office.parentOffice ? true : false
+            }))
+        }));
+        navigates('SucursalesCliente');
     }
     return (
         <>
@@ -50,14 +67,17 @@ const CatalogoClientes = () => {
 
             <ScrollView
                 nestedScrollEnabled
-                contentContainerStyle={tw`flex-grow-1 w-full items-center justify-between`}
+                contentContainerStyle={tw`flex w-full items-center justify-between`}
+                onScrollEndDrag={() => loadMoreClientes()}
+
+
             >
                 {clientes && clientes.length > 0 ? (
                     clientes.map((s) => (
                         <TouchableOpacity
                             key={s.id}
-                            style={tw`flex-1 flex-row w-[350px] bg-white rounded-lg items-center justify-start my-2 shadow-lg`}
-                            onPress={() => navigates('SucursalesCliente')}
+                            style={tw`flex flex-row w-[350px] bg-white rounded-lg items-center justify-start my-2 shadow-lg`}
+                            onPress={() => dispatchClienteProperties(s)}
                         >
                             <View style={tw`flex items-start justify-between px-2 gap-2`}>
                                 <Text style={tw`text-gray-700 font-bold text-xl`}>{s.comercialName || '-'}</Text>

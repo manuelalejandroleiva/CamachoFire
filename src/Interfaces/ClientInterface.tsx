@@ -191,6 +191,7 @@ export enum ClientcategoryName {
 export interface Office {
     id:          number;
     companyName: null | string;
+    parentOffice: null | boolean
 }
 
 export enum State {

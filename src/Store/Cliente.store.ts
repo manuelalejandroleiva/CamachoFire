@@ -1,0 +1,50 @@
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+
+
+
+
+interface CLienteSucursal{
+    id:number,
+    matriz?:boolean
+    companyName:string,
+    extintores?:number
+}
+
+export interface Cliente {
+    comercialName: string,
+    companyName: string,
+    contactName: string,
+    sucursales: CLienteSucursal[],
+
+
+}
+
+const initialState: Cliente = {
+    comercialName: "",
+    companyName: "",
+    contactName: "",
+    sucursales: []
+};
+
+const ClienteSlice = createSlice({
+    name: "ClienteStore",
+    initialState,
+    reducers: {
+        setCliente: (state, action: PayloadAction<Cliente>) => {
+            return {
+                ...state,
+                ...action.payload,
+
+            };
+        },
+        resetCliente: (state) => {
+            return {
+                ...initialState,
+            };
+        },
+    },
+});
+
+export default ClienteSlice.reducer;
+
+export const { setCliente, resetCliente } = ClienteSlice.actions;

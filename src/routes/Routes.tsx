@@ -45,6 +45,7 @@ import SucursalesClientes from '../screens/CatalogoClientes/SucursalesClientes';
 import OrdenServicioLoteProperties from '../screens/OrdenesServicios /OrdenServicioLoteProperties';
 import QrCode from '../screens/QrCode/QrCode';
 import Evidence from '../screens/Evidence/Evidence';
+import ExtintoresSucursal from '../screens/ExtintoresSucursal/ExtintoresSucursal';
 
 
 
@@ -724,6 +725,19 @@ const Routes = () => {
 
                     listeners={{
                         focus: () => handleSetRoute('Evidence')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
+                <Drawer.Screen name="ExtintoresSucursal" component={ExtintoresSucursal}
+
+                    listeners={{
+                        focus: () => handleSetRoute('ExtintoresSucursal')
                     }}
                     options={{
                         headerShown: false,
