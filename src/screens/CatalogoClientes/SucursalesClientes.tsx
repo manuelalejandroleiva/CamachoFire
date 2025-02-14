@@ -63,7 +63,7 @@ const SucursalesClientes = () => {
         <ArrowBack color='white' />
       </TouchableOpacity>}
       rightIcon={
-        <TouchableOpacity>
+        <TouchableOpacity onPress={()=>navigates('NewExtinguisherSucursal')}>
           <Plus />
         </TouchableOpacity>
       }

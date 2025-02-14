@@ -27,3 +27,15 @@ export enum CapacityUnit {
     Litros = "LITROS",
     Psi = "PSI",
 }
+
+
+
+export interface Contactos{
+    nombre:string,
+    tipo_contacto:string,
+    email:string,
+    phone:string,
+    extension:number,
+    cellular:string, 
+    comentarios:string
+}

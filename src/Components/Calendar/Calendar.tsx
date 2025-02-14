@@ -9,9 +9,10 @@ interface Props {
     formatted?: (s: string) => void,
     text?: string,
     disable?:boolean,
+    textbottom?:string,
 }
 
-const CalendarPicker = ({ formatted, text,disable }: Props) => {
+const CalendarPicker = ({ formatted, text, disable, textbottom }: Props) => {
     const [date, setDate] = useState<Date | null>(null)
     const [dateFormatted, setDateFormatted] = useState<string>("")
     const [showPicker, setShowPicker] = useState<boolean>(false)
@@ -41,10 +42,18 @@ const CalendarPicker = ({ formatted, text,disable }: Props) => {
     }, [date, route.name])
 
     return (
-        <View style={tw`flex w-[320px] flex-row border-b ${disable ?`border-b-[${colorpallet.gray}]`:`border-b-[#000000]`} items-center justify-between`}>
-            <Text style={tw`${disable?`text-gray-400`:`text-black` }`}>{dateFormatted || text}</Text>
+        <View style={tw`flex w-[320px] ${disable ?`flex-col`:`flex-row`} border-b ${disable ?`border-b-[${colorpallet.gray}]`:`border-b-[#000000]`} items-start justify-start`}>
+            <View style={tw` w-[300px]  flex `}>
+                <Text style={tw`${disable ? 'text-gray-400' : 'text-black' }`}>
+                    {dateFormatted || text}
+                </Text>
+                <Text style={tw`${disable ? 'text-gray-400 uppercase' : 'text-black' }`}>
+                    {textbottom && textbottom}
+                </Text>
+            </View>
+            
 
-            {!disable && <TouchableOpacity onPress={toggleDatePicker} style={tw`w-10 h-10 items-center justify-center`}>
+            {!disable && <TouchableOpacity onPress={toggleDatePicker} style={tw`w-10 h-10 items-center justify-center pt-4`}>
                 <Image source={require('@/assets/img/calendar_month.png')} />
             </TouchableOpacity>}
 

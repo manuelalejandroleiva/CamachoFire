@@ -8,7 +8,8 @@ export const colorpallet={
     green:'#2dd36f',
     red:'#EB445A',
     blue:'#004C91',
-    white:'#FFFFFF'
+    white:'#FFFFFF',
+    
     
     
 }
