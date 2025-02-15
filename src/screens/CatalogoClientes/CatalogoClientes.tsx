@@ -17,6 +17,7 @@ import { useClientes } from '@/src/Hooks/useClientes';
 import { useFieldControl } from '@/lib/Forms';
 import { useAppDispatch } from '@/src/Store/hooks';
 import { setCliente } from '@/src/Store/Cliente.store';
+import { setClienteExtintor } from '@/src/Store/ClienteExtintor.store';
 
 const CatalogoClientes = () => {
     const { toggleDrawers } = useGoBack();
@@ -42,6 +43,8 @@ const CatalogoClientes = () => {
                 matriz: office.parentOffice ? true : false
             }))
         }));
+
+        dispatch(setClienteExtintor({idCLiente:data.id}))
         navigates('SucursalesCliente');
     }
     return (

@@ -9,6 +9,9 @@ import { ScrollView } from 'react-native-gesture-handler'
 import { useExtinguisher } from '@/src/Hooks/useExtinguisher'
 import { useRoute } from '@react-navigation/native'
 import { colorpallet } from '@/src/Components/color/color'
+import { RootState } from '@/src/Store/store'
+import { useAppSelector } from '@/src/Store/hooks'
+import { navigates } from '@/RootNavigation'
 
 
 interface Data {
@@ -27,17 +30,15 @@ interface Data {
 const ExtintoresSucursal = () => {
     const { handlegoBack } = useGoBack()
 
-    const route = useRoute()
-    //@ts-ignore
-    const { id } = route.params
-    const { extinguishers, loadMoreExtinguishers } = useExtinguisher(id && id)
+    const { idCLiente,officeId } = useAppSelector((state: RootState) => state.ClienteExtintor);
+    const { extinguishers, loadMoreExtinguishers } = useExtinguisher(officeId as number)
     return (
         <><LayoutHeader
             text={`Extintores en sucursal`}
             leftIcon={<TouchableOpacity onPress={handlegoBack} style={tw`flex flex-row items-center justify-between pt-4`}>
                 <ArrowBack color='#D9D9D9' />
             </TouchableOpacity>}
-            rightIcon={<TouchableOpacity onPress={() => { }} style={tw`flex pt-4`}>
+            rightIcon={<TouchableOpacity onPress={() => navigates('NewExtinguisher')} style={tw`flex pt-4`}>
                 <Plus />
 
             </TouchableOpacity>} />

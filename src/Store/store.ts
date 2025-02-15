@@ -6,6 +6,7 @@ import InspeccionSlice from './Inspeccion.store'
 import RouteInternalSlice from './IntenalRoute.store'
 import CameraSlice from './Camera.store'
 import ClienteStore from './Cliente.store'
+import ClienteExtintor from './ClienteExtintor.store'
 
 
 
@@ -22,7 +23,8 @@ export const store = configureStore({
     InspeccionSlice,
     RouteInternalSlice,
     CameraSlice,
-    ClienteStore
+    ClienteStore,
+    ClienteExtintor
    
   },
   

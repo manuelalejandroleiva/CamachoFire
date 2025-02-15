@@ -39,11 +39,11 @@ const CalendarPicker = ({ formatted, text, disable, textbottom }: Props) => {
             setDateFormatted(formattedDate)
             formatted && formatted(formattedDate)
         }
-    }, [date, route.name])
+    }, [date,route.name])
 
     return (
         <View style={tw`flex w-[320px] ${disable ?`flex-col`:`flex-row`} border-b ${disable ?`border-b-[${colorpallet.gray}]`:`border-b-[#000000]`} items-start justify-start`}>
-            <View style={tw` w-[300px]  flex `}>
+            <View style={tw` w-[290px]  flex `}>
                 <Text style={tw`${disable ? 'text-gray-400' : 'text-black' }`}>
                     {dateFormatted || text}
                 </Text>

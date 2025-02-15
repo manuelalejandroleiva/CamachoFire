@@ -9,9 +9,10 @@ import { colorpallet } from '@/src/Components/color/color'
 import useGoBack from '@/src/Hooks/GoBack'
 import { ScrollView } from 'react-native-gesture-handler'
 import Plus from '@/src/Icons/Plus'
-import { useAppSelector } from '@/src/Store/hooks'
+import { useAppDispatch, useAppSelector } from '@/src/Store/hooks'
 import { RootState } from '@/src/Store/store'
 import { navigates } from '@/RootNavigation'
+import { setClienteExtintor } from '@/src/Store/ClienteExtintor.store'
 
 
 interface Items {
@@ -34,6 +35,7 @@ interface Data {
 
 const SucursalesClientes = () => {
   const { handlegoBack } = useGoBack()
+  const dispatch = useAppDispatch()
 
   const { comercialName,
     companyName,
@@ -63,7 +65,7 @@ const SucursalesClientes = () => {
         <ArrowBack color='white' />
       </TouchableOpacity>}
       rightIcon={
-        <TouchableOpacity onPress={()=>navigates('NewExtinguisherSucursal')}>
+        <TouchableOpacity onPress={() =>{}}>
           <Plus />
         </TouchableOpacity>
       }
@@ -78,7 +80,7 @@ const SucursalesClientes = () => {
         onChangeText={(s) => { }} />
     </LayoutHeader><ScrollView nestedScrollEnabled contentContainerStyle={tw`flex  w-full items-center justify-between`}>
 
-        <View style={tw`flex-1 flex-row w-[350px]  bg-white rounded-lg items-center justify-start my-4  `}>
+        <View style={tw`flex-1 flex-row w-[350px]  bg-white rounded-lg items-center justify-start my-2  `}>
 
           <View style={tw`flex  items-start justify-between px-2 gap-2`}>
             <View style={tw`flex w-[340px] items-center border-b border-gray-300 justify-between`}>
@@ -102,22 +104,21 @@ const SucursalesClientes = () => {
         </View>
 
         <View style={tw`flex w-[300px] items-center border-b border-gray-300 justify-between`}></View>
-        
 
-        {sucursales.map((s: any, index: number)=> {
+
+        {sucursales.map((s: any, index: number) => {
           return (
-            <TouchableOpacity key={s.id ?? index} style={tw`flex-1  w-[350px]  bg-white rounded-lg items-start justify-start my-4 px-4  `}
-            onPress={()=>{
-              navigates('ExtintoresSucursal',{
-                id:s.id
-              })
-            }}>
+            <TouchableOpacity key={s.id ?? index} style={tw`flex-1  w-[350px]  bg-white rounded-lg items-start justify-start mt-2 px-4 p-2  `}
+              onPress={() => {
+                dispatch(setClienteExtintor({ officeId: s.id }))
+                navigates('ExtintoresSucursal')
+              }}>
               <Text style={tw` font-bold  `}>
-                
+
                 {s.companyName}
               </Text>
               <Text style={tw`   `}>
-                Matriz: <Text style={tw`font-bold text-lg`}>{s.matriz?`Si`:`No`}</Text>
+                Matriz: <Text style={tw`font-bold text-lg`}>{s.matriz ? `Si` : `No`}</Text>
               </Text>
               <Text style={tw` font-bold  `}>
                 Extintores en sucursal: <Text style={tw`font-bold `}>{s.extintores}</Text>

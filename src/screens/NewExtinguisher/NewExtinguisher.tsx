@@ -14,7 +14,7 @@ import AccountCircle from '@/src/Icons/AccountCircle'
 import { useFieldControl } from '@/lib/Forms'
 import Search from '@/src/Icons/Search'
 import SearchIcon from '@/src/Icons/Search'
-import { graphData } from './data'
+
 import { Calendar, LocaleConfig } from 'react-native-calendars';
 import DateTimepicker from "@react-native-community/datetimepicker"
 import CalendarPicker from '@/src/Components/Calendar/Calendar'
@@ -23,10 +23,16 @@ import { setRouteInternalDigital } from '@/src/Store/IntenalRoute.store'
 import { RootState } from '@/src/Store/store'
 import { navigates } from '@/RootNavigation'
 import { setCamera } from '@/src/Store/Camera.store'
+import { useExtinguisher } from '@/src/Hooks/useExtinguisher'
 
 export interface DataModel {
     id?: number,
     name?: string
+}
+
+interface Extintor {
+    id: number,
+    description: string
 }
 
 export interface Ph {
@@ -36,27 +42,36 @@ const NewExtinguisher = () => {
     const { handlegoBack } = useGoBack()
 
     const [visible, setVisible] = useState<boolean>(false)
+    const { extinguishersData } = useExtinguisher(1)
     const { code } = useAppSelector((state: RootState) => state.RouteInternalSlice);
-    const dispatch=useAppDispatch()
+    const [extinguisher, setExtinguisher] = useState<Extintor>()
+    const { idCLiente, officeId } = useAppSelector((state: RootState) => state.ClienteExtintor);
+    const dispatch = useAppDispatch()
     
+
 
     const [ph, setPH] = useState<Ph[]>([])
     const search = {
-        search: useFieldControl<string>("")
+        tag: useFieldControl<string>(""),
+        fechafabricacion: useFieldControl<string>(""),
+        search: useFieldControl<string>(""),
+        folio: useFieldControl<string>(""),
+        ubicacion: useFieldControl<string>(""),
+        fechamanufactura: useFieldControl<string>(""),
+        coments:useFieldControl<string>("")
+
     }
 
     const changevisiblestate = () => setVisible(!visible)
-  
-
-
-   
     const handlePh = () => {
         setPH([...ph, { date: "" }])
 
     }
 
-    
-    
+
+
+
+
 
     return (
         <><LayoutHeader
@@ -68,16 +83,16 @@ const NewExtinguisher = () => {
 
                 <View style={tw`flex w-[350px]  bg-white rounded-lg border-black shadow-lg my-8  `}>
                     <View style={tw`flex flex-row  w-[240px] items-center justify-evenly  border-b-1`}>
-                        <TextInput style={tw`bg-${colorpallet.secondary} w-[235px] px-4 mx-4 `} placeholder='Nueva etiqueta' 
-                        value={code && code.length > 0 ? [...code].reverse().find(s=>s.name==="NE")?.code as string : ''} // Muestra el primer código escaneado
+                        <TextInput style={tw`bg-${colorpallet.secondary} w-[235px] px-4 mx-4 `} placeholder='Nueva etiqueta'
+                            value={code && code.length > 0 ? [...code].reverse().find(s => s.name === "NE")?.code as string : ''} // Muestra el primer código escaneado
                         />
                         <TouchableOpacity style={tw`flex w-[45px] h-[45px] bg-white rounded-lg border items-center justify-center mt-3 mx-2 `}
-                        onPress={()=>{
-                            dispatch(setCamera({active:true}))
-                            dispatch(setRouteInternalDigital({ route: 'NewExtinguisher', name: 'NE' }))
-                            
-                            navigates('Qrcode');
-                        }}>
+                            onPress={() => {
+                                dispatch(setCamera({ active: true }))
+                                dispatch(setRouteInternalDigital({ route: 'NewExtinguisher', name: 'NE' }))
+
+                                navigates('Qrcode');
+                            }}>
                             <Image source={require('@/assets/img/qr_code_scanner.png')} />
 
                         </TouchableOpacity>
@@ -110,12 +125,12 @@ const NewExtinguisher = () => {
                     <View style={tw`flex w-[350px] items-center justify-around pt-4`}>
 
                         <DropDown
-
                             border
+                            save
                             autoCorrect={false}
                             widthbottom={141}
                             loading={false}
-                            value={""}
+                            value={!visible ? extinguisher?.description : ""}
                             placeholder='Extintor'
                             data={[
                                 { label: 'Enero', value: 'Enero' },
@@ -130,20 +145,33 @@ const NewExtinguisher = () => {
                     </View>
                     <View style={tw`flex w-[350px]  items-center justify-around bottom-4 `}>
                         <CalendarPicker formatted={s => {
-                            console.log(s)
+                            search.fechafabricacion.handleInputValue(s)
                         }} text='Fecha de fabricación' />
 
                     </View>
                     <View style={tw`flex w-[350px]  items-center justify-around  `}>
-                        <TextInput style={tw` w-[320px] px-4 mx-4 `} placeholder='Folio del cliente' />
+                        <TextInput style={tw` w-[320px] px-4 mx-4 `} label={`Folio del cliente`}
+                         onChangeText={(s)=>search.folio.handleInputValue(s)} />
 
                     </View>
                     <View style={tw`flex w-[350px]  items-center justify-around  `}>
-                        <TextInput style={tw` w-[320px] px-4 mx-4 `} multiline numberOfLines={8} placeholder='Ubicación del cliente' scrollEnabled />
+                        <TextInput style={tw` w-[320px] px-4 mx-4 `} multiline label={"Ubicación del cliente"} numberOfLines={8} scrollEnabled 
+                        onChangeText={(s)=>search.ubicacion.handleInputValue(s)}/>
 
                     </View>
+
+
                     <View style={tw`flex w-[350px]  items-center justify-around  `}>
-                        <TextInput style={tw` w-[320px] px-4 mx-4 `} multiline numberOfLines={8} placeholder='Comentarios Adicionales' scrollEnabled />
+                        <CalendarPicker formatted={s => {
+                            search.fechamanufactura.handleInputValue(s)
+                        }} text='Fecha de manufactura' />
+
+
+                    </View>
+                    <View style={tw`flex w-[350px]  items-center justify-around pt-4  `}>
+                        <TextInput style={tw` w-[320px] px-4 mx-4 h-[100px] `} 
+                        onChangeText={(s)=>search.coments.handleInputValue(s)}
+                        multiline numberOfLines={8} label={'Comentarios Adicionales'} scrollEnabled />
 
                     </View>
 
@@ -170,7 +198,7 @@ const NewExtinguisher = () => {
                         <Text style={tw`text-lg font-bold`}>Pruebas Hidrostáticas</Text>
 
                     </View>
-                    {ph.map((l,index) => {
+                    {ph.map((l, index) => {
                         return (
                             <View key={index} style={tw`flex w-[350px]  items-center justify-around  `}>
 
@@ -178,7 +206,7 @@ const NewExtinguisher = () => {
                                     const updatedPh = [...ph]
                                     updatedPh[index].date = s
                                     setPH(updatedPh)
-                                }} text={`Prueba Hidrostatica ${index+1}`} />
+                                }} text={`Prueba Hidrostatica ${index + 1}`} />
 
                             </View>
 
@@ -207,7 +235,7 @@ const NewExtinguisher = () => {
                         color={colorpallet.green}
 
                         text='Guardar'
-                        style={tw`w-[350px] pt-8 `} onPress={()=>{}} />
+                        style={tw`w-[350px] pt-8 `} onPress={() => { }} />
 
                 </View>
 
@@ -256,11 +284,14 @@ const NewExtinguisher = () => {
                 </View>
 
                 <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw`  w-full flex-grow bg-white`}>
-                    {graphData?.map((s, t) => {
+                    {extinguishersData?.map((s, t) => {
                         return (
-                            <TouchableOpacity key={s.id} style={tw`flex w-full flex-row py-2 px-4`}  >
+                            <TouchableOpacity key={s.id} style={tw`flex w-full flex-row py-2 px-4`} onPress={() => setExtinguisher({
+                                description: s.description,
+                                id: s.id
+                            })} >
                                 <View style={tw`flex flex-row w-full items-center justify-between`}>
-                                    <Text style={tw`text-black`}>{s.name}</Text>
+                                    <Text style={tw`text-black`}>{s.description}</Text>
 
 
 

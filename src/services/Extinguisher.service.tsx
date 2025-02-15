@@ -7,7 +7,7 @@ import { Extinguisher, ExtinguisherData } from "../Interfaces/ExtinguisherInterf
 
 
 class ExtinguisherService {
-  async getExtinguishers(sucursal:number): Promise<AxiosResponse<any[]> | null> {
+  async getExtinguishersbySucursal(sucursal:number): Promise<AxiosResponse<any[]> | null> {
 
     try {
       const response = await ApiService.api.get(`clientextinguisher/${sucursal}`, {
@@ -21,7 +21,27 @@ class ExtinguisherService {
       return null; // Return null in case of an error
     }
   }
+
+
+  async getExtinguishers(): Promise<AxiosResponse<ExtinguisherData[]> | null> {
+
+    try {
+      const response = await ApiService.api.get(`extinguishers`, {
+        headers: (await AxiosHeaders.headersWithCredentials())
+      });
+
+      return response.data;
+    } catch (error) {
+      //@ts-ignore
+      console.log('Error during fetching the data:', error.request);
+      return null; // Return null in case of an error
+    }
+  }
 }
+
+
+
+
 
 const singleton = new ExtinguisherService();
 export default singleton;
