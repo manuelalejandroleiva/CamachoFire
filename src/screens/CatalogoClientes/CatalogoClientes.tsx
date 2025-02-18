@@ -41,7 +41,13 @@ const CatalogoClientes = () => {
                 companyName: office.companyName || '', // Handle case where companyName could be null,
                 extintores:0 ,
                 matriz: office.parentOffice ? true : false
-            }))
+            })),
+            sucursales_copy:data.offices.map(office => ({
+                id: office.id,
+                companyName: office.companyName || '', // Handle case where companyName could be null,
+                extintores:0 ,
+                matriz: office.parentOffice ? true : false
+            })),
         }));
 
         dispatch(setClienteExtintor({idCLiente:data.id}))

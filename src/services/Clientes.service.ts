@@ -7,7 +7,7 @@ import { ResponseCLient } from "../Interfaces/ClientInterface";
 
 class ClientesService {
   async getCLiente(): Promise<AxiosResponse<ResponseCLient> | null> {
-
+    
     try {
       const response = await ApiService.api.get('clients', {
         headers: (await AxiosHeaders.headersWithCredentials())

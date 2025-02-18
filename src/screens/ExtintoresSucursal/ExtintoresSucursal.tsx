@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useState } from 'react'
 import LayoutHeader from '@/src/Layouts/LoginLayout/LayoutHeader/LayoutHeader'
 import { tw } from '@/lib'
@@ -12,6 +12,7 @@ import { colorpallet } from '@/src/Components/color/color'
 import { RootState } from '@/src/Store/store'
 import { useAppSelector } from '@/src/Store/hooks'
 import { navigates } from '@/RootNavigation'
+import { ExtinguisherSucursalData } from '@/src/Interfaces/ExtinguisherInterface'
 
 
 interface Data {
@@ -30,8 +31,9 @@ interface Data {
 const ExtintoresSucursal = () => {
     const { handlegoBack } = useGoBack()
 
-    const { idCLiente,officeId } = useAppSelector((state: RootState) => state.ClienteExtintor);
-    const { extinguishers, loadMoreExtinguishers } = useExtinguisher(officeId as number)
+    const { idCLiente, officeId } = useAppSelector((state: RootState) => state.ClienteExtintor);
+    const { extinguishers, loadMoreExtinguishers, loading } = useExtinguisher(idCLiente as number, officeId as number)
+
     return (
         <><LayoutHeader
             text={`Extintores en sucursal`}
@@ -49,39 +51,46 @@ const ExtintoresSucursal = () => {
             >
 
 
-                {extinguishers && extinguishers.length > 0 ? (
-                    extinguishers.map((s: any, index: number) => {
+                {!loading && extinguishers.length > 0 ? (
+                    extinguishers.map((s: ExtinguisherSucursalData, index: number) => {
+                        const phDatesArray = JSON.parse(s.phDates);
+                        const lastPhDate = phDatesArray[phDatesArray.length - 1];
                         return (
                             <TouchableOpacity key={s.id ?? index} style={tw`flex w-[350px] bg-white rounded-lg items-center justify-start my-4`} onPress={() => { }} >
                                 <View style={tw`flex flex-row w-full items-start justify-start pt-2`}>
                                     <View style={tw`flex w-[250px] px-4`}>
-                                        <Text style={tw`font-bold text-gray-600 text-lg uppercase`}>{s.name}</Text>
+                                        <Text style={tw`font-bold text-gray-600 text-lg uppercase`}>{s.client.comercialName}</Text>
                                     </View>
                                 </View>
 
                                 <View style={tw`flex w-full items-start justify-start px-4 flex-wrap`}>
-                                    <Text style={tw`text-gray-600 font-semibold text-lg`}>Extintor: {s.extintor}</Text>
-                                    <Text style={tw`text-gray-600 font-semibold text-lg`}>Ubicacion: {s.location}</Text>
-                                    <Text style={tw`text-gray-600 font-semibold text-lg`}>Ultimo servicio: {s.ultimoservicio}</Text>
+                                    <Text style={tw`text-gray-600 font-semibold text-lg`}>Extintor: {s.extinguishers.description}</Text>
+                                    <Text style={tw`text-gray-600 font-semibold text-lg`}>Ubicacion: {s.clientLocation}</Text>
 
-                                    {/* Condicional para mostrar la fecha de último servicio */}
                                     <Text style={tw`text-gray-600 font-semibold text-lg`}>
-                                        Fecha de último servicio: {s.fecha_lastservice ? new Date(s.fecha_lastservice).toLocaleDateString() : 'N/A'}
+                                        Fecha de último servicio: {s.lastMaintenance ? new Date(s.lastMaintenance).toLocaleDateString() : 'N/A'}
                                     </Text>
 
-                                    {/* Condicional para mostrar la fecha de última PH */}
                                     <Text style={tw`text-gray-600 font-semibold text-lg`}>
-                                        Fecha de última PH: {s.fecha_lastPh ? new Date(s.fecha_lastPh).toLocaleDateString() : 'N/A'}
+                                        Fecha de última PH: {s.phDates ? new Date(lastPhDate).toLocaleDateString() : 'N/A'}
                                     </Text>
                                 </View>
                             </TouchableOpacity>
                         );
                     })
+                ) : extinguishers.length == 0 ? (
+                     
+                        <View style={tw`flex-grow-1 w-full h-full items-center justify-center`}>
+                            <Text style={tw` text-[${colorpallet.gray}] text-lg mt-4`}>No hay extintores disponibles</Text>
+                        </View>
+                     
                 ) : (
                     <View style={tw`flex-grow-1 w-full h-full items-center justify-center`}>
-                        <Text style={tw` text-[${colorpallet.gray}] text-lg mt-4`}>No hay extintores disponibles</Text>
+                        <ActivityIndicator size="large" color="#0000ff" />
+                        <Text style={tw`font-bold text-lg mt-4`}>Cargando extinguidores</Text>
                     </View>
                 )}
+
 
 
 

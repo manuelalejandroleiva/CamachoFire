@@ -39,3 +39,73 @@ export interface Contactos{
     cellular:string, 
     comentarios:string
 }
+
+
+
+export interface ExtintorForm{
+    labelCode:string,
+    phDates:string[],
+    lastRecharge:string,
+    lastMaintenance:string,
+    aditionalComment:string,
+    clientLocation:string,
+    clientFolio:string,
+    manufacturingDate:string,
+    status:number,
+    idExtinguisher:number,
+    idOffice:number,
+    idClient:number
+}
+
+
+export interface ResponseExtintor{
+    msg:string,
+    
+}
+
+
+
+export interface ExtinguisherSucursal {
+    msg:  string;
+    data: ExtinguisherSucursalData[];
+}
+
+export interface ExtinguisherSucursalData {
+    id:                number;
+    manufacturingDate: Date;
+    clientFolio:       string;
+    clientLocation:    string;
+    aditionalComment:  string;
+    lastMaintenance:   Date;
+    lastRecharge:      Date;
+    phDates:           string;
+    status:            number;
+    createdAt:         Date;
+    updatedAt:         Date;
+    deletedAt:         null;
+    client:            Client;
+    office:            Office;
+    extinguishers:     Extinguishers;
+    Extinguisherlabel: Extinguisherlabel;
+    employee:          null;
+}
+
+export interface Extinguisherlabel {
+    id:   number;
+    code: string;
+}
+
+export interface Client {
+    id:            number;
+    comercialName: string;
+}
+
+export interface Extinguishers {
+    id:          number;
+    description: string;
+}
+
+export interface Office {
+    id:          number;
+    companyName: string;
+}

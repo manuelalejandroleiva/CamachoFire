@@ -8,13 +8,15 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 export interface Cliente {
     idCLiente?:number,
     officeId?:number,
+    modifier?:number
 
 
 }
 
 const initialState: Cliente = {
    idCLiente:0,
-   officeId:0
+   officeId:0,
+   modifier:0
 };
 
 const ClienteExtintorSlice = createSlice({

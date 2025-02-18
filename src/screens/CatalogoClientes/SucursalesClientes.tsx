@@ -13,6 +13,8 @@ import { useAppDispatch, useAppSelector } from '@/src/Store/hooks'
 import { RootState } from '@/src/Store/store'
 import { navigates } from '@/RootNavigation'
 import { setClienteExtintor } from '@/src/Store/ClienteExtintor.store'
+import { useFieldControl } from '@/lib/Forms'
+import { setCliente } from '@/src/Store/Cliente.store'
 
 
 interface Items {
@@ -37,27 +39,28 @@ const SucursalesClientes = () => {
   const { handlegoBack } = useGoBack()
   const dispatch = useAppDispatch()
 
+
+  const search = {
+    search: useFieldControl<string>("", [])
+  }
+
   const { comercialName,
     companyName,
     contactName,
-    sucursales } = useAppSelector((state: RootState) => state.ClienteStore);
-  const [data, setData] = useState<Data>(
-    {
-      id: 1,
-      social_reazon: 'Grupo Camacho y sucesores S de RL de CV',
-      commertial_name: 'Camacho Fire',
-      excecutive_account: 'Nombre y apellidp',
-      sucursales: 2,
-      item: [
-        {
-          id: 1,
-          name: 'Proteccion Industrial',
-          extintores_sucursal: 5,
-          matriz: true
-        }
-      ]
-    }
-  )
+    sucursales,sucursales_copy } = useAppSelector((state: RootState) => state.ClienteStore);
+
+
+  
+
+
+
+  const searchHandle = (s: string) => {
+    
+    dispatch(setCliente({ sucursales: s ? sucursales?.filter(x => x.companyName.toLowerCase().includes(s.toLowerCase())) : sucursales_copy }))
+  };
+
+
+
   return (
     <><LayoutHeader
       text='Sucursales'
@@ -65,7 +68,7 @@ const SucursalesClientes = () => {
         <ArrowBack color='white' />
       </TouchableOpacity>}
       rightIcon={
-        <TouchableOpacity onPress={() =>{}}>
+        <TouchableOpacity onPress={() => { }}>
           <Plus />
         </TouchableOpacity>
       }
@@ -76,8 +79,8 @@ const SucursalesClientes = () => {
         style={[tw`rounded rounded-lg border-2 w-[350px]`, { borderBottomWidth: 1, borderBottomColor: colorpallet.primary }]}
         placeholder="Search"
         placeholderTextColor={colorpallet.primary}
-        value={""}
-        onChangeText={(s) => { }} />
+        value={search.search.value}
+        onChangeText={(s) => searchHandle(s)} />
     </LayoutHeader><ScrollView nestedScrollEnabled contentContainerStyle={tw`flex  w-full items-center justify-between`}>
 
         <View style={tw`flex-1 flex-row w-[350px]  bg-white rounded-lg items-center justify-start my-2  `}>
@@ -98,7 +101,7 @@ const SucursalesClientes = () => {
               Ejecutivo de cuenta: <Text style={tw` text-lg`}>{contactName}</Text>
             </Text>
             <Text style={tw`   `}>
-              Sucursales: <Text style={tw` text-lg`}>{sucursales.length}</Text>
+              Sucursales: <Text style={tw` text-lg`}>{sucursales?.length}</Text>
             </Text>
           </View>
         </View>
@@ -106,7 +109,7 @@ const SucursalesClientes = () => {
         <View style={tw`flex w-[300px] items-center border-b border-gray-300 justify-between`}></View>
 
 
-        {sucursales.map((s: any, index: number) => {
+        {sucursales?.map((s: any, index: number) => {
           return (
             <TouchableOpacity key={s.id ?? index} style={tw`flex-1  w-[350px]  bg-white rounded-lg items-start justify-start mt-2 px-4 p-2  `}
               onPress={() => {
@@ -120,7 +123,7 @@ const SucursalesClientes = () => {
               <Text style={tw`   `}>
                 Matriz: <Text style={tw`font-bold text-lg`}>{s.matriz ? `Si` : `No`}</Text>
               </Text>
-              <Text style={tw` font-bold  `}>
+              <Text style={tw`   `}>
                 Extintores en sucursal: <Text style={tw`font-bold `}>{s.extintores}</Text>
               </Text>
             </TouchableOpacity>

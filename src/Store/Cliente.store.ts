@@ -11,10 +11,11 @@ interface CLienteSucursal{
 }
 
 export interface Cliente {
-    comercialName: string,
-    companyName: string,
-    contactName: string,
-    sucursales: CLienteSucursal[],
+    comercialName?: string,
+    companyName?: string,
+    contactName?: string,
+    sucursales?: CLienteSucursal[],
+    sucursales_copy?:CLienteSucursal[]
 
 
 }
@@ -23,7 +24,8 @@ const initialState: Cliente = {
     comercialName: "",
     companyName: "",
     contactName: "",
-    sucursales: []
+    sucursales: [],
+    sucursales_copy:[]
 };
 
 const ClienteSlice = createSlice({

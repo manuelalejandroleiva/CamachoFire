@@ -42,20 +42,21 @@ const CalendarPicker = ({ formatted, text, disable, textbottom }: Props) => {
     }, [date,route.name])
 
     return (
-        <View style={tw`flex w-[320px] ${disable ?`flex-col`:`flex-row`} border-b ${disable ?`border-b-[${colorpallet.gray}]`:`border-b-[#000000]`} items-start justify-start`}>
-            <View style={tw` w-[290px]  flex `}>
-                <Text style={tw`${disable ? 'text-gray-400' : 'text-black' }`}>
-                    {dateFormatted || text}
+        <View style={tw`flex w-[320px] ${disable ? `flex-col` : `flex-row`} border-b ${disable ? `border-b-[${colorpallet.gray}]` : `border-b-[#000000]`} items-start justify-start`}>
+            <View style={tw`w-[290px] flex ${disable ? `flex-col` : ``}`}>
+                <Text style={tw`${disable ? 'text-gray-400' : 'text-black'}`}>
+                    {text}
                 </Text>
-                <Text style={tw`${disable ? 'text-gray-400 uppercase' : 'text-black' }`}>
-                    {textbottom && textbottom}
+                <Text style={tw`${disable ? 'text-gray-400' : 'text-black'}`}>
+                    {dateFormatted || textbottom}
                 </Text>
             </View>
-            
 
-            {!disable && <TouchableOpacity onPress={toggleDatePicker} style={tw`w-10 h-10 items-center justify-center pt-4`}>
-                <Image source={require('@/assets/img/calendar_month.png')} />
-            </TouchableOpacity>}
+            {!disable && (
+                <TouchableOpacity onPress={toggleDatePicker} style={tw`w-10 h-10 items-center justify-center pt-4`}>
+                    <Image source={require('@/assets/img/calendar_month.png')} />
+                </TouchableOpacity>
+            )}
 
             {showPicker && (
                 <DateTimePicker mode='date' display='spinner' value={date || new Date()} onChange={onChange} />
