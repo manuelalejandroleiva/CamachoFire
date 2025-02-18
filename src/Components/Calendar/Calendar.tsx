@@ -1,15 +1,16 @@
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import DateTimePicker from "@react-native-community/datetimepicker"
 import { tw } from '@/lib'
-import { useRoute } from '@react-navigation/native'
+import { useFocusEffect, useRoute } from '@react-navigation/native'
 import { colorpallet } from '../color/color'
+import { useFieldControl } from '@/lib/Forms'
 
 interface Props {
     formatted?: (s: string) => void,
     text?: string,
-    disable?:boolean,
-    textbottom?:string,
+    disable?: boolean,
+    textbottom?: string,
 }
 
 const CalendarPicker = ({ formatted, text, disable, textbottom }: Props) => {
@@ -17,6 +18,9 @@ const CalendarPicker = ({ formatted, text, disable, textbottom }: Props) => {
     const [dateFormatted, setDateFormatted] = useState<string>("")
     const [showPicker, setShowPicker] = useState<boolean>(false)
     const route = useRoute()
+    const search = {
+        search: useFieldControl<string>("")
+    }
 
     const toggleDatePicker = () => {
         setShowPicker(!showPicker)
@@ -35,11 +39,18 @@ const CalendarPicker = ({ formatted, text, disable, textbottom }: Props) => {
             const year = date.getFullYear()
             const month = (date.getMonth() + 1).toString().padStart(2, '0')
             const day = date.getDate().toString().padStart(2, '0')
-            const formattedDate = `${day}/${month}/${year}`
+            const formattedDate = `${year}/${month}/${day}`
             setDateFormatted(formattedDate)
             formatted && formatted(formattedDate)
         }
-    }, [date,route.name])
+    }, [date, route.name])
+
+    useFocusEffect(
+        useCallback(() => {
+            setDate(null);
+            setDateFormatted("");
+        }, [])
+    );
 
     return (
         <View style={tw`flex w-[320px] ${disable ? `flex-col` : `flex-row`} border-b ${disable ? `border-b-[${colorpallet.gray}]` : `border-b-[#000000]`} items-start justify-start`}>

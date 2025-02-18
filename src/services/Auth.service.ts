@@ -5,9 +5,9 @@ import { Authpayload } from "../Interfaces/AuthInterfaces";
 
 class AuthService {
   async login(input: Authpayload): Promise<AxiosResponse<any> | null> {
-    
+
     try {
-      const response = await ApiService.api.post('auth/login',input);
+      const response = await ApiService.api.post('auth/login', input);
 
       return response;
     } catch (error) {

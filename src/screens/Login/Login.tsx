@@ -29,7 +29,7 @@ const Login = ({navigation}:any) => {
 
   const handleLogin = async () => {
     await handleAuth(userData.email.value,userData.password.value)
-    navigates('Inicio')
+    // navigates('Inicio')
 
   }
 

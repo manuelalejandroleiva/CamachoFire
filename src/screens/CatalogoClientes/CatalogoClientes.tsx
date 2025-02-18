@@ -39,18 +39,19 @@ const CatalogoClientes = () => {
             sucursales: data.offices.map(office => ({
                 id: office.id,
                 companyName: office.companyName || '', // Handle case where companyName could be null,
-                extintores:0 ,
+                extintores: 0,
                 matriz: office.parentOffice ? true : false
             })),
-            sucursales_copy:data.offices.map(office => ({
+            sucursales_copy: data.offices.map(office => ({
                 id: office.id,
                 companyName: office.companyName || '', // Handle case where companyName could be null,
-                extintores:0 ,
+                extintores: 0,
                 matriz: office.parentOffice ? true : false
             })),
         }));
 
-        dispatch(setClienteExtintor({idCLiente:data.id}))
+        dispatch(setClienteExtintor({ idCLiente: data.id }))
+
         navigates('SucursalesCliente');
     }
     return (
@@ -82,9 +83,9 @@ const CatalogoClientes = () => {
 
             >
                 {clientes && clientes.length > 0 ? (
-                    clientes.map((s) => (
+                    clientes.map((s, index) => (
                         <TouchableOpacity
-                            key={s.id}
+                            key={`${s.id ?? 'key'}_${index}`}
                             style={tw`flex flex-row w-[350px] bg-white rounded-lg items-center justify-start my-2 shadow-lg`}
                             onPress={() => dispatchClienteProperties(s)}
                         >

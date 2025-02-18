@@ -9,11 +9,12 @@ import { Extinguisher, ExtinguisherData, ExtinguisherSucursal, ExtinguisherSucur
 class ExtinguisherService {
   async getExtinguishersbySucursal(sucursal:number,office:number): Promise<AxiosResponse<ExtinguisherSucursalData[]> | null> {
     
-
+   
     try {
       const response = await ApiService.api.get(`clientextinguisher/${sucursal}/${office}`, {
         headers: (await AxiosHeaders.headersWithCredentials())
       });
+      
 
       return response.data;
     } catch (error) {

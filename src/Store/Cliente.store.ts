@@ -15,7 +15,8 @@ export interface Cliente {
     companyName?: string,
     contactName?: string,
     sucursales?: CLienteSucursal[],
-    sucursales_copy?:CLienteSucursal[]
+    sucursales_copy?:CLienteSucursal[],
+    counter?:number
 
 
 }
@@ -25,7 +26,8 @@ const initialState: Cliente = {
     companyName: "",
     contactName: "",
     sucursales: [],
-    sucursales_copy:[]
+    sucursales_copy:[],
+    counter:0
 };
 
 const ClienteSlice = createSlice({

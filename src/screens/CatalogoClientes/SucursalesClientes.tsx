@@ -111,7 +111,7 @@ const SucursalesClientes = () => {
 
         {sucursales?.map((s: any, index: number) => {
           return (
-            <TouchableOpacity key={s.id ?? index} style={tw`flex-1  w-[350px]  bg-white rounded-lg items-start justify-start mt-2 px-4 p-2  `}
+            <TouchableOpacity key={`${s.id ?? 'key'}_${index}`} style={tw`flex-1  w-[350px]  bg-white rounded-lg items-start justify-start mt-2 px-4 p-2  `}
               onPress={() => {
                 dispatch(setClienteExtintor({ officeId: s.id }))
                 navigates('ExtintoresSucursal')
