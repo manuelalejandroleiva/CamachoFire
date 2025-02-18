@@ -44,7 +44,7 @@ const NewExtinguisher = () => {
     const { handlegoBack } = useGoBack()
 
     const [visible, setVisible] = useState<boolean>(false)
-    const { extinguishersData, postExtinguishers } = useExtinguisher(1)
+    const { extinguishersData, postExtinguishers } = useExtinguisher()
     const { code } = useAppSelector((state: RootState) => state.RouteInternalSlice);
     const [extinguisher, setExtinguisher] = useState<Extintor>()
     const { idCLiente, officeId } = useAppSelector((state: RootState) => state.ClienteExtintor);
