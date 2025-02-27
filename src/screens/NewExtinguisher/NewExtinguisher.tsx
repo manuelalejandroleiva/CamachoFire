@@ -30,7 +30,7 @@ import ExtinguisherService from '@/src/services/Extinguisher.service'
 import { useAuth } from '@/src/Hooks/useAuth'
 import { setClienteExtintor } from '@/src/Store/ClienteExtintor.store'
 import { setCliente } from '@/src/Store/Cliente.store'
-import { useFocusEffect } from '@react-navigation/native'
+import { useFocusEffect, useRoute } from '@react-navigation/native'
 
 export interface DataModel {
     id?: number,
@@ -57,6 +57,13 @@ const NewExtinguisher = () => {
     const [extinguisher, setExtinguisher] = useState<Extintor>()
     const { showToast } = useAuth()
     const dispatch = useAppDispatch()
+    const route = useRoute()
+    //@ts-ignore
+    const { start } = route.params
+
+
+    console.log(start)
+
 
     const search = {
         tag: useFieldControl<string>(""),
@@ -78,8 +85,9 @@ const NewExtinguisher = () => {
     }
     useEffect(() => {
         if (code && code.length > 0) {
-            const foundCode = [...code].reverse().find(s => s.name === "NE")?.code
-            search.tag.handleInputValue(foundCode || '')
+            const foundCode = [...code].reverse().find(s => s.name === "NEX")?.code
+            console.log(foundCode)
+            search.tag.handleInputValue(foundCode as string)
         }
     }, [code])
 
@@ -99,7 +107,7 @@ const NewExtinguisher = () => {
             idOffice: officeId as number,
             idClient: idCLiente as number
         }
-        console.log(data)
+
 
         try {
             const request = await ExtinguisherService.postExtinguishers(data);
@@ -116,7 +124,7 @@ const NewExtinguisher = () => {
         } catch (error) {
             console.error("Error posteando los extinguishers:", error);
 
-          
+
             //@ts-ignore
             const errorMessage = error?.message || "Un error ocurrió";
             showToast(errorMessage, "danger");
@@ -128,15 +136,15 @@ const NewExtinguisher = () => {
 
 
     const remove = useCallback(async () => {
-        search.tag.handleInputValue('');
-        search.ph.handleInputValue(['']);
-        search.lastrecharge.handleInputValue('');
-        search.coments.handleInputValue('');
-        search.fechafabricacion.handleInputValue('');
-        search.fechamanufactura.handleInputValue('');
-        search.folio.handleInputValue('');
-        search.ubicacion.handleInputValue('');
-        setExtinguisher({description:'',id:0})
+        start && search.tag.handleInputValue('');
+        start && search.ph.handleInputValue(['']);
+        start && search.lastrecharge.handleInputValue('');
+        start && search.coments.handleInputValue('');
+        start && search.fechafabricacion.handleInputValue('');
+        start && search.fechamanufactura.handleInputValue('');
+        start && search.folio.handleInputValue('');
+        start &&  search.ubicacion.handleInputValue('');
+        start &&  setExtinguisher({ description: '', id: 0 })
 
 
     }, []) // Add dependencies here if needed
@@ -144,9 +152,20 @@ const NewExtinguisher = () => {
 
     useFocusEffect(
         useCallback(() => {
-            remove()
-        }, [remove])
-    );
+          if (start) {
+            search.tag.handleInputValue('');
+            search.ph.handleInputValue(['']);
+            search.lastrecharge.handleInputValue('');
+            search.coments.handleInputValue('');
+            search.fechafabricacion.handleInputValue('');
+            search.fechamanufactura.handleInputValue('');
+            search.folio.handleInputValue('');
+            search.ubicacion.handleInputValue('');
+            setExtinguisher({ description: '', id: 0 });
+          }
+        }, [start])
+      );
+      
 
 
 
@@ -169,7 +188,7 @@ const NewExtinguisher = () => {
                         <TouchableOpacity style={tw`flex w-[45px] h-[45px] bg-white rounded-lg border items-center justify-center mt-3 mx-2 `}
                             onPress={() => {
                                 dispatch(setCamera({ active: true }))
-                                dispatch(setRouteInternalDigital({ route: 'NewExtinguisher', name: 'NE' }))
+                                dispatch(setRouteInternalDigital({ route: 'NewExtinguisher', name: 'NEX' }))
 
                                 navigates('Qrcode');
                             }}>
@@ -225,22 +244,22 @@ const NewExtinguisher = () => {
                     </View>
                     <View style={tw`flex w-[350px]  items-center justify-around bottom-4 `}>
                         <CalendarPicker formatted={s => {
-                           
-                            if(s)
+
+                            if (s)
                                 search.fechafabricacion.handleInputValue(s)
-                            else 
+                            else
                                 search.fechafabricacion.handleInputValue('')
                         }} text='Fecha de fabricación' />
 
                     </View>
                     <View style={tw`flex w-[350px]  items-center justify-around  `}>
                         <TextInput style={tw` w-[320px] px-4 mx-4 `} label={`Folio del cliente`}
-                            onChangeText={(s) => search.folio.handleInputValue(s)}  value={search.folio.value}/>
+                            onChangeText={(s) => search.folio.handleInputValue(s)} value={search.folio.value} />
 
                     </View>
                     <View style={tw`flex w-[350px]  items-center justify-around  `}>
                         <TextInput style={tw` w-[320px] px-4 mx-4 `} multiline label={"Ubicación del cliente"} numberOfLines={8} scrollEnabled
-                            onChangeText={(s) => search.ubicacion.handleInputValue(s)} value={search.ubicacion.value}  />
+                            onChangeText={(s) => search.ubicacion.handleInputValue(s)} value={search.ubicacion.value} />
 
                     </View>
 
@@ -256,7 +275,7 @@ const NewExtinguisher = () => {
 
                     <View style={tw`flex w-[350px]  items-center justify-around  `}>
                         <CalendarPicker formatted={s => {
-                            if(s)
+                            if (s)
                                 search.lastrecharge.handleInputValue(convertToISO(s))
                             else
                                 search.lastrecharge.handleInputValue('')
@@ -265,7 +284,7 @@ const NewExtinguisher = () => {
                     </View>
                     <View style={tw`flex w-[350px]  items-center justify-around  `}>
                         <CalendarPicker formatted={s => {
-                            if(s)
+                            if (s)
 
                                 search.lastmaintenance.handleInputValue(convertToISO(s))
                             else
@@ -284,13 +303,13 @@ const NewExtinguisher = () => {
 
                                 <CalendarPicker formatted={s => {
                                     const updatedPh = [...search.ph.value]
-                                    if(s){
+                                    if (s) {
                                         updatedPh[index] = convertToISO(s)
 
                                         search.ph.handleInputValue(updatedPh)
 
                                     }
-                                   
+
                                 }} text={`Prueba Hidrostatica ${index + 1}`} />
 
                             </View>

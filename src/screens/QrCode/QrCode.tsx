@@ -79,8 +79,8 @@ const QrCode = () => {
   }
 
   const handleBarCodeScanned = ({ type, data }: { type: string, data: string }) => {
-    
-    if(active){
+
+    if (active) {
       dispatch(setRouteInternalDigital({
         // Cambia 'cliente' por el nombre real del cliente
         route: route,
@@ -88,20 +88,22 @@ const QrCode = () => {
         //@ts-ignore
         code: [...code, { name: name, code: data }]
       }));
-      dispatch(setCamera({active:false}))
+      dispatch(setCamera({ active: false }))
 
     }
     // You can handle the QR scan result here
-   
-  
-    route && data && navigates(route)
+
+
+    route && data && navigates(route, {
+      start: false
+    })
 
 
 
   };
 
   return (
-    
+
     <CameraView
       ref={cameraref}
       style={tw`flex w-full h-full bg-black`}
@@ -113,7 +115,7 @@ const QrCode = () => {
         barcodeTypes: ["qr"],
 
       }}
-    /> 
+    />
   );
 };
 

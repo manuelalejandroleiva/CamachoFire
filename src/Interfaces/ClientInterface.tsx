@@ -376,3 +376,12 @@ export enum UserNameEnum {
     Palomacamacho = "palomacamacho",
     Victorcamacho = "victorcamacho",
 }
+
+
+
+
+export interface ExtinguisherSucursal {
+    comercialName: string;
+    companyName:   string;
+    id:            number;
+}

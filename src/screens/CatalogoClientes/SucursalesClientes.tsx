@@ -15,6 +15,9 @@ import { navigates } from '@/RootNavigation'
 import { setClienteExtintor } from '@/src/Store/ClienteExtintor.store'
 import { useFieldControl } from '@/lib/Forms'
 import { setCliente } from '@/src/Store/Cliente.store'
+import { useSQLiteContext } from 'expo-sqlite'
+import { drizzle } from 'drizzle-orm/expo-sqlite'
+import *  as schema from '@/db/schema'
 
 
 interface Items {
@@ -39,7 +42,9 @@ const SucursalesClientes = () => {
   const { handlegoBack } = useGoBack()
   const dispatch = useAppDispatch()
 
+  const db = useSQLiteContext()
 
+  const dri = drizzle(db, { schema })
   const search = {
     search: useFieldControl<string>("", [])
   }
@@ -47,15 +52,66 @@ const SucursalesClientes = () => {
   const { comercialName,
     companyName,
     contactName,
-    sucursales,sucursales_copy } = useAppSelector((state: RootState) => state.ClienteStore);
+    sucursales, sucursales_copy } = useAppSelector((state: RootState) => state.ClienteStore);
 
 
-  
+
+  const addSucursalesOffline=async()=>{
+
+
+    const updateOrInsertClientes = async () => {
+      const existingClientes = await dri.select().from(schema.Clientes).execute();
+      
+      const nuevosClientes = sucursales?.filter(s => 
+        !existingClientes.some(e => e.id === s.id)
+      );
+    
+      const clientesActualizados = sucursales?.filter(s =>
+        existingClientes.some(e => e.id === s.id)
+      );
+    
+      // Mapear nuevos clientes a la estructura correcta
+      const objectDataNuevos = sucursales?.map(s => ({
+       
+        companyName: s.companyName,
+        extintores: s.extintores,
+        sucursales: s.matriz,
+        id: s.id
+      }));
+    
+      // Mapear clientes actualizados a la estructura correcta
+      const objectDataActualizados = sucursales?.map(s => ({
+        companyName: s.companyName,
+        extintores: s.extintores,
+        sucursales: s.matriz,
+        id: s.id
+      }));
+    
+      // Insertar nuevos clientes
+      if (objectDataNuevos && objectDataNuevos.length > 0) {
+        await dri.insert(schema.Sucursales).values(objectDataNuevos as any);
+      }
+    
+      // Actualizar clientes existentes
+      for (const cliente of objectDataActualizados!) {
+        
+        await dri.update(schema.Sucursales).set(cliente).where({ id: cliente.id }).execute();
+
+      }
+    };
+    
+    updateOrInsertClientes();
+    
+
+
+  }
+
+
 
 
 
   const searchHandle = (s: string) => {
-    
+
     dispatch(setCliente({ sucursales: s ? sucursales?.filter(x => x.companyName.toLowerCase().includes(s.toLowerCase())) : sucursales_copy }))
   };
 

@@ -94,7 +94,9 @@ const ExtintoresSucursal = () => {
             leftIcon={<TouchableOpacity onPress={handlegoBack} style={tw`flex flex-row items-center justify-between pt-4`}>
                 <ArrowBack color='#D9D9D9' />
             </TouchableOpacity>}
-            rightIcon={<TouchableOpacity onPress={() => navigates('NewExtinguisher')} style={tw`flex pt-4`}>
+            rightIcon={<TouchableOpacity onPress={() => navigates('NewExtinguisher',{
+                start:true
+            })} style={tw`flex pt-4`}>
                 <Plus />
 
             </TouchableOpacity>} />
