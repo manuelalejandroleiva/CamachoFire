@@ -152,7 +152,7 @@ const ExtinguisherInspeccion = () => {
 
                             correct
                             autoCorrect={false}
-                            widthbottom={331}
+                            widthbottom={330}
                             loading={false}
                             value={""}
                             placeholder='Estado'

@@ -40,7 +40,7 @@ const headersWithCredentials = async () => {
  
   return {
     ...defaultHeaders,
-    Authorization: `Bearer ${token?.token}`,
+    'x-token': `${token?.token}`,
     
   };
 }

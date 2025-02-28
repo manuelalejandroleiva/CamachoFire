@@ -74,17 +74,22 @@ const OrdenServicioLotes = () => {
                                 </View>
                             </View>
 
-                        </TouchableOpacity></>
+                        </TouchableOpacity>
+
+
+                        </>
                     )
                 })}
-                <View  style={tw`flex w-full items-center justify-around`}>
-                                <Button
-                                    color={colorpallet.blue}
+                <View key={Math.random().toString()} style={tw`flex w-full items-center justify-around`}>
+                    <Button
+                        color={colorpallet.blue}
+                        text='Continuar'
+                        style={tw`w-[350px] pt-8 uppercase`}
+                        onPress={() => navigates('Informationpago')}
+                    />
+                </View>
 
-                                    text='Continuar'
-                                    style={tw`w-[350px] pt-8 uppercase `} onPress={() => navigates('Informationpago')} />
 
-                            </View>
 
 
 

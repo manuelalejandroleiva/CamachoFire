@@ -1,5 +1,5 @@
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { useMemo } from 'react'
+import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import React, { Suspense, useMemo } from 'react'
 
 
 import { createDrawerNavigator, DrawerContentScrollView, DrawerItemList } from '@react-navigation/drawer';
@@ -44,8 +44,14 @@ import CatalogoClientes from '../screens/CatalogoClientes/CatalogoClientes';
 import SucursalesClientes from '../screens/CatalogoClientes/SucursalesClientes';
 import OrdenServicioLoteProperties from '../screens/OrdenesServicios /OrdenServicioLoteProperties';
 import QrCode from '../screens/QrCode/QrCode';
+import Evidence from '../screens/Evidence/Evidence';
+import ExtintoresSucursal from '../screens/ExtintoresSucursal/ExtintoresSucursal';
+import NewExtinguisherSucursal from '../screens/SucursalExtinguisherNew/NewExtinguisherSucursal';
 
-
+import { SQLiteProvider,openDatabaseSync} from 'expo-sqlite'
+import { drizzle } from 'drizzle-orm/expo-sqlite';
+import migrations from '@/drizzle/migrations';
+import {useMigrations} from 'drizzle-orm/expo-sqlite/migrator'
 
 
 
@@ -114,14 +120,15 @@ const CustomDrawerContent = (props: any) => {
         </DrawerContentScrollView>
     );
 };
-
-const Routes = () => {
-
-    // const Stack = createStackNavigator();
+export const databasename='dblocal'
+const Routes = () => {    
 
     const Drawer = createDrawerNavigator();
     const dispatch = useAppDispatch()
     const data = useAppSelector((state: RootState) => state.RouteSlice);
+    const expoDB=openDatabaseSync(databasename)
+    const db=drizzle(expoDB)
+    const {success,error}=useMigrations(db,migrations)
 
     const handleSetRoute = (name: string) => {
 
@@ -135,7 +142,12 @@ const Routes = () => {
     };
 
     return (
-        <GestureHandlerRootView style={tw`flex-1 bg-[${colorpallet.primary}]`} >
+        <Suspense fallback={<ActivityIndicator size={'large'}/> }>
+            <SQLiteProvider 
+            databaseName={databasename}
+            options={{enableChangeListener:true}}
+            useSuspense>
+            <GestureHandlerRootView style={tw`flex-1 bg-[${colorpallet.primary}]`} >
             <Drawer.Navigator initialRouteName="Login" screenOptions={{
                 swipeEdgeWidth: 0,
                 drawerStyle: {
@@ -719,8 +731,56 @@ const Routes = () => {
 
                     }} />
 
+                <Drawer.Screen name="Evidence" component={Evidence}
+
+                    listeners={{
+                        focus: () => handleSetRoute('Evidence')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
+                <Drawer.Screen name="ExtintoresSucursal" component={ExtintoresSucursal}
+
+                    listeners={{
+                        focus: () => handleSetRoute('ExtintoresSucursal')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
+
+
+                <Drawer.Screen name="NewExtinguisherSucursal" component={NewExtinguisherSucursal}
+
+                    listeners={{
+                        focus: () => handleSetRoute('NewExtinguisherSucursal')
+                    }}
+                    options={{
+                        headerShown: false,
+                        drawerLabel: () => null, // Oculta el ítem en el drawer
+                        drawerItemStyle: { display: 'none' }
+
+                    }} />
+
             </Drawer.Navigator>
         </GestureHandlerRootView>
+
+
+            </SQLiteProvider>
+            
+
+
+
+        </Suspense>
+        
 
 
 

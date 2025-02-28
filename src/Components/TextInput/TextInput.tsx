@@ -172,7 +172,7 @@ const TextInput = (
   const [words, setWords] = useState(0);
   return (
     <View style={tw`flex relative `}>
-      <Text style={tw`text-[${colorpallet.gray}]  text-lg px-4`}>{props.label}</Text>
+      <Text style={tw`text-[${colorpallet.gray}]   px-5 bottom-1`}>{props.label}</Text>
 
       <Input
         {...{

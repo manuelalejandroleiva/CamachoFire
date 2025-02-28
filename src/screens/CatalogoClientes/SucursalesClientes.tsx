@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import LayoutHeader from '@/src/Layouts/LoginLayout/LayoutHeader/LayoutHeader'
 import ArrowBack from '@/src/Icons/ArrowBack'
 import TextInput from '@/src/Components/TextInput/TextInput'
@@ -9,6 +9,15 @@ import { colorpallet } from '@/src/Components/color/color'
 import useGoBack from '@/src/Hooks/GoBack'
 import { ScrollView } from 'react-native-gesture-handler'
 import Plus from '@/src/Icons/Plus'
+import { useAppDispatch, useAppSelector } from '@/src/Store/hooks'
+import { RootState } from '@/src/Store/store'
+import { navigates } from '@/RootNavigation'
+import { setClienteExtintor } from '@/src/Store/ClienteExtintor.store'
+import { useFieldControl } from '@/lib/Forms'
+import { CLienteSucursal, setCliente } from '@/src/Store/Cliente.store'
+import { useSQLiteContext } from 'expo-sqlite'
+import { drizzle } from 'drizzle-orm/expo-sqlite'
+import *  as schema from '@/db/schema'
 
 
 interface Items {
@@ -31,23 +40,45 @@ interface Data {
 
 const SucursalesClientes = () => {
   const { handlegoBack } = useGoBack()
-  const [data, setData] = useState<Data>(
-    {
-      id: 1,
-      social_reazon: 'Grupo Camacho y sucesores S de RL de CV',
-      commertial_name: 'Camacho Fire',
-      excecutive_account: 'Nombre y apellidp',
-      sucursales: 2,
-      item: [
-        {
-          id: 1,
-          name: 'Proteccion Industrial',
-          extintores_sucursal: 5,
-          matriz: true
-        }
-      ]
-    }
-  )
+  const dispatch = useAppDispatch()
+
+  const db = useSQLiteContext()
+
+  const dri = drizzle(db, { schema })
+  const search = {
+    search: useFieldControl<string>("", [])
+  }
+
+  const { comercialName,
+    companyName,
+    contactName,
+    sucursales, sucursales_copy } = useAppSelector((state: RootState) => state.ClienteStore);
+    
+    
+      const filterall=async()=>{
+        const exi=(await dri.select().from(schema.Sucursales).execute())
+        console.log(exi.length)
+
+      }
+    
+     
+    
+      useEffect(() => {
+        filterall();
+        
+      }, [filterall]);
+  
+
+
+
+
+  const searchHandle = (s: string) => {
+
+    dispatch(setCliente({ sucursales: s ? sucursales?.filter(x => x.companyName.toLowerCase().includes(s.toLowerCase())) : sucursales_copy }))
+  };
+
+
+
   return (
     <><LayoutHeader
       text='Sucursales'
@@ -55,7 +86,7 @@ const SucursalesClientes = () => {
         <ArrowBack color='white' />
       </TouchableOpacity>}
       rightIcon={
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => { }}>
           <Plus />
         </TouchableOpacity>
       }
@@ -66,54 +97,59 @@ const SucursalesClientes = () => {
         style={[tw`rounded rounded-lg border-2 w-[350px]`, { borderBottomWidth: 1, borderBottomColor: colorpallet.primary }]}
         placeholder="Search"
         placeholderTextColor={colorpallet.primary}
-        value={""}
-        onChangeText={(s) => { }} />
+        value={search.search.value}
+        onChangeText={(s) => searchHandle(s)} />
     </LayoutHeader><ScrollView nestedScrollEnabled contentContainerStyle={tw`flex  w-full items-center justify-between`}>
 
-
-
-        <View style={tw`flex-1 flex-row w-[350px]  bg-white rounded-lg items-center justify-start my-4  `}   >
+        <View style={tw`flex-1 flex-row w-[350px]  bg-white rounded-lg items-center justify-start my-2  `}>
 
           <View style={tw`flex  items-start justify-between px-2 gap-2`}>
             <View style={tw`flex w-[340px] items-center border-b border-gray-300 justify-between`}>
               <Text style={tw`flex text-center text-lg text-[${colorpallet.blue}]`}>
                 Detalles del Cliente
-
               </Text>
-
-
             </View>
-            <Text style={tw`text-gray-500 font-bold text-lg `}>Razon Social: {data.social_reazon}</Text>
-            <Text style={tw`text-gray-500 font-bold text-lg `}>Nombre comercial: {data.commertial_name}</Text>
-            <Text style={tw`text-gray-500 font-bold text-lg `}>Ejecutivo de cuenta: {data.excecutive_account}</Text>
-            <Text style={tw`text-gray-500 font-bold text-lg `}>Sucursales: {data.sucursales}</Text>
-
-
-
-
+            <Text style={tw`   `}>
+              Razon Social: <Text style={tw`f text-lg`}>{comercialName}</Text>
+            </Text>
+            <Text style={tw`  `}>
+              Nombre comercial: <Text style={tw`  text-lg`}>{companyName}</Text>
+            </Text>
+            <Text style={tw`   `}>
+              Ejecutivo de cuenta: <Text style={tw` text-lg`}>{contactName}</Text>
+            </Text>
+            <Text style={tw`   `}>
+              Sucursales: <Text style={tw` text-lg`}>{sucursales?.length}</Text>
+            </Text>
           </View>
         </View>
 
-        <View style={tw`flex w-[300px] items-center border-b border-gray-300 justify-between`}>
-        </View>
+        <View style={tw`flex w-[300px] items-center border-b border-gray-300 justify-between`}></View>
 
 
-        {data.item.map(s => {
+        {sucursales?.map((s: any, index: number) => {
           return (
-            <View key={s.id} style={tw`flex-1  w-[350px]  bg-white rounded-lg items-start justify-start my-4 px-4  `}   >
+            <TouchableOpacity key={`${s.id ?? 'key'}_${index}`} style={tw`flex-1  w-[350px]  bg-white rounded-lg items-start justify-start mt-2 px-4 p-2  `}
+              onPress={() => {
+                dispatch(setClienteExtintor({ officeId: s.id }))
+                navigates('ExtintoresSucursal')
+              }}>
+              <Text style={tw` font-bold  `}>
 
-              <Text style={tw`text-gray-500 font-bold text-lg `}> {s.name}</Text>
-              <Text style={tw`text-gray-500 font-bold text-lg `}> Matriz: {s.matriz ? `Si` : 'No'}</Text>
-              <Text style={tw`text-gray-500 font-bold text-lg `}> Extension en sucursal: {s.extintores_sucursal}</Text>
-            </View>
-
-          )
-
+                {s.companyName}
+              </Text>
+              <Text style={tw`   `}>
+                Matriz: <Text style={tw`font-bold text-lg`}>{s.matriz ? `Si` : `No`}</Text>
+              </Text>
+              <Text style={tw`   `}>
+                Extintores en sucursal: <Text style={tw`font-bold `}>{s.extintores}</Text>
+              </Text>
+            </TouchableOpacity>
+          );
         })}
 
-
-
-      </ScrollView></>
+      </ScrollView>
+    </>
   )
 }
 

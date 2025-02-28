@@ -12,6 +12,9 @@ const baseURL = process.env.API_URL_LOGIN;
 
 class ApiService {
   api: AxiosInstance;
+
+
+ 
   constructor() {
     //This is temporary for the login functionality
     this.api = axios.create({

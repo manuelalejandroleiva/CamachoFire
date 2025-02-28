@@ -1,21 +1,26 @@
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import DateTimePicker from "@react-native-community/datetimepicker"
 import { tw } from '@/lib'
-import { useRoute } from '@react-navigation/native'
+import { useFocusEffect, useRoute } from '@react-navigation/native'
 import { colorpallet } from '../color/color'
+import { useFieldControl } from '@/lib/Forms'
 
 interface Props {
     formatted?: (s: string) => void,
     text?: string,
-    disable?:boolean,
+    disable?: boolean,
+    textbottom?: string,
 }
 
-const CalendarPicker = ({ formatted, text,disable }: Props) => {
+const CalendarPicker = ({ formatted, text, disable, textbottom }: Props) => {
     const [date, setDate] = useState<Date | null>(null)
     const [dateFormatted, setDateFormatted] = useState<string>("")
     const [showPicker, setShowPicker] = useState<boolean>(false)
     const route = useRoute()
+    const search = {
+        search: useFieldControl<string>("")
+    }
 
     const toggleDatePicker = () => {
         setShowPicker(!showPicker)
@@ -40,13 +45,29 @@ const CalendarPicker = ({ formatted, text,disable }: Props) => {
         }
     }, [date, route.name])
 
-    return (
-        <View style={tw`flex w-[320px] flex-row border-b ${disable ?`border-b-[${colorpallet.gray}]`:`border-b-[#000000]`} items-center justify-between`}>
-            <Text style={tw`${disable?`text-gray-400`:`text-black` }`}>{dateFormatted || text}</Text>
+    useFocusEffect(
+        useCallback(() => {
+            setDate(null);
+            setDateFormatted("");
+        }, [])
+    );
 
-            {!disable && <TouchableOpacity onPress={toggleDatePicker} style={tw`w-10 h-10 items-center justify-center`}>
-                <Image source={require('@/assets/img/calendar_month.png')} />
-            </TouchableOpacity>}
+    return (
+        <View style={tw`flex w-[320px] ${disable ? `flex-col` : `flex-row`} border-b ${disable ? `border-b-[${colorpallet.gray}]` : `border-b-[#000000]`} items-start justify-start`}>
+            <View style={tw`w-[290px] flex ${disable ? `flex-col` : ``}`}>
+                <Text style={tw`${disable ? 'text-gray-400' : 'text-black'}`}>
+                    {text}
+                </Text>
+                <Text style={tw`${disable ? 'text-gray-400' : 'text-black'}`}>
+                    {dateFormatted || textbottom}
+                </Text>
+            </View>
+
+            {!disable && (
+                <TouchableOpacity onPress={toggleDatePicker} style={tw`w-10 h-10 items-center justify-center pt-4`}>
+                    <Image source={require('@/assets/img/calendar_month.png')} />
+                </TouchableOpacity>
+            )}
 
             {showPicker && (
                 <DateTimePicker mode='date' display='spinner' value={date || new Date()} onChange={onChange} />

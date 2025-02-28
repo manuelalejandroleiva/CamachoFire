@@ -29,6 +29,7 @@ export const CustomDropdown = (
     loading?: boolean;
     border?: boolean,
     correct?: boolean,
+    save?:boolean
 
     widthbottom: number,
     data?: DropDownItem[];
@@ -272,19 +273,19 @@ export const CustomDropdown = (
       />
 
       {!props.border && <View style={tw`${state.isFocused ? `flex-1` : `hidden`} px-2 z-50`}>
-        <View style={tw`relative w-[320px]`}>
+        <View style={tw`relative w-[${props.widthbottom}px] ${props.save ? `px-4`:``}`}>
           <ScrollView
             ref={menu}
             scrollToOverflowEnabled
             nestedScrollEnabled
             style={tw.style([
-              `bg-[${colorpallet.gray_lighter}]`,
-              state.isFocused ? "absolute max-h-[150px]" : "hidden",
+              `bg-[${colorpallet.white}]`,
+              state.isFocused ? "relative max-h-[250px]" : "hidden",
               `w-[${props.widthbottom}px]`,
 
               "border",
 
-              props.correct ? "-top-9" : "-top-5",
+              props.correct ? "-top-9" : "top-[-8]",
             ])}
           >
             {showInsideContent()}

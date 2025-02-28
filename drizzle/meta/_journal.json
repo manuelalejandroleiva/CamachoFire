@@ -1,0 +1,62 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1739984581399,
+      "tag": "0000_sweet_secret_warriors",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1739991606196,
+      "tag": "0001_lumpy_ravenous",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1739992030419,
+      "tag": "0002_remarkable_nekra",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1740067641087,
+      "tag": "0003_daily_sasquatch",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1740068040144,
+      "tag": "0004_charming_black_queen",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1740143735244,
+      "tag": "0005_tired_triathlon",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1740439923226,
+      "tag": "0006_noisy_turbo",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1740442004256,
+      "tag": "0007_complete_living_mummy",
+      "breakpoints": true
+    }
+  ]
+}

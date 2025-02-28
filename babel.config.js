@@ -18,7 +18,8 @@ module.exports = function (api) {
           verbose: false,
         },
       ],
+      ["inline-import", { "extensions": [".sql"] }]
     ],
-   
+
   };
 };

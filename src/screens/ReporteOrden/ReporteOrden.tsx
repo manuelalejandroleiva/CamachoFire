@@ -9,6 +9,7 @@ import { ScrollView } from 'react-native-gesture-handler'
 import { colorpallet } from '@/src/Components/color/color'
 import { CustomButton as Button } from '@/src/Components/Button/Button'
 import { useRoute } from '@react-navigation/native'
+import { navigates } from '@/RootNavigation'
 
 interface Items {
     name: string[]
@@ -281,7 +282,7 @@ const ReporteOrden = () => {
                     <Button
                         text='Evidencias en la recolección'
                         style={tw`w-[350px] pt-8`}
-                        onPress={() => { }} />
+                        onPress={() => navigates('Evidence')} />
                     <Button
                         text='Evidencias en la salida de taller'
                         style={tw`w-[350px] pt-2`}
@@ -306,7 +307,7 @@ const ReporteOrden = () => {
                     <Button
                         text='Evidencias'
                         style={tw`w-[200px] `}
-                        onPress={() => { }} />
+                        onPress={() => navigates('Evidence')} />
                     <Button
                         text='Firmas'
                         style={tw`w-[180px] `}
