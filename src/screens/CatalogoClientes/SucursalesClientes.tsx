@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import LayoutHeader from '@/src/Layouts/LoginLayout/LayoutHeader/LayoutHeader'
 import ArrowBack from '@/src/Icons/ArrowBack'
 import TextInput from '@/src/Components/TextInput/TextInput'
@@ -14,7 +14,7 @@ import { RootState } from '@/src/Store/store'
 import { navigates } from '@/RootNavigation'
 import { setClienteExtintor } from '@/src/Store/ClienteExtintor.store'
 import { useFieldControl } from '@/lib/Forms'
-import { setCliente } from '@/src/Store/Cliente.store'
+import { CLienteSucursal, setCliente } from '@/src/Store/Cliente.store'
 import { useSQLiteContext } from 'expo-sqlite'
 import { drizzle } from 'drizzle-orm/expo-sqlite'
 import *  as schema from '@/db/schema'
@@ -53,59 +53,21 @@ const SucursalesClientes = () => {
     companyName,
     contactName,
     sucursales, sucursales_copy } = useAppSelector((state: RootState) => state.ClienteStore);
-
-
-
-  const addSucursalesOffline=async()=>{
-
-
-    const updateOrInsertClientes = async () => {
-      const existingClientes = await dri.select().from(schema.Clientes).execute();
-      
-      const nuevosClientes = sucursales?.filter(s => 
-        !existingClientes.some(e => e.id === s.id)
-      );
     
-      const clientesActualizados = sucursales?.filter(s =>
-        existingClientes.some(e => e.id === s.id)
-      );
     
-      // Mapear nuevos clientes a la estructura correcta
-      const objectDataNuevos = sucursales?.map(s => ({
-       
-        companyName: s.companyName,
-        extintores: s.extintores,
-        sucursales: s.matriz,
-        id: s.id
-      }));
-    
-      // Mapear clientes actualizados a la estructura correcta
-      const objectDataActualizados = sucursales?.map(s => ({
-        companyName: s.companyName,
-        extintores: s.extintores,
-        sucursales: s.matriz,
-        id: s.id
-      }));
-    
-      // Insertar nuevos clientes
-      if (objectDataNuevos && objectDataNuevos.length > 0) {
-        await dri.insert(schema.Sucursales).values(objectDataNuevos as any);
+      const filterall=async()=>{
+        const exi=(await dri.select().from(schema.Sucursales).execute())
+        console.log(exi.length)
+
       }
     
-      // Actualizar clientes existentes
-      for (const cliente of objectDataActualizados!) {
+     
+    
+      useEffect(() => {
+        filterall();
         
-        await dri.update(schema.Sucursales).set(cliente).where({ id: cliente.id }).execute();
-
-      }
-    };
-    
-    updateOrInsertClientes();
-    
-
-
-  }
-
+      }, [filterall]);
+  
 
 
 

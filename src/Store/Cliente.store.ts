@@ -3,7 +3,7 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 
 
-interface CLienteSucursal{
+export interface CLienteSucursal{
     id:number,
     matriz?:boolean
     companyName:string,

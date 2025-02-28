@@ -18,6 +18,9 @@ import { useFieldControl } from '@/lib/Forms';
 import { useAppDispatch } from '@/src/Store/hooks';
 import { setCliente } from '@/src/Store/Cliente.store';
 import { setClienteExtintor } from '@/src/Store/ClienteExtintor.store';
+import { useSQLiteContext } from 'expo-sqlite'
+import { drizzle } from 'drizzle-orm/expo-sqlite'
+import *  as schema from '@/db/schema'
 
 const CatalogoClientes = () => {
     const { toggleDrawers } = useGoBack();
@@ -28,11 +31,17 @@ const CatalogoClientes = () => {
     }
 
 
+
+    const db = useSQLiteContext()
+
+    const dri = drizzle(db, { schema })
+
+
     const searchclientes = (client: string) => {
         searchClientesSU(client)
     }
 
-    const dispatchClienteProperties = (data: CompanyData) => {
+    const dispatchClienteProperties = async (data: CompanyData) => {
         dispatch(setCliente({
             ...data, // Spreads the properties of the data object
             contactName: data.contactName as string,
@@ -49,9 +58,45 @@ const CatalogoClientes = () => {
                 matriz: office.parentOffice ? true : false
             })),
         }));
+        const existingClientes = await dri.select().from(schema.Sucursales).execute();
+        // Filtrar clientes que no existen en la base de datos
+        const nuevosC = data.offices?.filter(s =>
+            existingClientes.some(e => e.cantidad_sucursales === s.id)
+        );
+        if (nuevosC.length) {
+            for (const sucursal of data.offices) {
+                await dri.update(schema.Sucursales)
+                    .set({
+                        description: sucursal.companyName || '', // Handle case where companyName could be null
+                        matriz: 'false', // Convert matriz to string if needed
+                        extintores_sucursal: sucursal.id,
+                        cantidad_sucursales: data.offices.length + 1
+                    }).where(
+                        //@ts-ignore
+                        { cantidad_sucursales: sucursal.id })
+                    .execute();
+            }
+        } else {
+            const existingSucursales = await dri.select().from(schema.Sucursales).execute();
+
+            // Insert new records after the existing ones
+            await Promise.all(
+                data.offices.map((s) => {
+                    //@ts-ignore
+                    return dri.insert(schema.Sucursales).values({
+                        //@ts-ignore
+                        id: s.id,
+                        description: s.companyName || '', // Handle case where companyName could be null
+                        matriz: false, // Convert matriz to string if needed
+                        extintores_sucursal: s.parentOffice ? true : false,
+                        cantidad_sucursales: existingSucursales.length + 1 // Increment based on existing records count
+                    }).execute();
+                })
+            );
+
+        }
 
         dispatch(setClienteExtintor({ idCLiente: data.id }))
-
         navigates('SucursalesCliente');
     }
     return (
