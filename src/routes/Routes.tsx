@@ -1,5 +1,5 @@
 import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { Suspense, useMemo } from 'react'
+import React, { Suspense, useEffect, useMemo, useState } from 'react'
 
 
 import { createDrawerNavigator, DrawerContentScrollView, DrawerItemList } from '@react-navigation/drawer';
@@ -48,10 +48,11 @@ import Evidence from '../screens/Evidence/Evidence';
 import ExtintoresSucursal from '../screens/ExtintoresSucursal/ExtintoresSucursal';
 import NewExtinguisherSucursal from '../screens/SucursalExtinguisherNew/NewExtinguisherSucursal';
 
-import { SQLiteProvider,openDatabaseSync} from 'expo-sqlite'
+import { SQLiteProvider, openDatabaseSync } from 'expo-sqlite'
 import { drizzle } from 'drizzle-orm/expo-sqlite';
 import migrations from '@/drizzle/migrations';
-import {useMigrations} from 'drizzle-orm/expo-sqlite/migrator'
+import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator'
+import TokenService from '@/src/services/token.service'
 
 
 
@@ -120,123 +121,130 @@ const CustomDrawerContent = (props: any) => {
         </DrawerContentScrollView>
     );
 };
-export const databasename='dblocal'
-const Routes = () => {    
+export const databasename = 'dblocal'
+const Routes = () => {
 
     const Drawer = createDrawerNavigator();
     const dispatch = useAppDispatch()
     const data = useAppSelector((state: RootState) => state.RouteSlice);
-    const expoDB=openDatabaseSync(databasename)
-    const db=drizzle(expoDB)
-    const {success,error}=useMigrations(db,migrations)
+    
+    const expoDB = openDatabaseSync(databasename)
+    const db = drizzle(expoDB)
+    const { success, error } = useMigrations(db, migrations)
 
     const handleSetRoute = (name: string) => {
 
         if (!data.routes.length) {
             dispatch(
-                setRoute({ routes: [name] }));
+                setRoute({ routes: [name], name_route: name }));
         } else {
             dispatch(
-                setRoute({ routes: [...data.routes, name] }));
+                setRoute({ routes: [...data.routes, name], name_route: name }));
         }
     };
 
+
+
+
+    // useDisableBackOnScreens(["Login", "Inicio"]); // Bloquea en estas pantallas
+
     return (
-        <Suspense fallback={<ActivityIndicator size={'large'}/> }>
-            <SQLiteProvider 
-            databaseName={databasename}
-            options={{enableChangeListener:true}}
-            useSuspense>
-            <GestureHandlerRootView style={tw`flex-1 bg-[${colorpallet.primary}]`} >
-            <Drawer.Navigator initialRouteName="Login" screenOptions={{
-                swipeEdgeWidth: 0,
-                drawerStyle: {
-                    backgroundColor: colorpallet.primary,
-                    maxWidth: 300
-                }
-            }} drawerContent={props => <CustomDrawerContent {...props} />} >
 
+        <Suspense fallback={<ActivityIndicator size={'large'} />} >
+            <SQLiteProvider
+                databaseName={databasename}
+                options={{ enableChangeListener: true }}
+                useSuspense>
+                <GestureHandlerRootView style={tw`flex-1 bg-[${colorpallet.primary}]`}  >
+                    <Drawer.Navigator initialRouteName="Login" screenOptions={({ route }) => ({
 
-
-
-                <Drawer.Screen name="Login" component={Login} options={{
-                    headerShown: false,
-                    drawerLabel: () => null, // Oculta el ítem en el drawer
-                    drawerItemStyle: { display: 'none' },
-                    swipeEnabled: false
-
-                }} />
-
-
-
-                <Drawer.Screen
-                    name="Inicio"
-                    component={Inicio}
-                    listeners={{
-                        focus: () => handleSetRoute('Inicio'),
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabelStyle: {
-                            color: 'white'
+                        drawerStyle: {
+                            backgroundColor: colorpallet.primary,
+                            maxWidth: 300
                         },
-                        drawerItemStyle: { marginVertical: 8 },
-                        drawerIcon: () => <Home color='white' />,
+                        swipeEnabled: !(route.name === 'Login' || route.name === 'Inicio')
+                    })} drawerContent={props => <CustomDrawerContent {...props} />} >
+
+                        <Drawer.Screen name="Login" component={Login} options={{
+                            headerShown: false,
+                            drawerLabel: () => null, // Oculta el ítem en el drawer
+                            drawerItemStyle: { display: 'none' },
+                            swipeEnabled: false,
 
 
-                    }}
-                />
-                <Drawer.Screen
-                    name="Catálogo de clientes"
-                    component={Rutas}
-                    listeners={{
-                        focus: () => handleSetRoute('Catálogo de clientes'),
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabelStyle: {
-                            color: 'white'
-                        },
-                        drawerItemStyle: { marginVertical: 8 },
-                        drawerIcon: () => <Image source={require('@/assets/img/directions.png')} />,
-
-
-                    }}
-                />
+                        }} />
 
 
 
-                <Drawer.Screen name="Notificaciones" component={Notificaciones}
-
-                    listeners={{
-                        focus: () => handleSetRoute('Notificaciones')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
-
-                    }} />
-
-
-                <Drawer.Screen
-                    name="Ruta"
-                    component={RutasGenerales}
-                    listeners={{
-                        focus: () => handleSetRoute('Ruta'),
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabelStyle: {
-                            color: 'white'
-                        },
-                        drawerItemStyle: { marginVertical: 8 },
-                        drawerIcon: () => <Image source={require('@/assets/img/directions.png')} />,
+                        <Drawer.Screen
+                            name="Inicio"
+                            component={Inicio}
+                            listeners={{
+                                focus: () => handleSetRoute('Inicio'),
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabelStyle: {
+                                    color: 'white'
+                                },
+                                drawerItemStyle: { marginVertical: 8 },
+                                drawerIcon: () => <Home color='white' />,
+                                swipeEnabled: false
 
 
-                    }}
-                />
-                {/* <Drawer.Screen
+                            }}
+                        />
+                        <Drawer.Screen
+                            name="Catálogo de clientes"
+                            component={Rutas}
+                            listeners={{
+                                focus: () => handleSetRoute('Catálogo de clientes'),
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabelStyle: {
+                                    color: 'white'
+                                },
+                                drawerItemStyle: { marginVertical: 8 },
+                                drawerIcon: () => <Image source={require('@/assets/img/directions.png')} />,
+
+
+                            }}
+                        />
+
+
+
+                        <Drawer.Screen name="Notificaciones" component={Notificaciones}
+
+                            listeners={{
+                                focus: () => handleSetRoute('Notificaciones')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
+
+                            }} />
+
+
+                        <Drawer.Screen
+                            name="Ruta"
+                            component={RutasGenerales}
+                            listeners={{
+                                focus: () => handleSetRoute('Ruta'),
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabelStyle: {
+                                    color: 'white'
+                                },
+                                drawerItemStyle: { marginVertical: 8 },
+                                drawerIcon: () => <Image source={require('@/assets/img/directions.png')} />,
+
+
+                            }}
+                        />
+                        {/* <Drawer.Screen
                     name="Extintores de préstamo"
                     component={Inicio}
                     listeners={{
@@ -255,532 +263,532 @@ const Routes = () => {
                 /> */}
 
 
-                <Drawer.Screen
-                    name="Órdenes de servicio"
-                    component={Inicio}
-                    listeners={{
-                        focus: () => handleSetRoute('Órdenes de servicio'),
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabelStyle: {
-                            color: 'white'
-                        },
-                        drawerItemStyle: { marginVertical: 8 },
-                        drawerIcon: () => <Image source={require('@/assets/img/warehouse.png')} />,
-
-
-                    }}
-                />
-                <Drawer.Screen
-                    name="Reportes de inspección"
-                    component={Inicio}
-                    listeners={{
-                        focus: () => handleSetRoute('Cobros realizados'),
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabelStyle: {
-                            color: 'white'
-                        },
-                        drawerItemStyle: { marginVertical: 8 },
-                        drawerIcon: () => <Image source={require('@/assets/img/monetization_on.png')} />,
-
-
-                    }}
-                />
-                <Drawer.Screen
-                    name="Extintores de préstamo"
-                    component={Inicio}
-                    listeners={{
-                        focus: () => handleSetRoute('Extintores de préstamo'),
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabelStyle: {
-                            color: 'white'
-                        },
-                        drawerItemStyle: { marginVertical: 8 },
-                        drawerIcon: () => <Image source={require('@/assets/img/monetization_on.png')} />,
-
-
-                    }}
-                />
-                <Drawer.Screen
-                    name="Reporteador"
-                    component={Reporteador}
-                    listeners={{
-                        focus: () => handleSetRoute('Reporteador'),
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabelStyle: {
-                            color: 'white'
-                        },
-                        drawerItemStyle: { marginVertical: 8 },
-                        drawerIcon: () => <Image source={require('@/assets/img/monetization_on.png')} />,
-
-
-                    }}
-                />
-                <Drawer.Screen
-                    name="Sincronizar"
-                    component={Inicio}
-                    listeners={{
-                        focus: () => handleSetRoute('Sincronizar'),
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabelStyle: {
-                            color: 'white'
-                        },
-
-                        drawerIcon: () => <Image source={require('@/assets/img/backup.png')} />,
-
-
-                    }}
-                />
-
-                <Drawer.Screen
-                    name="Preguntas frecuentes"
-                    component={Inicio}
-                    listeners={{
-                        focus: () => handleSetRoute('Preguntas frecuentes'),
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabelStyle: {
-                            color: 'white'
-                        },
-                        drawerItemStyle: { marginVertical: 8 },
-                        drawerIcon: () => <Image source={require('@/assets/img/help.png')} />,
-
-
-                    }}
-                />
+                        <Drawer.Screen
+                            name="Órdenes de servicio"
+                            component={Inicio}
+                            listeners={{
+                                focus: () => handleSetRoute('Órdenes de servicio'),
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabelStyle: {
+                                    color: 'white'
+                                },
+                                drawerItemStyle: { marginVertical: 8 },
+                                drawerIcon: () => <Image source={require('@/assets/img/warehouse.png')} />,
+
+
+                            }}
+                        />
+                        <Drawer.Screen
+                            name="Reportes de inspección"
+                            component={Inicio}
+                            listeners={{
+                                focus: () => handleSetRoute('Cobros realizados'),
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabelStyle: {
+                                    color: 'white'
+                                },
+                                drawerItemStyle: { marginVertical: 8 },
+                                drawerIcon: () => <Image source={require('@/assets/img/monetization_on.png')} />,
+
+
+                            }}
+                        />
+                        <Drawer.Screen
+                            name="Extintores de préstamo"
+                            component={Inicio}
+                            listeners={{
+                                focus: () => handleSetRoute('Extintores de préstamo'),
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabelStyle: {
+                                    color: 'white'
+                                },
+                                drawerItemStyle: { marginVertical: 8 },
+                                drawerIcon: () => <Image source={require('@/assets/img/monetization_on.png')} />,
+
+
+                            }}
+                        />
+                        <Drawer.Screen
+                            name="Reporteador"
+                            component={Reporteador}
+                            listeners={{
+                                focus: () => handleSetRoute('Reporteador'),
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabelStyle: {
+                                    color: 'white'
+                                },
+                                drawerItemStyle: { marginVertical: 8 },
+                                drawerIcon: () => <Image source={require('@/assets/img/monetization_on.png')} />,
+
+
+                            }}
+                        />
+                        <Drawer.Screen
+                            name="Sincronizar"
+                            component={Inicio}
+                            listeners={{
+                                focus: () => handleSetRoute('Sincronizar'),
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabelStyle: {
+                                    color: 'white'
+                                },
+
+                                drawerIcon: () => <Image source={require('@/assets/img/backup.png')} />,
+
+
+                            }}
+                        />
+
+                        <Drawer.Screen
+                            name="Preguntas frecuentes"
+                            component={Inicio}
+                            listeners={{
+                                focus: () => handleSetRoute('Preguntas frecuentes'),
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabelStyle: {
+                                    color: 'white'
+                                },
+                                drawerItemStyle: { marginVertical: 8 },
+                                drawerIcon: () => <Image source={require('@/assets/img/help.png')} />,
+
+
+                            }}
+                        />
 
 
 
 
-                <Drawer.Screen
-                    name="Acerca de..."
-                    component={Inicio}
-                    listeners={{
-                        focus: () => handleSetRoute('Acerca de...'),
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabelStyle: {
-                            color: 'white'
-                        },
+                        <Drawer.Screen
+                            name="Acerca de..."
+                            component={Inicio}
+                            listeners={{
+                                focus: () => handleSetRoute('Acerca de...'),
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabelStyle: {
+                                    color: 'white'
+                                },
 
-                        drawerIcon: () => <Image source={require('@/assets/img/info.png')} />,
+                                drawerIcon: () => <Image source={require('@/assets/img/info.png')} />,
 
 
-                    }}
-                />
+                            }}
+                        />
 
 
-                <Drawer.Screen
-                    name="Cerrar sesión"
-                    component={Inicio}
-                    listeners={{
-                        focus: () => handleSetRoute('Cerrar sesión'),
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabelStyle: {
-                            color: 'white'
-                        },
+                        <Drawer.Screen
+                            name="Cerrar sesión"
+                            component={Inicio}
+                            listeners={{
+                                focus: () => handleSetRoute('Cerrar sesión'),
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabelStyle: {
+                                    color: 'white'
+                                },
 
-                        drawerIcon: () => <Image source={require('@/assets/img/logout.png')} />,
+                                drawerIcon: () => <Image source={require('@/assets/img/logout.png')} />,
 
 
-                    }}
-                />
+                            }}
+                        />
 
 
-                <Drawer.Screen name="Sucursales" component={Sucursales}
+                        <Drawer.Screen name="Sucursales" component={Sucursales}
 
-                    listeners={{
-                        focus: () => handleSetRoute('Sucursales')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('Sucursales')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
-                <Drawer.Screen name="MenuAccion" component={MenuAccion}
+                        <Drawer.Screen name="MenuAccion" component={MenuAccion}
 
-                    listeners={{
-                        focus: () => handleSetRoute('MenuAccion')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('MenuAccion')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
 
-                <Drawer.Screen name="RutasAccion" component={Rutas}
+                        <Drawer.Screen name="RutasAccion" component={Rutas}
 
-                    listeners={{
-                        focus: () => handleSetRoute('RutasAccion')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('RutasAccion')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
-                <Drawer.Screen name="GeoLocation" component={Geolocation}
+                        <Drawer.Screen name="GeoLocation" component={Geolocation}
 
-                    listeners={{
-                        focus: () => handleSetRoute('GeoLocation')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('GeoLocation')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
-                <Drawer.Screen name="ExtintoresPrestamos" component={Extintores}
+                        <Drawer.Screen name="ExtintoresPrestamos" component={Extintores}
 
-                    listeners={{
-                        focus: () => handleSetRoute('ExtintoresPrestamos')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('ExtintoresPrestamos')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
-                <Drawer.Screen name="ExtintoresCliente" component={ExtintoresClientes}
+                        <Drawer.Screen name="ExtintoresCliente" component={ExtintoresClientes}
 
-                    listeners={{
-                        focus: () => handleSetRoute('ExtintoresCliente')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('ExtintoresCliente')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
-                <Drawer.Screen name="ExtintoresClienteDetalles" component={Extintor}
+                        <Drawer.Screen name="ExtintoresClienteDetalles" component={Extintor}
 
-                    listeners={{
-                        focus: () => handleSetRoute('ExtintoresClienteDetalles')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('ExtintoresClienteDetalles')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
-                <Drawer.Screen name="InspeccionCliente" component={Inspeccion}
+                        <Drawer.Screen name="InspeccionCliente" component={Inspeccion}
 
-                    listeners={{
-                        focus: () => handleSetRoute('InspeccionCliente')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('InspeccionCliente')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
-                <Drawer.Screen name="ReplaceTag" component={ReplaceTag}
+                            }} />
+                        <Drawer.Screen name="ReplaceTag" component={ReplaceTag}
 
-                    listeners={{
-                        focus: () => handleSetRoute('ReplaceTag')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('ReplaceTag')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
 
-                <Drawer.Screen name="NewExtinguisher" component={NewExtinguisher}
+                        <Drawer.Screen name="NewExtinguisher" component={NewExtinguisher}
 
-                    listeners={{
-                        focus: () => handleSetRoute('NewExtinguisher')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('NewExtinguisher')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
-                <Drawer.Screen name="NewExtinguisherInspeccion" component={ExtinguisherInspeccion}
+                        <Drawer.Screen name="NewExtinguisherInspeccion" component={ExtinguisherInspeccion}
 
-                    listeners={{
-                        focus: () => handleSetRoute('NewExtinguisherInspeccion')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('NewExtinguisherInspeccion')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
-                <Drawer.Screen name="ReporteInspeccion" component={ReporteInspeccion}
+                        <Drawer.Screen name="ReporteInspeccion" component={ReporteInspeccion}
 
-                    listeners={{
-                        focus: () => handleSetRoute('ReporteInspeccion')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('ReporteInspeccion')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
-                <Drawer.Screen name="ResumenInspeccion" component={ResumenInspeccion}
+                            }} />
+                        <Drawer.Screen name="ResumenInspeccion" component={ResumenInspeccion}
 
-                    listeners={{
-                        focus: () => handleSetRoute('ResumenInspeccion')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('ResumenInspeccion')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
-                <Drawer.Screen name="Signatures" component={Signatures}
+                        <Drawer.Screen name="Signatures" component={Signatures}
 
-                    listeners={{
-                        focus: () => handleSetRoute('Signatures')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('Signatures')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
-                <Drawer.Screen name="OrdenesServicios" component={OrdenesServicios}
+                        <Drawer.Screen name="OrdenesServicios" component={OrdenesServicios}
 
-                    listeners={{
-                        focus: () => handleSetRoute('OrdenesServicios')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('OrdenesServicios')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
 
-                <Drawer.Screen name="OrdenServicioLotes" component={OrdenServicioLotes}
+                        <Drawer.Screen name="OrdenServicioLotes" component={OrdenServicioLotes}
 
-                    listeners={{
-                        focus: () => handleSetRoute('OrdenServicioLotes')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('OrdenServicioLotes')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
 
-                <Drawer.Screen name="OrdenesServiciosLotesList" component={OrdenesServiciosLotesList}
+                        <Drawer.Screen name="OrdenesServiciosLotesList" component={OrdenesServiciosLotesList}
 
-                    listeners={{
-                        focus: () => handleSetRoute('OrdenesServiciosLotesList')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('OrdenesServiciosLotesList')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
 
-                <Drawer.Screen name="Informationpago" component={InformationPago}
+                        <Drawer.Screen name="Informationpago" component={InformationPago}
 
-                    listeners={{
-                        focus: () => handleSetRoute('Informationpago')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('Informationpago')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
-                <Drawer.Screen name="EvidenciaRecoleccion" component={EvidenciaRecoleccion}
+                        <Drawer.Screen name="EvidenciaRecoleccion" component={EvidenciaRecoleccion}
 
-                    listeners={{
-                        focus: () => handleSetRoute('EvidenciaRecoleccion')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('EvidenciaRecoleccion')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
-                <Drawer.Screen name="ResumenOrden" component={ResumenOrden}
+                        <Drawer.Screen name="ResumenOrden" component={ResumenOrden}
 
-                    listeners={{
-                        focus: () => handleSetRoute('ResumenOrden')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('ResumenOrden')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
-                <Drawer.Screen name="FirmaRecoleccion" component={SignatureRecoleccion}
+                        <Drawer.Screen name="FirmaRecoleccion" component={SignatureRecoleccion}
 
-                    listeners={{
-                        focus: () => handleSetRoute('FirmaRecoleccion')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('FirmaRecoleccion')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
-                <Drawer.Screen name="ReporteOrden" component={ReporteOrden}
+                        <Drawer.Screen name="ReporteOrden" component={ReporteOrden}
 
-                    listeners={{
-                        focus: () => handleSetRoute('ReporteOrden')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('ReporteOrden')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
-                <Drawer.Screen name="CatalogoClientes" component={CatalogoClientes}
+                        <Drawer.Screen name="CatalogoClientes" component={CatalogoClientes}
 
-                    listeners={{
-                        focus: () => handleSetRoute('CatalogoClientes')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('CatalogoClientes')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
-                <Drawer.Screen name="SucursalesCliente" component={SucursalesClientes}
+                            }} />
+                        <Drawer.Screen name="SucursalesCliente" component={SucursalesClientes}
 
-                    listeners={{
-                        focus: () => handleSetRoute('SucursalesCliente')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('SucursalesCliente')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
-                <Drawer.Screen name="OrdenServicioProperties" component={OrdenServicioLoteProperties}
+                        <Drawer.Screen name="OrdenServicioProperties" component={OrdenServicioLoteProperties}
 
-                    listeners={{
-                        focus: () => handleSetRoute('OrdenServicioProperties')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('OrdenServicioProperties')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
-                <Drawer.Screen name="Qrcode" component={QrCode}
+                        <Drawer.Screen name="Qrcode" component={QrCode}
 
-                    listeners={{
-                        focus: () => handleSetRoute('Qrcode')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('Qrcode')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
-                <Drawer.Screen name="Evidence" component={Evidence}
+                        <Drawer.Screen name="Evidence" component={Evidence}
 
-                    listeners={{
-                        focus: () => handleSetRoute('Evidence')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('Evidence')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
-                <Drawer.Screen name="ExtintoresSucursal" component={ExtintoresSucursal}
+                        <Drawer.Screen name="ExtintoresSucursal" component={ExtintoresSucursal}
 
-                    listeners={{
-                        focus: () => handleSetRoute('ExtintoresSucursal')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('ExtintoresSucursal')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
 
 
-                <Drawer.Screen name="NewExtinguisherSucursal" component={NewExtinguisherSucursal}
+                        <Drawer.Screen name="NewExtinguisherSucursal" component={NewExtinguisherSucursal}
 
-                    listeners={{
-                        focus: () => handleSetRoute('NewExtinguisherSucursal')
-                    }}
-                    options={{
-                        headerShown: false,
-                        drawerLabel: () => null, // Oculta el ítem en el drawer
-                        drawerItemStyle: { display: 'none' }
+                            listeners={{
+                                focus: () => handleSetRoute('NewExtinguisherSucursal')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
 
-                    }} />
+                            }} />
 
-            </Drawer.Navigator>
-        </GestureHandlerRootView>
+                    </Drawer.Navigator>
+                </GestureHandlerRootView>
 
 
             </SQLiteProvider>
-            
+
 
 
 
         </Suspense>
-        
+
 
 
 

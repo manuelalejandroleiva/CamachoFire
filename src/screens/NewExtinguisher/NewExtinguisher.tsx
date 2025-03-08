@@ -31,6 +31,8 @@ import { useAuth } from '@/src/Hooks/useAuth'
 import { setClienteExtintor } from '@/src/Store/ClienteExtintor.store'
 import { setCliente } from '@/src/Store/Cliente.store'
 import { useFocusEffect, useRoute } from '@react-navigation/native'
+import CircleYellow from '@/src/Icons/CircleYellow'
+import Circlegray from '@/src/Icons/CircleGray'
 
 export interface DataModel {
     id?: number,
@@ -62,7 +64,7 @@ const NewExtinguisher = () => {
     const { start } = route.params
 
 
-    console.log(start)
+    
 
 
     const search = {
@@ -86,7 +88,7 @@ const NewExtinguisher = () => {
     useEffect(() => {
         if (code && code.length > 0) {
             const foundCode = [...code].reverse().find(s => s.name === "NEX")?.code
-            console.log(foundCode)
+            
             search.tag.handleInputValue(foundCode as string)
         }
     }, [code])
@@ -143,8 +145,8 @@ const NewExtinguisher = () => {
         start && search.fechafabricacion.handleInputValue('');
         start && search.fechamanufactura.handleInputValue('');
         start && search.folio.handleInputValue('');
-        start &&  search.ubicacion.handleInputValue('');
-        start &&  setExtinguisher({ description: '', id: 0 })
+        start && search.ubicacion.handleInputValue('');
+        start && setExtinguisher({ description: '', id: 0 })
 
 
     }, []) // Add dependencies here if needed
@@ -152,20 +154,20 @@ const NewExtinguisher = () => {
 
     useFocusEffect(
         useCallback(() => {
-          if (start) {
-            search.tag.handleInputValue('');
-            search.ph.handleInputValue(['']);
-            search.lastrecharge.handleInputValue('');
-            search.coments.handleInputValue('');
-            search.fechafabricacion.handleInputValue('');
-            search.fechamanufactura.handleInputValue('');
-            search.folio.handleInputValue('');
-            search.ubicacion.handleInputValue('');
-            setExtinguisher({ description: '', id: 0 });
-          }
+            if (start) {
+                search.tag.handleInputValue('');
+                search.ph.handleInputValue(['']);
+                search.lastrecharge.handleInputValue('');
+                search.coments.handleInputValue('');
+                search.fechafabricacion.handleInputValue('');
+                search.fechamanufactura.handleInputValue('');
+                search.folio.handleInputValue('');
+                search.ubicacion.handleInputValue('');
+                setExtinguisher({ description: '', id: 0 });
+            }
         }, [start])
-      );
-      
+    );
+
 
 
 
@@ -360,9 +362,9 @@ const NewExtinguisher = () => {
             </ScrollView>
 
 
-            <Modals heigt='100' stateappear={visible}  >
+            <Modals heigt='140' stateappear={visible}  >
                 <View style={tw`flex w-full flex-row h-[40px] items-start justify-start  border-b border-b-[${colorpallet.blue}]`} >
-                    <TouchableOpacity style={tw`w-[100px]`}>
+                    <TouchableOpacity style={tw`w-[100px]`} onPress={changevisiblestate}>
                         <Text style={tw`text-gray-400 text-lg  `}>
                             Cancelar
                         </Text>
@@ -375,7 +377,7 @@ const NewExtinguisher = () => {
 
                     </TouchableOpacity>
 
-                    <TouchableOpacity style={tw`flex w-[180px] items-end justify-end`}>
+                    <TouchableOpacity style={tw`flex w-[180px] items-end justify-end`} onPress={changevisiblestate}>
                         <Text style={tw`text-gray-400 text-lg font-bold  `}>
                             Guardar
                         </Text>
@@ -404,10 +406,17 @@ const NewExtinguisher = () => {
                                 id: s.id
                             })} >
                                 <View style={tw`flex flex-row w-full items-center justify-between`}>
-                                    <Text style={tw`text-black`}>{s.description}</Text>
-
-
-
+                                    {s.description === extinguisher?.description ?
+                                        <><Text style={tw`text-black font-bold`}>
+                                            {s.description}</Text>
+                                            <View style={tw`flex  items-center justify-end`}>
+                                                <CircleYellow />
+                                            </View></> :
+                                        <><Text style={tw`text-black `}>
+                                            {s.description}</Text>
+                                            <View style={tw`flex  items-center justify-end`}>
+                                                <Circlegray />
+                                            </View></>}
                                 </View>
 
 
@@ -418,10 +427,7 @@ const NewExtinguisher = () => {
                     })}
                 </ScrollView>
 
-                <TouchableOpacity style={tw`flex-grow-1 w-full items-end justify-end px-4 pb-4`} onPress={changevisiblestate}
-                >
-                    <Text style={tw`font-bold text-lg text-[${colorpallet.primary}]`}>Continuar</Text>
-                </TouchableOpacity>
+
 
             </Modals>
             <Modals heigt='40' stateappear={anothervisible}  >

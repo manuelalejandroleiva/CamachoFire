@@ -76,8 +76,7 @@ const CatalogoClientes = () => {
                         { cantidad_sucursales: sucursal.id })
                     .execute();
             }
-        } else {
-            const existingSucursales = await dri.select().from(schema.Sucursales).execute();
+        } else {           
 
             // Insert new records after the existing ones
             await Promise.all(
@@ -89,7 +88,7 @@ const CatalogoClientes = () => {
                         description: s.companyName || '', // Handle case where companyName could be null
                         matriz: false, // Convert matriz to string if needed
                         extintores_sucursal: s.parentOffice ? true : false,
-                        cantidad_sucursales: existingSucursales.length + 1 // Increment based on existing records count
+                        cantidad_sucursales: data.offices.length // Increment based on existing records count
                     }).execute();
                 })
             );
@@ -97,7 +96,7 @@ const CatalogoClientes = () => {
         }
 
         dispatch(setClienteExtintor({ idCLiente: data.id }))
-        navigates('SucursalesCliente');
+      
     }
     return (
         <>
@@ -132,7 +131,10 @@ const CatalogoClientes = () => {
                         <TouchableOpacity
                             key={`${s.id ?? 'key'}_${index}`}
                             style={tw`flex flex-row w-[350px] bg-white rounded-lg items-center justify-start my-2 shadow-lg`}
-                            onPress={() => dispatchClienteProperties(s)}
+                            onPress={() => {
+                                dispatchClienteProperties(s)
+                                navigates('SucursalesCliente');
+                            }}
                         >
                             <View style={tw`flex items-start justify-between px-2 gap-2`}>
                                 <Text style={tw`text-gray-700 font-bold text-xl`}>{s.comercialName || '-'}</Text>
