@@ -1,23 +1,18 @@
 import { useEffect, useState, useCallback } from "react";
 import ExtinguisherService from '@/src/services/Extinguisher.service';
-import { CompanyData } from "../Interfaces/ClientInterface";
+
 import { useRoute } from "@react-navigation/native";
 import { Extinguisher, ExtinguisherData, ExtinguisherSucursalData, ExtintorForm } from "../Interfaces/ExtinguisherInterface";
-import { useAppDispatch, useAppSelector } from "../Store/hooks";
-import { setClienteExtintor } from "../Store/ClienteExtintor.store";
-import { RootState } from "../Store/store";
-import useGoBack from "./GoBack";
-import { useAuth } from "./useAuth";
-import { navigates } from "@/RootNavigation";
-import { setCliente } from "../Store/Cliente.store";
+
+
 
 export const useExtinguisher = (initialSucursal?: number, initialOffice?: number) => {
     const [extinguishers, setExtinguishers] = useState<ExtinguisherSucursalData[]>([]);
-   
-    
 
 
-    
+
+
+
 
     const [extinguishersData, setExtinguisherData] = useState<ExtinguisherData[]>([]);
     const [copyextinguishersData, setcopyextinguishersData] = useState<ExtinguisherData[]>([]);
@@ -25,7 +20,7 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
     const [loading, setLoading] = useState<boolean>(false);
     const [page, setPage] = useState<number>(1);
     const [hasMore, setHasMore] = useState<boolean>(true);
-    const route = useRoute();
+
 
     //Get all the clients with limit
 
@@ -73,6 +68,22 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
     };
 
 
+    const loadMinisExtinguishers = () => {
+        if (hasMore) {
+            setPage(prevPage => prevPage -1);
+        }
+    };
+
+
+    const searchExtinguisher =  (description: string) => {
+        if (description) setExtinguisherData(x => x.filter(s =>
+            s.description.toLowerCase().includes(description.toLowerCase())))
+        else setExtinguisherData([...copyextinguishersData])
+
+
+    }
+
+
 
 
 
@@ -86,6 +97,8 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
         loading,
         loadMoreExtinguishers,
         extinguishersData,
+        loadMinisExtinguishers,
+        searchExtinguisher,
         getExtinguishersAll,
 
     };

@@ -54,7 +54,7 @@ const NewExtinguisher = () => {
     const [anothervisible, setanothervisible] = useState<boolean>(false)
     const { idCLiente, officeId } = useAppSelector((state: RootState) => state.ClienteExtintor);
     const { counter } = useAppSelector((state: RootState) => state.ClienteStore);
-    const { extinguishersData } = useExtinguisher(idCLiente, officeId)
+    const { extinguishersData,loadMoreExtinguishers,searchExtinguisher,loadMinisExtinguishers } = useExtinguisher(idCLiente, officeId)
     const { code } = useAppSelector((state: RootState) => state.RouteInternalSlice);
     const [extinguisher, setExtinguisher] = useState<Extintor>()
     const { showToast } = useAuth()
@@ -62,6 +62,7 @@ const NewExtinguisher = () => {
     const route = useRoute()
     //@ts-ignore
     const { start } = route.params
+    
 
 
     
@@ -362,7 +363,7 @@ const NewExtinguisher = () => {
             </ScrollView>
 
 
-            <Modals heigt='140' stateappear={visible}  >
+            <Modals heigt='120' stateappear={visible}  >
                 <View style={tw`flex w-full flex-row h-[40px] items-start justify-start  border-b border-b-[${colorpallet.blue}]`} >
                     <TouchableOpacity style={tw`w-[100px]`} onPress={changevisiblestate}>
                         <Text style={tw`text-gray-400 text-lg  `}>
@@ -393,12 +394,13 @@ const NewExtinguisher = () => {
                         placeholder="Search"
                         placeholderTextColor={colorpallet.primary}
                         value={search.search.value}
-                        onChangeText={(s) => search.search.handleInputValue(s)}
+                        onChangeText={(s) => searchExtinguisher(s)}
                     />
 
                 </View>
 
-                <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw`  w-full flex-grow bg-white`}>
+                <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw`  w-full flex-grow bg-white`} onScrollEndDrag={loadMoreExtinguishers} 
+                onScrollToTop={loadMinisExtinguishers}>
                     {extinguishersData?.map((s, t) => {
                         return (
                             <TouchableOpacity key={`${s.id ?? 'key'}_${t}`} style={tw`flex w-full flex-row py-2 px-4`} onPress={() => setExtinguisher({
@@ -406,7 +408,7 @@ const NewExtinguisher = () => {
                                 id: s.id
                             })} >
                                 <View style={tw`flex flex-row w-full items-center justify-between`}>
-                                    {s.description === extinguisher?.description ?
+                                    {s.id === extinguisher?.id ?
                                         <><Text style={tw`text-black font-bold`}>
                                             {s.description}</Text>
                                             <View style={tw`flex  items-center justify-end`}>

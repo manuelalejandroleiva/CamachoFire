@@ -26,7 +26,7 @@ class ExtinguisherService {
 
 
   async getExtinguishers(): Promise<AxiosResponse<ExtinguisherData[]> | null> {
-
+    
     try {
       const response = await ApiService.api.get(`extinguishers`, {
         headers: (await AxiosHeaders.headersWithCredentials())
