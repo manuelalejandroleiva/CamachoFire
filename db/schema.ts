@@ -27,7 +27,7 @@ export const Sucursales=sqliteTable('sucursales',{
     description:text('description').notNull(),
     matriz:text('matriz').notNull(),
     extintores_sucursal:integer('exitintores_sucursal').notNull(),
-    cantidad_sucursales:integer('cantidad').notNull().references(()=>Clientes.id)
+    sucursales_clientes:integer('cantidad').notNull().references(()=>Clientes.id)
 })
 
 

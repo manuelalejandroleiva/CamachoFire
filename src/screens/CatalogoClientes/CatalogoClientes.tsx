@@ -61,7 +61,7 @@ const CatalogoClientes = () => {
         const existingClientes = await dri.select().from(schema.Sucursales).execute();
         // Filtrar clientes que no existen en la base de datos
         const nuevosC = data.offices?.filter(s =>
-            existingClientes.some(e => e.cantidad_sucursales === s.id)
+            existingClientes.some(e => e.sucursales_clientes === s.id)
         );
         if (nuevosC.length) {
             for (const sucursal of data.offices) {
@@ -69,8 +69,8 @@ const CatalogoClientes = () => {
                     .set({
                         description: sucursal.companyName || '', // Handle case where companyName could be null
                         matriz: 'false', // Convert matriz to string if needed
-                        extintores_sucursal: sucursal.id,
-                        cantidad_sucursales: data.offices.length + 1
+                        extintores_sucursal: data.offices.length + 1,
+                        sucursales_clientes: sucursal.id
                     }).where(
                         //@ts-ignore
                         { cantidad_sucursales: sucursal.id })
@@ -88,7 +88,7 @@ const CatalogoClientes = () => {
                         description: s.companyName || '', // Handle case where companyName could be null
                         matriz: false, // Convert matriz to string if needed
                         extintores_sucursal: s.parentOffice ? true : false,
-                        cantidad_sucursales: data.offices.length // Increment based on existing records count
+                        sucursales_clientes: s.id
                     }).execute();
                 })
             );
