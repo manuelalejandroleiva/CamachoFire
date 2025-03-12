@@ -57,6 +57,13 @@
       "when": 1740442004256,
       "tag": "0007_complete_living_mummy",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1741822081211,
+      "tag": "0008_abnormal_joystick",
+      "breakpoints": true
     }
   ]
 }

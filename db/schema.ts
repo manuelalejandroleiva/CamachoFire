@@ -1,3 +1,4 @@
+import { date } from 'drizzle-orm/mysql-core'
 import { sqliteTable,text,integer,} from 'drizzle-orm/sqlite-core'
 
 
@@ -29,6 +30,25 @@ export const Sucursales=sqliteTable('sucursales',{
     cantidad_sucursales:integer('cantidad').notNull().references(()=>Clientes.id)
 })
 
+
+export const ExtintoresSucursales=sqliteTable('ExtintoresSucursales',{
+    id:integer('id').primaryKey({autoIncrement:true}),
+    tag:text('etiqueta').notNull(),
+    fechafabricacion:text('fechafabricacion').notNull(),
+    folio:text('folio').notNull(),
+    ubicacion:text('ubicacion').notNull(),
+    fechamanufactura:text('fechamanufactura').notNull(),
+    comentarios:text('comentarios'),
+    ultima_recarga:text('ultima_recarga').notNull(),
+    ultimo_mantenimiento:text('ultimo_mantenimiento').notNull(),
+    ph:text('phDate').notNull()
+
+
+
+})
+
+
+ 
 
 export type Clientes =typeof Clientes.$inferSelect
 
