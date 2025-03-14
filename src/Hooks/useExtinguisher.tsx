@@ -8,21 +8,20 @@ import { Extinguisher, ExtinguisherData, ExtinguisherSucursalData, ExtintorForm 
 
 export const useExtinguisher = (initialSucursal?: number, initialOffice?: number) => {
     const [extinguishers, setExtinguishers] = useState<ExtinguisherSucursalData[]>([]);
-
-
-
-
-
-
     const [extinguishersData, setExtinguisherData] = useState<ExtinguisherData[]>([]);
     const [copyextinguishersData, setcopyextinguishersData] = useState<ExtinguisherData[]>([]);
 
     const [loading, setLoading] = useState<boolean>(false);
+    const [visible, setVisible] = useState<boolean>(false)
     const [page, setPage] = useState<number>(1);
     const [hasMore, setHasMore] = useState<boolean>(true);
 
 
     //Get all the clients with limit
+
+
+
+
 
 
     const getExtinguishersAll = useCallback(async () => {
@@ -70,20 +69,26 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
 
     const loadMinisExtinguishers = () => {
         if (hasMore) {
-            setPage(prevPage => prevPage -1);
+            setPage(prevPage => prevPage - 1);
         }
     };
 
 
-    const searchExtinguisher =  (description: string) => {
-        if (description) setExtinguisherData(x => x.filter(s =>
-            s.description.toLowerCase().includes(description.toLowerCase())))
-        else setExtinguisherData([...copyextinguishersData])
-
+    const searchExtinguisher = (description: string) => {
+        if (description) {
+            setExtinguisherData(x => x.filter(s => s.description.toLowerCase().includes(description.toLowerCase())));
+        } else if (visible) {
+            setExtinguisherData([...copyextinguishersData]);
+        }
+    };
+    
+    const changevisiblestate = () => {
+       
+            setVisible(!visible)
+            setExtinguisherData([...copyextinguishersData])
+        
 
     }
-
-
 
 
 
@@ -95,6 +100,8 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
 
         extinguishers,
         loading,
+        visible,
+        changevisiblestate,
         loadMoreExtinguishers,
         extinguishersData,
         loadMinisExtinguishers,

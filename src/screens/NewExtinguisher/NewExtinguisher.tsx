@@ -50,11 +50,13 @@ export interface Ph {
 const NewExtinguisher = () => {
     const { handlegoBack } = useGoBack()
 
-    const [visible, setVisible] = useState<boolean>(false)
+    
     const [anothervisible, setanothervisible] = useState<boolean>(false)
     const { idCLiente, officeId } = useAppSelector((state: RootState) => state.ClienteExtintor);
     const { counter } = useAppSelector((state: RootState) => state.ClienteStore);
-    const { extinguishersData,loadMoreExtinguishers,searchExtinguisher,loadMinisExtinguishers } = useExtinguisher(idCLiente, officeId)
+    const { extinguishersData,loadMoreExtinguishers,searchExtinguisher,loadMinisExtinguishers,
+        changevisiblestate,visible
+     } = useExtinguisher(idCLiente, officeId)
     const { code } = useAppSelector((state: RootState) => state.RouteInternalSlice);
     const [extinguisher, setExtinguisher] = useState<Extintor>()
     const { showToast } = useAuth()
@@ -82,7 +84,7 @@ const NewExtinguisher = () => {
 
     }
 
-    const changevisiblestate = () => setVisible(!visible)
+    
     const handlePh = () => {
         search.ph.handleInputValue([...search.ph.value, ""])
     }
@@ -363,7 +365,7 @@ const NewExtinguisher = () => {
             </ScrollView>
 
 
-            <Modals heigt='150' stateappear={visible}  >
+            <Modals heigt='120' stateappear={visible}  >
                 <View style={tw`flex w-full flex-row h-[40px] items-start justify-start  border-b border-b-[${colorpallet.blue}]`} >
                     <TouchableOpacity style={tw`w-[100px]`} onPress={changevisiblestate}>
                         <Text style={tw`text-gray-400 text-lg  `}>
