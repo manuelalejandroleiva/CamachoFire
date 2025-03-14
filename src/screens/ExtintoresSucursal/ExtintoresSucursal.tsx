@@ -15,6 +15,7 @@ import { navigates } from '@/RootNavigation'
 import ExtinguisherService from '@/src/services/Extinguisher.service'
 import { ExtinguisherSucursalData, ExtintorForm } from '@/src/Interfaces/ExtinguisherInterface'
 import { useAuth } from '@/src/Hooks/useAuth'
+import { setClienteExtintor } from '@/src/Store/ClienteExtintor.store'
 
 
 interface Data {
@@ -44,6 +45,7 @@ const ExtintoresSucursal = () => {
     const [loading, setLoading] = useState<boolean>(false)
     const [hasMore, setHasMore] = useState<boolean>(true);
     const [page, setPage] = useState<number>(1)
+    
 
     const getExtinguishers = useCallback(async () => {
         setLoading(true);
@@ -53,21 +55,21 @@ const ExtintoresSucursal = () => {
 
         try {
             const response = (await ExtinguisherService.getExtinguishersbySucursal(idCLiente as number, officeId as number))?.data; // Obtén todos los clientes
+
             const fetchedExtinguishers = response;
             const slicedExtinguishers = fetchedExtinguishers?.slice(startIndex, endIndex);
 
-            if (slicedExtinguishers?.length === 0) {
-
-
+            if (fetchedExtinguishers?.length === 0) {
                 setExtinguishers([]);
                 setcopyextinguishers([]);
-            } else if (slicedExtinguishers && slicedExtinguishers.length > 0) {
-                
-                setExtinguishers(prev => [...prev, ...slicedExtinguishers]);
-                setcopyextinguishers(prev => [...prev, ...slicedExtinguishers]);
-            }
+            } else if (fetchedExtinguishers && fetchedExtinguishers) {
 
+                setExtinguishers(fetchedExtinguishers as ExtinguisherSucursalData[]);
+                setcopyextinguishers(fetchedExtinguishers as ExtinguisherSucursalData[]);
+            }
             setHasMore(slicedExtinguishers?.length === limit); // Comprueba si hay más datos para cargar
+            
+            dispatch(setClienteExtintor({ cantidad: extinguishers.length }))
             setLoading(false);
         } catch (error) {
             console.error("Error fetching extinguishers:", error);
@@ -94,8 +96,8 @@ const ExtintoresSucursal = () => {
             leftIcon={<TouchableOpacity onPress={handlegoBack} style={tw`flex flex-row items-center justify-between pt-4`}>
                 <ArrowBack color='#D9D9D9' />
             </TouchableOpacity>}
-            rightIcon={<TouchableOpacity onPress={() => navigates('NewExtinguisher',{
-                start:true
+            rightIcon={<TouchableOpacity onPress={() => navigates('NewExtinguisher', {
+                start: true
             })} style={tw`flex pt-4`}>
                 <Plus />
 
@@ -103,7 +105,8 @@ const ExtintoresSucursal = () => {
             <ScrollView
                 nestedScrollEnabled
                 contentContainerStyle={tw`flex w-full items-center justify-between`}
-                onScrollEndDrag={() => loadMoreExtinguishers()}
+                onScrollEndDrag={loadMoreExtinguishers}
+
             >
                 {!loading && extinguishers.length > 0 ? (
                     extinguishers.map((s: ExtinguisherSucursalData, index: number) => {

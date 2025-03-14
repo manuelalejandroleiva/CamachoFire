@@ -363,7 +363,7 @@ const NewExtinguisher = () => {
             </ScrollView>
 
 
-            <Modals heigt='120' stateappear={visible}  >
+            <Modals heigt='150' stateappear={visible}  >
                 <View style={tw`flex w-full flex-row h-[40px] items-start justify-start  border-b border-b-[${colorpallet.blue}]`} >
                     <TouchableOpacity style={tw`w-[100px]`} onPress={changevisiblestate}>
                         <Text style={tw`text-gray-400 text-lg  `}>

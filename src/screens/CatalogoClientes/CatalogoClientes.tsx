@@ -42,6 +42,7 @@ const CatalogoClientes = () => {
     }
 
     const dispatchClienteProperties = async (data: CompanyData) => {
+       
         dispatch(setCliente({
             ...data, // Spreads the properties of the data object
             contactName: data.contactName as string,
@@ -58,6 +59,7 @@ const CatalogoClientes = () => {
                 matriz: office.parentOffice ? true : false
             })),
         }));
+        dispatch(setClienteExtintor({ idCLiente: data.id }))
         const existingClientes = await dri.select().from(schema.Sucursales).execute();
         // Filtrar clientes que no existen en la base de datos
         const nuevosC = data.offices?.filter(s =>
@@ -94,8 +96,9 @@ const CatalogoClientes = () => {
             );
 
         }
+        
 
-        dispatch(setClienteExtintor({ idCLiente: data.id }))
+        
       
     }
     return (

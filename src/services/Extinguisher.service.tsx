@@ -44,6 +44,7 @@ class ExtinguisherService {
 
 
   async  postExtinguishers(data: ExtintorForm): Promise<any | null> {
+    console.log(data)
     
     
     try {
