@@ -1,5 +1,5 @@
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View,NativeModule, NativeModules } from 'react-native';
 
 import { Alert, BackHandler } from 'react-native';
 import { Provider } from 'react-redux';
@@ -19,6 +19,7 @@ import { openDatabaseSync } from 'expo-sqlite';
 import { drizzle } from 'drizzle-orm/expo-sqlite';
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import migrations from './drizzle/migrations';
+import FloatingButton from './src/Floating/Floating';
 
 
 
@@ -43,6 +44,10 @@ export default function App() {
       disableBackButtonHandler.remove();
     };
   }, []);
+
+  const onpressAction=()=>{
+    console.log('Hello Motoi')
+  }
   
   
   return (
@@ -51,6 +56,7 @@ export default function App() {
       <ToastProvider>
         <NavigationContainer ref={navigationRef}>
           <Routes />
+          <FloatingButton onPress={onpressAction} />
         </NavigationContainer>
       </ToastProvider>
       

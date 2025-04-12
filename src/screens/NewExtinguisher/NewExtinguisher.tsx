@@ -140,23 +140,29 @@ const NewExtinguisher = () => {
             }
 
         } else {
-            const localData = {
-                tag: data.labelCode,
-                fechafabricacion: data.manufacturingDate,
-                folio: data.clientFolio,
-                ubicacion: data.clientLocation,
-                ph: data.phDates,
-                ultima_recarga: data.lastRecharge,
-                ultimo_mantenimiento: data.lastMaintenance,
-                comentarios: data.aditionalComment,
-                id_extintor: data.idExtinguisher,
-                id_sucursal: data.idOffice,
-                id_cliente: data.idClient,
-                status: data.status
-            };
-            //@ts-ignore
-            await dri.insert(schema.ExtintoresSucursales).values(localData).execute();
-
+            try {
+                const localData = {
+                    tag: data.labelCode as string,
+                    fechamanufactura: data.manufacturingDate as string, // Fix this property name
+                    folio: data.clientFolio as string,
+                    ubicacion: data.clientLocation as string,
+                    ph: data.phDates || '',
+                    ultima_recarga: data.lastRecharge as string,
+                    ultimo_mantenimiento: data.lastMaintenance as string,
+                    comentarios: data.aditionalComment as string,
+                    id_extintor: data.idExtinguisher as number,
+                    id_sucursal: data.idOffice as number,
+                    id_cliente: data.idClient as number,
+                    status: data.status as number
+                };
+                //@ts-ignores
+                
+                await dri.insert(schema.ExtintoresSucursales).values(localData).execute();
+        
+            } catch (error) {
+                console.log('Eror aca')                
+            }
+            
         }
 
 
