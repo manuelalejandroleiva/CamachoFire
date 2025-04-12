@@ -1,10 +1,15 @@
 import { useEffect, useState, useCallback } from "react";
 import ClienteService from "@/src/services/Clientes.service";
-import { CompanyData } from "../Interfaces/ClientInterface";
+import { Clientcategory, ClientPayment, CompanyData } from "../Interfaces/ClientInterface";
 import { useRoute } from "@react-navigation/native";
 import { useSQLiteContext } from "expo-sqlite";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import *  as schema from '@/db/schema'
+import { connect } from "react-redux";
+import { checkInternetConnection } from "@/lib/Outputs";
+import NetInfo from '@react-native-community/netinfo';
+import { useAppDispatch } from "../Store/hooks";
+import { setCliente } from "../Store/Cliente.store";
 
 
 export const useClientes = () => {
@@ -14,62 +19,157 @@ export const useClientes = () => {
   const [page, setPage] = useState<number>(1);
   const [hasMore, setHasMore] = useState<boolean>(true);
   const route = useRoute();
+  const dispatch = useAppDispatch()
+
+
   const db = useSQLiteContext()
- 
- const dri = drizzle(db, { schema })
+
+  const dri = drizzle(db, { schema })
 
   const addClientesLocal = async (newClientes: CompanyData[]) => {
-  
-    const existingClientes = await dri.select().from(schema.Clientes).execute();
-  
-    // Filtrar clientes que no existen en la base de datos
-    const nuevosClientes = newClientes.filter(s => 
-      //@ts-ignore
-      !existingClientes.some(e => e.id === s.id)
-    );
-  
-    // Mapear a la estructura correcta
-    const objectData = nuevosClientes.map(s => ({
-      comercialName: s.comercialName,
-      companyName: s.companyName,
-      contactName: s.contactName as string,
-      sucursales: +s.offices.length,
-      id: s.id
-    }));
-    
-  
-    // Insertar solo si hay nuevos clientes
-    if (objectData.length > 0) {
-      await dri.insert(schema.Clientes).values(objectData);
-    }
-  };
-  
-
-  //Get all the clients with limit
-  const getClientes = useCallback(async () => {
-    setLoading(true);
-    const limit = 10; // Número de clientes por página
-    const startIndex = (page - 1) * limit; // Índice de inicio basado en el número de la página
-    const endIndex = startIndex + limit; // Índice final basado en el número de la página
-  
     try {
-      const response = await ClienteService.getCLiente(); // Obtén todos los clientes
-      const fetchedClientes = response?.data?.data; // Suponiendo que `data.data` contiene el array de clientes
-  
-      if (fetchedClientes) {
-        const slicedClientes = fetchedClientes.slice(startIndex, endIndex); // Obtén el rango específico de clientes
-        setClientes(prevClientes => [...prevClientes, ...slicedClientes as CompanyData[]]);
-        setCopyClientes(prevClientes => [...prevClientes, ...slicedClientes as CompanyData[]]);
-        await addClientesLocal(slicedClientes)
-        setHasMore(slicedClientes.length > 0);
-        setLoading(false);
-      }
+      // Fetch existing clients from the database (based on unique identifier)
+      const existingClients = await dri.select({ id: schema.Clientes.id }).from(schema.Clientes).execute();
+      const existingClientNames = new Set(existingClients.map(client => client.id));
+
+      // Filter out clients that already exist
+      const uniqueClients = newClientes.filter(s => !existingClientNames.has(s.id));
+
+      const objectData = uniqueClients.map(s => ({
+        comercialName: String(s.comercialName),
+        companyName: String(s.companyName),
+        contactName: String(s.contactName || ""),
+        sucursales: Number(s.offices?.length || 0),
+      }));
+
+
+      // Insert new unique clients into the Clientes table
+      const insertedClientes = await dri.insert(schema.Clientes)
+        .values(objectData)
+        .returning({ id: schema.Clientes.id })
+        .execute();
+
+      uniqueClients.forEach(async (sucursales, i) => {
+        const sucursaless = sucursales.offices?.flatMap(s => ({
+          company_name: String(s.companyName || ""),
+          description: String(s.companyName || ""),
+          matriz: s.parentOffice ? "Si" : "No",
+          extintores_sucursal: 0,
+          sucursales_clientes: insertedClientes[i]?.id || null, // Ensure correct mapping
+
+        }))
+        
+          if (sucursaless && sucursaless.length > 0) {
+            //@ts-ignore
+            await dri.insert(schema.Sucursales).values(sucursaless).execute();
+          }
+      });
+       
+
+      console.log("Unique clients and their branches saved successfully.");
+
     } catch (error) {
-      // console.error("Error fetching clients:", error);
-      setLoading(false);
+      console.log("Error:", "Failed to connect to the database:", error);
     }
-  }, [route, page]);
-  
+
+  };
+
+
+
+
+
+
+
+  type OfficeData = {
+    description: string; // Nombre o descripción de la oficina
+    company_name: string
+    matriz: string;      // Información sobre si es matriz (principal) o no
+    extintores?: number; // Cantidad de extintores en la oficina (opcional)
+  };
+
+
+
+
+
+
+  const getClientes = useCallback(async (element?: boolean) => {
+    if (!db) {
+      console.error("Database is not initialized or closed");
+
+      return;
+    }
+
+    setLoading(true);
+    const limit = 10;
+    const startIndex = (page - 1) * limit;
+    const endIndex = startIndex + limit;
+
+
+    if (element) {
+      const response = await ClienteService.getCLiente();
+      if (response instanceof Error) {
+        throw response;
+      }
+
+      const fetchedClientes = response?.data?.data;
+      if (fetchedClientes && fetchedClientes.length > 0) {
+        const slicedClientes = fetchedClientes.slice(startIndex, endIndex);
+        setClientes((prev) => [...prev, ...slicedClientes as CompanyData[]]);
+        setCopyClientes((prev) => [...prev, ...slicedClientes as CompanyData[]]);
+        await addClientesLocal(slicedClientes as CompanyData[]);
+        setHasMore(slicedClientes.length > 0);
+      } else {
+        throw new Error("No API data available");
+      }
+    } else {
+      const existingClientes = await dri.select().from(schema.Clientes).execute();
+
+      const companyDataArray: CompanyData[] = existingClientes.map((item) => ({
+        id: item.id,
+        companyName: item.companyName,
+        comercialName: item.comercialName,
+        contactName: item.contactName,
+
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+
+
+        clientCategory_idclientCategory: 0,
+        companySize_idcompanySize: 0,
+        accountExecutive_users: null,
+        user: null,
+        clientcategory: {} as Clientcategory,
+        companysize: {} as Clientcategory,
+        clientContacts: [],
+        clientDocuments: [],
+        clientPayment: {} as ClientPayment,
+        offices: item.sucursales as any,
+      }));
+      
+
+      setClientes(prev => [...prev, ...companyDataArray]);
+      setCopyClientes(prev => [...prev, ...companyDataArray]);
+    }
+
+
+  }, [page, db]);
+
+
+  const handleNetInfoChange = useCallback(() => {
+    const unsubscribe = NetInfo.addEventListener((state) => {
+      getClientes(state.isConnected as boolean);
+    });
+
+    return () => {
+      unsubscribe(); // Clean up the listener when it's no longer needed
+    };
+  }, [getClientes]);
+
+  useEffect(() => {
+    const cleanup = handleNetInfoChange();
+    return cleanup;
+  }, [handleNetInfoChange]);
+
 
   // Load more clients when reaching the bottom of the list
   const loadMoreClientes = () => {
@@ -81,7 +181,7 @@ export const useClientes = () => {
   const searchClientesSU = (client: string) => {
     const lowerCaseClient = client.toLowerCase();
 
-    const findClientes = clientes.filter(x => 
+    const findClientes = clientes.filter(x =>
       x.companyName.toLowerCase().includes(lowerCaseClient) ||
       x.comercialName.toLowerCase().includes(lowerCaseClient) ||
       x.contactName?.toLowerCase().includes(lowerCaseClient)
@@ -91,19 +191,16 @@ export const useClientes = () => {
   };
 
 
-  const getClientLocal=async()=>{
-    // await dri.delete(schema.Clientes).execute()
-    console.log((await dri.query.Clientes.findMany()))
-  }
 
- 
 
-  useEffect(() => {
-    getClientes();
-    
-    
-    
-  }, [getClientes, page]);
+
+
+  // useEffect(() => {
+  //   getClientes();
+
+
+
+  // }, [getClientes]);
 
   return { getClientes, clientes, loading, loadMoreClientes, searchClientesSU };
 };

@@ -53,7 +53,7 @@ import { drizzle } from 'drizzle-orm/expo-sqlite';
 import migrations from '@/drizzle/migrations';
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator'
 import TokenService from '@/src/services/token.service'
-
+import { databasename } from '@/App';
 
 
 
@@ -65,20 +65,14 @@ import TokenService from '@/src/services/token.service'
 
 
 const CustomDrawerContent = (props: any) => {
-
-
     return (
         <DrawerContentScrollView {...props}>
-
-
-
             <View style={tw`flex flex-row w-full items-center justify-between mt-8`}>
                 <Avatar
                     size={20}
                     rounded
                     containerStyle={[tw`w-[114px] h-[114px] pb-4 `, { zIndex: 15 }]}
                     source={require('@/assets/img/camachologo.png')}
-
                 />
 
                 <View style={tw`flex  items-center justify-around `}>
@@ -121,16 +115,15 @@ const CustomDrawerContent = (props: any) => {
         </DrawerContentScrollView>
     );
 };
-export const databasename = 'dblocal'
+
 const Routes = () => {
 
     const Drawer = createDrawerNavigator();
     const dispatch = useAppDispatch()
     const data = useAppSelector((state: RootState) => state.RouteSlice);
     
-    const expoDB = openDatabaseSync(databasename)
-    const db = drizzle(expoDB)
-    const { success, error } = useMigrations(db, migrations)
+   
+    
 
     const handleSetRoute = (name: string) => {
 

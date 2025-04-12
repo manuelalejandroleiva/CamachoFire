@@ -12,8 +12,8 @@ export interface ExtinguisherData {
     createdAt:    Date;
     updatedAt:    Date;
     deletedAt:    null;
-    Agents:       Agents;
-    Brands:       Agents;
+    Agents:       Agents |null;
+    Brands:       Agents | null;
 }
 
 export interface Agents {

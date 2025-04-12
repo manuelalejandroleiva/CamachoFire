@@ -10,6 +10,9 @@ import m0005 from './0005_tired_triathlon.sql';
 import m0006 from './0006_noisy_turbo.sql';
 import m0007 from './0007_complete_living_mummy.sql';
 import m0008 from './0008_abnormal_joystick.sql';
+import m0009 from './0009_init.sql';
+import m0010 from './0010_futuristic_titanium_man.sql';
+import m0011 from './0011_material_falcon.sql';
 
   export default {
     journal,
@@ -22,7 +25,10 @@ m0004,
 m0005,
 m0006,
 m0007,
-m0008
+m0008,
+m0009,
+m0010,
+m0011
     }
   }
   

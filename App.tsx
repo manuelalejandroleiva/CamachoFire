@@ -15,13 +15,23 @@ import NetInfo from '@react-native-community/netinfo';
 import { ModalPortal } from 'react-native-modals';
 import { RootState, store } from './src/Store/store';
 import { useAppSelector } from './src/Store/hooks';
+import { openDatabaseSync } from 'expo-sqlite';
+import { drizzle } from 'drizzle-orm/expo-sqlite';
+import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
+import migrations from './drizzle/migrations';
 
+
+
+export const databasename = 'dblocal'
+const expoDB = openDatabaseSync(databasename)
+const db = drizzle(expoDB)
 
 
 
 
 
 export default function App() {
+  const { success, error } = useMigrations(db, migrations)
    
   useEffect(() => {
     const disableBackButtonHandler = BackHandler.addEventListener(

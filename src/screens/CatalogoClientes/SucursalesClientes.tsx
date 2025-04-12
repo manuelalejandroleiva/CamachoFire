@@ -52,12 +52,17 @@ const SucursalesClientes = () => {
   const { comercialName,
     companyName,
     contactName,
+    id,
     sucursales, sucursales_copy } = useAppSelector((state: RootState) => state.ClienteStore);
      
 
 
   const filterall = async () => {
-    const exi = (await dri.select().from(schema.Sucursales).execute())
+    const exi = await dri.query.Sucursales.findMany({
+      //@ts-ignore
+      where: { sucursales_clientes: id },
+    });
+    
     console.log(exi.length)
 
   }
@@ -137,7 +142,6 @@ const SucursalesClientes = () => {
                 navigates('ExtintoresSucursal')
               }}>
               <Text style={tw` font-bold  `}>
-
                 {s.companyName}
               </Text>
               <Text style={tw`   `}>

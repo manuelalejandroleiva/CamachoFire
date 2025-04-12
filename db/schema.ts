@@ -24,10 +24,17 @@ export const User =sqliteTable('user',{
 
 export const Sucursales=sqliteTable('sucursales',{
     id:integer('id').primaryKey({autoIncrement:true}),
+    company_name:text('company_name').notNull(),
     description:text('description').notNull(),
     matriz:text('matriz').notNull(),
     extintores_sucursal:integer('exitintores_sucursal').notNull(),
-    sucursales_clientes:integer('cantidad').notNull().references(()=>Clientes.id)
+    sucursales_clientes: integer('sucursales_clientes').notNull().references(() => Clientes.id)
+})
+
+
+export const Extintores=sqliteTable('Extintores',{
+    id:integer('id').primaryKey({autoIncrement:true}),
+    description:text('description').notNull()
 })
 
 
@@ -49,6 +56,18 @@ export const ExtintoresSucursales=sqliteTable('ExtintoresSucursales',{
 
 
  
-
+export type ClienteInsert =typeof Clientes.$inferInsert
 export type Clientes =typeof Clientes.$inferSelect
+
+export type SucursalesInsert= typeof Sucursales.$inferInsert
+export type Sucursales = typeof Sucursales.$inferSelect
+
+
+export type ExtintoresInsert=typeof Extintores.$inferInsert
+export type Extintores=typeof Extintores.$inferSelect
+
+
+export type  ExtintoresSucursalesInsert=typeof ExtintoresSucursales.$inferInsert
+export type ExtintoresSucursales=typeof ExtintoresSucursales.$inferSelect
+
 

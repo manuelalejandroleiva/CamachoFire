@@ -2,7 +2,11 @@ import { useEffect, useState, useCallback } from "react";
 import ExtinguisherService from '@/src/services/Extinguisher.service';
 
 import { useRoute } from "@react-navigation/native";
-import { Extinguisher, ExtinguisherData, ExtinguisherSucursalData, ExtintorForm } from "../Interfaces/ExtinguisherInterface";
+import { CapacityUnit, Extinguisher, ExtinguisherData, ExtinguisherSucursalData, ExtintorForm } from "../Interfaces/ExtinguisherInterface";
+import { useSQLiteContext } from "expo-sqlite";
+import { drizzle } from "drizzle-orm/expo-sqlite";
+import NetInfo from '@react-native-community/netinfo';
+import *  as schema from '@/db/schema'
 
 
 
@@ -15,28 +19,53 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
     const [visible, setVisible] = useState<boolean>(false)
     const [page, setPage] = useState<number>(1);
     const [hasMore, setHasMore] = useState<boolean>(true);
+    const db = useSQLiteContext()
 
+    const dri = drizzle(db, { schema })
 
     //Get all the clients with limit
 
+    const addExtinguisherLocal = async (extinguishers: ExtinguisherData[]) => {
+        try {
+            const existingExtintores = await dri.select({ id: schema.Extintores.id }).from(schema.Extintores).execute();
+            const existingExtintoresNames = new Set(existingExtintores.map(extinguisher => extinguisher.id));
+            // Filter out clients that already exist
+            const uniqueExtinguishers = extinguishers.filter(s => !existingExtintoresNames.has(s.id));
+            const objectExtinguishers = uniqueExtinguishers.map(s => ({
+
+                description: String(s.description),
+
+            }));
+            await dri.insert(schema.Extintores)
+                .values(objectExtinguishers)
+                .returning({ id: schema.Extintores.id })
+                .execute();
+
+        } catch (error) {
+            console.log(error)
+
+
+        }
+
+    }
 
 
 
 
-
-    const getExtinguishersAll = useCallback(async () => {
+    const getExtinguishersAll = useCallback(async (element?: boolean) => {
+        if (!db) {
+            console.error("Database is not initialized or closed");
+            return;
+        }
         setLoading(true);
         const limit = 10; // Número de clientes por página
         const startIndex = (page - 1) * limit; // Índice de inicio basado en el número de la página
         const endIndex = startIndex + limit; // Índice final basado en el número de la página
-
-        try {
+        if (element) {
             const response = await ExtinguisherService.getExtinguishers(); // Obtén todos los clientes
             const fetchedExtinguishers = response?.data; // Suponiendo que `data` contiene el array de clientes
-
             if (fetchedExtinguishers) {
                 const slicedExtinguishers = fetchedExtinguishers.slice(startIndex, endIndex); // Obtén el rango específico de clientes
-
                 setExtinguisherData(prevExtinguishers => {
                     // Filter out duplicate extinguishers based on unique identifier (e.g., 'id')
                     const newExtinguishers = slicedExtinguishers.filter(newExt => !prevExtinguishers.some(prevExt => prevExt.id === newExt.id));
@@ -47,16 +76,45 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
                     const newCopyExtinguishers = slicedExtinguishers.filter(newExt => !prevCopyExtinguishers.some(prevExt => prevExt.id === newExt.id));
                     return [...prevCopyExtinguishers, ...newCopyExtinguishers];
                 });
-
+                addExtinguisherLocal(slicedExtinguishers as ExtinguisherData[])
                 setHasMore(slicedExtinguishers.length === limit);
                 setLoading(false)
             }
-        } catch (error) {
-            console.error("Error fetching extinguishers:", error);
-        } finally {
-            setLoading(false);
+
+        } else {
+            const existingExtinguishers = await dri.select().from(schema.Extintores).execute();
+            const companyExtinguishers: ExtinguisherData[] = existingExtinguishers.map(item => ({
+                id: item.id,
+                capacity: 0,
+                capacityUnit: 'KILOGRAMOS' as CapacityUnit,
+                description: item.description,
+                status: 1,
+                createdAt: new Date(),
+                updatedAt: new Date(),
+                deletedAt: null,
+                Agents: null,
+                Brands: null,
+
+
+            }))
+            setExtinguisherData(prevExtinguishers => {
+                // Filter out duplicate extinguishers based on unique identifier (e.g., 'id')
+                const newExtinguishers = companyExtinguishers.filter(newExt => !prevExtinguishers.some(prevExt => prevExt.id === newExt.id));
+                return [...prevExtinguishers, ...newExtinguishers];
+            });
+            setcopyextinguishersData(prevExtinguishers => {
+                // Filter out duplicate extinguishers based on unique identifier (e.g., 'id')
+                const newExtinguishers = companyExtinguishers.filter(newExt => !prevExtinguishers.some(prevExt => prevExt.id === newExt.id));
+                return [...prevExtinguishers, ...newExtinguishers];
+            });
+
         }
-    }, [page]);
+
+
+
+
+
+    }, [page, db]);
 
 
     // Load more clients when reaching the bottom of the list
@@ -81,20 +139,31 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
             setExtinguisherData([...copyextinguishersData]);
         }
     };
-    
+
     const changevisiblestate = () => {
-       
-            setVisible(!visible)
-            setExtinguisherData([...copyextinguishersData])
-        
+
+        setVisible(!visible)
+        setExtinguisherData([...copyextinguishersData])
+
 
     }
 
 
 
-    useEffect(() => {
-        getExtinguishersAll();
+    const handleNetInfoChange = useCallback(() => {
+        const unsubscribe = NetInfo.addEventListener((state) => {
+            getExtinguishersAll(state.isConnected as boolean);
+        });
+
+        return () => {
+            unsubscribe(); // Clean up the listener when it's no longer needed
+        };
     }, [getExtinguishersAll]);
+
+    useEffect(() => {
+        const cleanup = handleNetInfoChange();
+        return cleanup;
+    }, [handleNetInfoChange]);
 
     return {
 

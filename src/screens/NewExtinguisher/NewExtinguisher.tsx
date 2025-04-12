@@ -24,7 +24,7 @@ import { RootState } from '@/src/Store/store'
 import { navigates } from '@/RootNavigation'
 import { setCamera } from '@/src/Store/Camera.store'
 import { useExtinguisher } from '@/src/Hooks/useExtinguisher'
-import { convertToISO } from '@/lib/Outputs'
+import { checkInternetConnection, convertToISO } from '@/lib/Outputs'
 import { ExtintorForm } from '@/src/Interfaces/ExtinguisherInterface'
 import ExtinguisherService from '@/src/services/Extinguisher.service'
 import { useAuth } from '@/src/Hooks/useAuth'
@@ -33,6 +33,9 @@ import { setCliente } from '@/src/Store/Cliente.store'
 import { useFocusEffect, useRoute } from '@react-navigation/native'
 import CircleYellow from '@/src/Icons/CircleYellow'
 import Circlegray from '@/src/Icons/CircleGray'
+import { useSQLiteContext } from 'expo-sqlite'
+import { drizzle } from 'drizzle-orm/expo-sqlite'
+import *  as schema from '@/db/schema'
 
 export interface DataModel {
     id?: number,
@@ -49,14 +52,17 @@ export interface Ph {
 }
 const NewExtinguisher = () => {
     const { handlegoBack } = useGoBack()
+    const db = useSQLiteContext()
 
-    
+    const dri = drizzle(db, { schema })
+
+
     const [anothervisible, setanothervisible] = useState<boolean>(false)
     const { idCLiente, officeId } = useAppSelector((state: RootState) => state.ClienteExtintor);
     const { counter } = useAppSelector((state: RootState) => state.ClienteStore);
-    const { extinguishersData,loadMoreExtinguishers,searchExtinguisher,loadMinisExtinguishers,
-        changevisiblestate,visible
-     } = useExtinguisher(idCLiente, officeId)
+    const { extinguishersData, loadMoreExtinguishers, searchExtinguisher, loadMinisExtinguishers,
+        changevisiblestate, visible
+    } = useExtinguisher(idCLiente, officeId)
     const { code } = useAppSelector((state: RootState) => state.RouteInternalSlice);
     const [extinguisher, setExtinguisher] = useState<Extintor>()
     const { showToast } = useAuth()
@@ -64,10 +70,12 @@ const NewExtinguisher = () => {
     const route = useRoute()
     //@ts-ignore
     const { start } = route.params
-    
+
+    console.log(idCLiente, officeId)
 
 
-    
+
+
 
 
     const search = {
@@ -84,14 +92,14 @@ const NewExtinguisher = () => {
 
     }
 
-    
+
     const handlePh = () => {
         search.ph.handleInputValue([...search.ph.value, ""])
     }
     useEffect(() => {
         if (code && code.length > 0) {
             const foundCode = [...code].reverse().find(s => s.name === "NEX")?.code
-            
+
             search.tag.handleInputValue(foundCode as string)
         }
     }, [code])
@@ -113,27 +121,45 @@ const NewExtinguisher = () => {
             idClient: idCLiente as number
         }
 
+        const isConnected = await checkInternetConnection();
+        if (isConnected) {
+            try {
+                const request = await ExtinguisherService.postExtinguishers(data);
+                if (request && typeof request.msg === "string") {
+                    showToast(request.msg, "primary"); // Show success message
+                } else {
+                    dispatch(setCliente({ counter: counter as number + 1 }))
+                    showToast(request, "primary"); // Fallback message
+                    setanothervisible(false)
+                    remove()
+                    navigates("ExtintoresSucursal");
+                }
 
-        try {
-            const request = await ExtinguisherService.postExtinguishers(data);
-            if (request && typeof request.msg === "string") {
-                showToast(request.msg, "primary"); // Show success message
-            } else {
-                dispatch(setCliente({ counter: counter as number + 1 }))
-                showToast(request, "primary"); // Fallback message
-                setanothervisible(false)
-                remove()
-                navigates("ExtintoresSucursal");
+            } catch (error) {
+                console.error("Error posteando los extinguishers:", error);
             }
 
-        } catch (error) {
-            console.error("Error posteando los extinguishers:", error);
-
-
+        } else {
+            const localData = {
+                tag: data.labelCode,
+                fechafabricacion: data.manufacturingDate,
+                folio: data.clientFolio,
+                ubicacion: data.clientLocation,
+                ph: data.phDates,
+                ultima_recarga: data.lastRecharge,
+                ultimo_mantenimiento: data.lastMaintenance,
+                comentarios: data.aditionalComment,
+                id_extintor: data.idExtinguisher,
+                id_sucursal: data.idOffice,
+                id_cliente: data.idClient,
+                status: data.status
+            };
             //@ts-ignore
-            const errorMessage = error?.message || "Un error ocurrió";
-            showToast(errorMessage, "danger");
+            await dri.insert(schema.ExtintoresSucursales).values(localData).execute();
+
         }
+
+
 
 
     }
@@ -401,8 +427,8 @@ const NewExtinguisher = () => {
 
                 </View>
 
-                <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw`  w-full flex-grow bg-white`} onScrollEndDrag={loadMoreExtinguishers} 
-                onScrollToTop={loadMinisExtinguishers}>
+                <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw`  w-full flex-grow bg-white`} onScrollEndDrag={loadMoreExtinguishers}
+                    onScrollToTop={loadMinisExtinguishers}>
                     {extinguishersData?.map((s, t) => {
                         return (
                             <TouchableOpacity key={`${s.id ?? 'key'}_${t}`} style={tw`flex w-full flex-row py-2 px-4`} onPress={() => setExtinguisher({
