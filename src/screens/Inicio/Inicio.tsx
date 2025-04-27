@@ -1,4 +1,4 @@
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useCallback, useEffect, useState } from 'react'
 import LayoutHeader from '@/src/Layouts/LoginLayout/LayoutHeader/LayoutHeader'
 import { tw } from '@/lib'
@@ -15,11 +15,28 @@ import useGoBack from '@/src/Hooks/GoBack'
 import Person from '@/src/Icons/Person'
 import { TokenData } from '@/src/Interfaces/AuthInterfaces'
 import TokenService from '@/src/services/token.service'
+import FloatingButton from '@/src/Floating/Floating'
+import { Modals } from '@/src/Components/Modal'
+import TextInput from '@/src/Components/TextInput/TextInput'
+import SearchIcon from '@/src/Icons/Search'
+import { useFieldControl } from '@/lib/Forms'
+import { useClientes } from '@/src/Hooks/useClientes'
+import { CompanyData } from '@/src/Interfaces/ClientInterface'
+import CircleYellow from '@/src/Icons/CircleYellow'
+import Circlegray from '@/src/Icons/CircleGray'
 
 const Inicio = () => {
 
     const { toggleDrawers } = useGoBack()
     const [token, setToken] = useState<TokenData>()
+
+    const [visible, setVisible] = useState<boolean>(false)
+    const search = {
+        search: useFieldControl<string>('')
+    }
+    const { clientes, searchClientesSU, loadMoreClientes, addClientesLocal } = useClientes()
+    const [selectedClientes, setSelectedClientes] = useState<CompanyData[]>([]);
+
 
 
     const [directAccess, setDirectAccess] = useState([
@@ -68,6 +85,15 @@ const Inicio = () => {
 
 
         }])
+    const [cliente, setCliente] = useState<Partial<CompanyData>>();
+
+
+    const saveClientesDatabaseLocal = async () => {
+
+        await addClientesLocal(selectedClientes)
+        setVisible(!visible)
+
+    }
 
 
     const getTOken = useCallback(async () => {
@@ -114,6 +140,7 @@ const Inicio = () => {
                                 </View>
                             )
                         })}
+                        <FloatingButton text='Offline' onPress={() => setVisible(!visible)} />
                     </View>
 
                     <View style={tw`flex w-full items-center justify-between  `}>
@@ -165,7 +192,94 @@ const Inicio = () => {
 
                 </View>
 
-            </ScrollView></>
+            </ScrollView>
+            <Modals heigt='120' stateappear={visible}  >
+                <View style={tw`flex w-full flex-row h-[40px] items-start justify-start  border-b border-b-[${colorpallet.blue}]`} >
+                    <TouchableOpacity style={tw`w-[100px]`} onPress={() => setVisible(!visible)}>
+                        <Text style={tw`text-gray-400 text-lg  `}>
+                            Cancelar
+                        </Text>
+
+                    </TouchableOpacity>
+
+
+                    <TouchableOpacity style={tw`flex w-[250px] items-end justify-end`} onPress={saveClientesDatabaseLocal}>
+                        <Text style={tw`text-gray-400 text-lg font-bold  `}>
+                            Guardar
+                        </Text>
+
+                    </TouchableOpacity>
+                </View>
+
+                <View style={tw`flex w-full items-center justify-around`}>
+                    <TextInput
+                        type='email'
+                        leftIcon={<SearchIcon />}
+                        style={[tw`rounded border-2 w-[350px]`, { borderBottomWidth: 1 }]}
+                        placeholder="Search"
+                        placeholderTextColor={colorpallet.primary}
+                        value={search.search.value}
+                        onChangeText={(s) => searchClientesSU(s)}
+
+                    />
+
+                </View>
+
+
+                <ScrollView
+                    showsVerticalScrollIndicator
+                    contentContainerStyle={tw`flex w-full flex-grow bg-white`}
+                    onScrollEndDrag={loadMoreClientes}
+                    onScrollToTop={loadMoreClientes}
+                >
+                    {clientes.length>0 ? clientes?.map((s, t) => {
+                        const isSelected = selectedClientes.some(cliente => cliente.id === s.id); // Check if the item is selected
+
+                        return (
+                            <TouchableOpacity
+                                key={`${s.id ?? 'key'}_${t}`}
+                                style={tw`flex w-full flex-row py-2 px-4`}
+                                onPress={() => {
+                                    if (isSelected) {
+                                        // Remove item from selection
+                                        setSelectedClientes(prev => prev.filter(cliente => cliente.id !== s.id));
+                                    } else {
+                                        // Add item to selection
+                                        setSelectedClientes(prev => [...prev, s]);
+                                    }
+                                }}
+                            >
+                                <View style={tw`flex-1 flex-row w-full items-center justify-between`}>
+                                    <>
+                                        <Text
+                                            style={tw`text-black ${isSelected ? 'font-bold' : ''}`}
+                                            numberOfLines={1}
+                                            ellipsizeMode="middle"
+                                        >
+                                            {s.comercialName}
+                                        </Text>
+                                        <View style={tw`flex items-center justify-end`}>
+                                            {isSelected ? <CircleYellow /> : <Circlegray />}
+                                        </View>
+                                    </>
+                                </View>
+                            </TouchableOpacity>
+                        );
+                    }) : <View style={tw`flex-grow-1 w-full h-full items-center justify-center`}>
+                        <ActivityIndicator size="large" color="#0000ff" />
+                        <Text style={tw`font-bold text-lg mt-4`}>Cargando Clientes</Text>
+                    </View>}
+                </ScrollView>
+
+
+
+
+
+            </Modals>
+
+
+
+        </>
 
 
 

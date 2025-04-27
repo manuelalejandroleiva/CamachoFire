@@ -18,8 +18,7 @@ export const useClientes = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [page, setPage] = useState<number>(1);
   const [hasMore, setHasMore] = useState<boolean>(true);
-  const route = useRoute();
-  const dispatch = useAppDispatch()
+  
 
 
   const db = useSQLiteContext()
@@ -37,12 +36,13 @@ export const useClientes = () => {
 
       const objectData = uniqueClients.map(s => ({
         comercialName: String(s.comercialName),
+        clientes_id: Number(s.id),
         companyName: String(s.companyName),
         contactName: String(s.contactName || ""),
         sucursales: Number(s.offices?.length || 0),
       }));
 
-
+      console.log(objectData)
       // Insert new unique clients into the Clientes table
       const insertedClientes = await dri.insert(schema.Clientes)
         .values(objectData)
@@ -54,48 +54,32 @@ export const useClientes = () => {
           company_name: String(s.companyName || ""),
           description: String(s.companyName || ""),
           matriz: s.parentOffice ? "Si" : "No",
+          sucursal_id:s.id,
           extintores_sucursal: 0,
           sucursales_clientes: insertedClientes[i]?.id || null, // Ensure correct mapping
 
         }))
-        
-          if (sucursaless && sucursaless.length > 0) {
-            //@ts-ignore
-            await dri.insert(schema.Sucursales).values(sucursaless).execute();
-          }
-      });
-       
+        console.log(sucursaless)
 
-      console.log("Unique clients and their branches saved successfully.");
+        if (sucursaless && sucursaless.length > 0) {
+          //@ts-ignore
+          await dri.insert(schema.Sucursales).values(sucursaless).execute();
+        }
+      });
+
+
+
+      alert('Clientes annadidos correctamente')
 
     } catch (error) {
       console.log("Error:", "Failed to connect to the database:", error);
     }
 
   };
-
-
-
-
-
-
-
-  type OfficeData = {
-    description: string; // Nombre o descripción de la oficina
-    company_name: string
-    matriz: string;      // Información sobre si es matriz (principal) o no
-    extintores?: number; // Cantidad de extintores en la oficina (opcional)
-  };
-
-
-
-
-
-
+  
   const getClientes = useCallback(async (element?: boolean) => {
     if (!db) {
       console.error("Database is not initialized or closed");
-
       return;
     }
 
@@ -103,7 +87,6 @@ export const useClientes = () => {
     const limit = 10;
     const startIndex = (page - 1) * limit;
     const endIndex = startIndex + limit;
-
 
     if (element) {
       const response = await ClienteService.getCLiente();
@@ -114,9 +97,15 @@ export const useClientes = () => {
       const fetchedClientes = response?.data?.data;
       if (fetchedClientes && fetchedClientes.length > 0) {
         const slicedClientes = fetchedClientes.slice(startIndex, endIndex);
-        setClientes((prev) => [...prev, ...slicedClientes as CompanyData[]]);
-        setCopyClientes((prev) => [...prev, ...slicedClientes as CompanyData[]]);
-        await addClientesLocal(slicedClientes as CompanyData[]);
+
+        setClientes(prev => [
+          ...prev,
+          ...slicedClientes.filter(newItem => !prev.some(existingItem => existingItem.id === newItem.id))
+        ]);
+        setCopyClientes(prev => [
+          ...prev,
+          ...slicedClientes.filter(newItem => !prev.some(existingItem => existingItem.id === newItem.id))
+        ]);
         setHasMore(slicedClientes.length > 0);
       } else {
         throw new Error("No API data available");
@@ -129,11 +118,8 @@ export const useClientes = () => {
         companyName: item.companyName,
         comercialName: item.comercialName,
         contactName: item.contactName,
-
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
-
-
         clientCategory_idclientCategory: 0,
         companySize_idcompanySize: 0,
         accountExecutive_users: null,
@@ -145,14 +131,20 @@ export const useClientes = () => {
         clientPayment: {} as ClientPayment,
         offices: item.sucursales as any,
       }));
-      
 
-      setClientes(prev => [...prev, ...companyDataArray]);
-      setCopyClientes(prev => [...prev, ...companyDataArray]);
+      setClientes(prev => [
+        ...prev,
+        ...companyDataArray.filter(newItem => !prev.some(existingItem => existingItem.id === newItem.id))
+      ]);
+      setCopyClientes(prev => [
+        ...prev,
+        ...companyDataArray.filter(newItem => !prev.some(existingItem => existingItem.id === newItem.id))
+      ]);
     }
 
-
+    setLoading(false);
   }, [page, db]);
+
 
 
   const handleNetInfoChange = useCallback(() => {
@@ -202,5 +194,5 @@ export const useClientes = () => {
 
   // }, [getClientes]);
 
-  return { getClientes, clientes, loading, loadMoreClientes, searchClientesSU };
+  return { getClientes, clientes, loading, loadMoreClientes, searchClientesSU, addClientesLocal };
 };

@@ -5,15 +5,16 @@ import { tw } from '@/lib';
 
 interface Props {
     onPress: () => void;
+    text:string
 }
 
-const FloatingButton = ({ onPress }: Props) => {
+const FloatingButton = ({ onPress,text }: Props) => {
     return (
         <TouchableOpacity
-            style={tw`absolute bottom-5 right-5 w-15 h-15 rounded-full bg-blue-700 justify-center items-center shadow-lg`}
+            style={tw`absolute bottom-5 right-5 w-25 h-15 rounded-full bg-blue-700 justify-center items-center shadow-lg`}
             onPress={onPress}
         >
-            <Text style={tw`text-white text-2xl font-bold`}>+</Text>
+            <Text style={tw`text-white text-2xl font-bold`}>{text}</Text>
         </TouchableOpacity>
     );
 };

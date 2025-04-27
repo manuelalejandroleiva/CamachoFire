@@ -8,5 +8,7 @@ CREATE TABLE `ExtintoresSucursales` (
 	`comentarios` text,
 	`ultima_recarga` text NOT NULL,
 	`ultimo_mantenimiento` text NOT NULL,
-	`phDate` text NOT NULL
+	`phDate` text NOT NULL,
+	`idCliente` integer NOT NULL,
+	`idOffice`  integer NOT NULL 
 );

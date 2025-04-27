@@ -123,6 +123,7 @@ const NewExtinguisher = () => {
 
         const isConnected = await checkInternetConnection();
         if (isConnected) {
+            console.log('Estoy aca')
             try {
                 const request = await ExtinguisherService.postExtinguishers(data);
                 if (request && typeof request.msg === "string") {
@@ -140,29 +141,39 @@ const NewExtinguisher = () => {
             }
 
         } else {
-            try {
-                const localData = {
-                    tag: data.labelCode as string,
-                    fechamanufactura: data.manufacturingDate as string, // Fix this property name
-                    folio: data.clientFolio as string,
-                    ubicacion: data.clientLocation as string,
-                    ph: data.phDates || '',
-                    ultima_recarga: data.lastRecharge as string,
-                    ultimo_mantenimiento: data.lastMaintenance as string,
-                    comentarios: data.aditionalComment as string,
-                    id_extintor: data.idExtinguisher as number,
-                    id_sucursal: data.idOffice as number,
-                    id_cliente: data.idClient as number,
-                    status: data.status as number
-                };
-                //@ts-ignores
-                
-                await dri.insert(schema.ExtintoresSucursales).values(localData).execute();
-        
-            } catch (error) {
-                console.log('Eror aca')                
-            }
+            console.log(idCLiente,officeId)
             
+            const data = {
+                tag: search.tag.value,
+                fechafabricacion: search.fechafabricacion.value,
+                folio: search.folio.value,
+                ubicacion: search.ubicacion.value,
+                fechamanufactura: search.fechamanufactura.value,
+                comentarios: search.coments.value,
+                ultima_recarga: search.lastrecharge.value,
+                ultimo_mantenimiento: search.lastmaintenance.value,
+                ph: Array.isArray(search.ph.value) ? search.ph.value : [],
+                idCliente: idCLiente as number,
+                idOffice: officeId as number,
+              };
+              
+
+
+            try {
+                await dri.insert(schema.ExtintoresSucursalesTable).values(data).execute();
+                dispatch(setCliente({ counter: counter as number + 1 }));
+                navigates("ExtintoresSucursal");
+            } catch (error) {
+                console.error("❌ Error al insertar:", error);
+            }
+
+
+            // await dri.insert(schema.ExtintoresSucursales).values(data).execute();
+            // dispatch(setCliente({ counter: counter as number + 1 }))
+            // navigates("ExtintoresSucursal");
+
+
+
         }
 
 

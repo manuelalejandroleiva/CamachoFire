@@ -2,7 +2,7 @@ import { StyleSheet, Text, TouchableOpacity, View, ActivityIndicator } from 'rea
 import React, { useCallback, useEffect, useState } from 'react';
 import LayoutHeader from '@/src/Layouts/LoginLayout/LayoutHeader/LayoutHeader';
 import HamburguerMenu from '@/src/Icons/HamburguerMenu';
-import Bell from '@/src/Icons/Bell';
+
 import { navigates } from '@/RootNavigation';
 import { tw } from '@/lib';
 import useGoBack from '@/src/Hooks/GoBack';
@@ -11,7 +11,7 @@ import AccountCircle from '@/src/Icons/AccountCircle';
 import { colorpallet } from '@/src/Components/color/color';
 import SearchIcon from '@/src/Icons/Search';
 import { ScrollView } from 'react-native-gesture-handler';
-import ClienteService from '@/src/services/Clientes.service';
+
 import { CompanyData, Office, ResponseCLient } from '@/src/Interfaces/ClientInterface';
 import { useClientes } from '@/src/Hooks/useClientes';
 import { useFieldControl } from '@/lib/Forms';
@@ -22,7 +22,7 @@ import { useSQLiteContext } from 'expo-sqlite'
 import { drizzle } from 'drizzle-orm/expo-sqlite'
 import *  as schema from '@/db/schema'
 import { checkInternetConnection } from '@/lib/Outputs';
-import { eq } from 'drizzle-orm';
+
 
 const CatalogoClientes = () => {
     const { toggleDrawers } = useGoBack();

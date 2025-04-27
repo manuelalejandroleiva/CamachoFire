@@ -45,9 +45,7 @@ export default function App() {
     };
   }, []);
 
-  const onpressAction=()=>{
-    console.log('Hello Motoi')
-  }
+ 
   
   
   return (
@@ -56,7 +54,7 @@ export default function App() {
       <ToastProvider>
         <NavigationContainer ref={navigationRef}>
           <Routes />
-          <FloatingButton onPress={onpressAction} />
+          
         </NavigationContainer>
       </ToastProvider>
       
