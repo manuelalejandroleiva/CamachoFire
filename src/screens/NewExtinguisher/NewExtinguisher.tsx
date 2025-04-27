@@ -24,13 +24,18 @@ import { RootState } from '@/src/Store/store'
 import { navigates } from '@/RootNavigation'
 import { setCamera } from '@/src/Store/Camera.store'
 import { useExtinguisher } from '@/src/Hooks/useExtinguisher'
-import { convertToISO } from '@/lib/Outputs'
+import { checkInternetConnection, convertToISO } from '@/lib/Outputs'
 import { ExtintorForm } from '@/src/Interfaces/ExtinguisherInterface'
 import ExtinguisherService from '@/src/services/Extinguisher.service'
 import { useAuth } from '@/src/Hooks/useAuth'
 import { setClienteExtintor } from '@/src/Store/ClienteExtintor.store'
 import { setCliente } from '@/src/Store/Cliente.store'
 import { useFocusEffect, useRoute } from '@react-navigation/native'
+import CircleYellow from '@/src/Icons/CircleYellow'
+import Circlegray from '@/src/Icons/CircleGray'
+import { useSQLiteContext } from 'expo-sqlite'
+import { drizzle } from 'drizzle-orm/expo-sqlite'
+import *  as schema from '@/db/schema'
 
 export interface DataModel {
     id?: number,
@@ -47,12 +52,17 @@ export interface Ph {
 }
 const NewExtinguisher = () => {
     const { handlegoBack } = useGoBack()
+    const db = useSQLiteContext()
 
-    const [visible, setVisible] = useState<boolean>(false)
+    const dri = drizzle(db, { schema })
+
+
     const [anothervisible, setanothervisible] = useState<boolean>(false)
     const { idCLiente, officeId } = useAppSelector((state: RootState) => state.ClienteExtintor);
     const { counter } = useAppSelector((state: RootState) => state.ClienteStore);
-    const { extinguishersData } = useExtinguisher(idCLiente, officeId)
+    const { extinguishersData, loadMoreExtinguishers, searchExtinguisher, loadMinisExtinguishers,
+        changevisiblestate, visible
+    } = useExtinguisher(idCLiente, officeId)
     const { code } = useAppSelector((state: RootState) => state.RouteInternalSlice);
     const [extinguisher, setExtinguisher] = useState<Extintor>()
     const { showToast } = useAuth()
@@ -61,8 +71,11 @@ const NewExtinguisher = () => {
     //@ts-ignore
     const { start } = route.params
 
+    console.log(idCLiente, officeId)
 
-    console.log(start)
+
+
+
 
 
     const search = {
@@ -79,14 +92,14 @@ const NewExtinguisher = () => {
 
     }
 
-    const changevisiblestate = () => setVisible(!visible)
+
     const handlePh = () => {
         search.ph.handleInputValue([...search.ph.value, ""])
     }
     useEffect(() => {
         if (code && code.length > 0) {
             const foundCode = [...code].reverse().find(s => s.name === "NEX")?.code
-            console.log(foundCode)
+
             search.tag.handleInputValue(foundCode as string)
         }
     }, [code])
@@ -108,27 +121,62 @@ const NewExtinguisher = () => {
             idClient: idCLiente as number
         }
 
+        const isConnected = await checkInternetConnection();
+        if (isConnected) {
+            console.log('Estoy aca')
+            try {
+                const request = await ExtinguisherService.postExtinguishers(data);
+                if (request && typeof request.msg === "string") {
+                    showToast(request.msg, "primary"); // Show success message
+                } else {
+                    dispatch(setCliente({ counter: counter as number + 1 }))
+                    showToast(request, "primary"); // Fallback message
+                    setanothervisible(false)
+                    remove()
+                    navigates("ExtintoresSucursal");
+                }
 
-        try {
-            const request = await ExtinguisherService.postExtinguishers(data);
-            if (request && typeof request.msg === "string") {
-                showToast(request.msg, "primary"); // Show success message
-            } else {
-                dispatch(setCliente({ counter: counter as number + 1 }))
-                showToast(request, "primary"); // Fallback message
-                setanothervisible(false)
-                remove()
-                navigates("ExtintoresSucursal");
+            } catch (error) {
+                console.error("Error posteando los extinguishers:", error);
             }
 
-        } catch (error) {
-            console.error("Error posteando los extinguishers:", error);
+        } else {
+            console.log(idCLiente,officeId)
+            
+            const data = {
+                tag: search.tag.value,
+                fechafabricacion: search.fechafabricacion.value,
+                folio: search.folio.value,
+                ubicacion: search.ubicacion.value,
+                fechamanufactura: search.fechamanufactura.value,
+                comentarios: search.coments.value,
+                ultima_recarga: search.lastrecharge.value,
+                ultimo_mantenimiento: search.lastmaintenance.value,
+                ph: Array.isArray(search.ph.value) ? search.ph.value : [],
+                idCliente: idCLiente as number,
+                idOffice: officeId as number,
+              };
+              
 
 
-            //@ts-ignore
-            const errorMessage = error?.message || "Un error ocurrió";
-            showToast(errorMessage, "danger");
+            try {
+                await dri.insert(schema.ExtintoresSucursalesTable).values(data).execute();
+                dispatch(setCliente({ counter: counter as number + 1 }));
+                navigates("ExtintoresSucursal");
+            } catch (error) {
+                console.error("❌ Error al insertar:", error);
+            }
+
+
+            // await dri.insert(schema.ExtintoresSucursales).values(data).execute();
+            // dispatch(setCliente({ counter: counter as number + 1 }))
+            // navigates("ExtintoresSucursal");
+
+
+
         }
+
+
 
 
     }
@@ -143,8 +191,8 @@ const NewExtinguisher = () => {
         start && search.fechafabricacion.handleInputValue('');
         start && search.fechamanufactura.handleInputValue('');
         start && search.folio.handleInputValue('');
-        start &&  search.ubicacion.handleInputValue('');
-        start &&  setExtinguisher({ description: '', id: 0 })
+        start && search.ubicacion.handleInputValue('');
+        start && setExtinguisher({ description: '', id: 0 })
 
 
     }, []) // Add dependencies here if needed
@@ -152,20 +200,20 @@ const NewExtinguisher = () => {
 
     useFocusEffect(
         useCallback(() => {
-          if (start) {
-            search.tag.handleInputValue('');
-            search.ph.handleInputValue(['']);
-            search.lastrecharge.handleInputValue('');
-            search.coments.handleInputValue('');
-            search.fechafabricacion.handleInputValue('');
-            search.fechamanufactura.handleInputValue('');
-            search.folio.handleInputValue('');
-            search.ubicacion.handleInputValue('');
-            setExtinguisher({ description: '', id: 0 });
-          }
+            if (start) {
+                search.tag.handleInputValue('');
+                search.ph.handleInputValue(['']);
+                search.lastrecharge.handleInputValue('');
+                search.coments.handleInputValue('');
+                search.fechafabricacion.handleInputValue('');
+                search.fechamanufactura.handleInputValue('');
+                search.folio.handleInputValue('');
+                search.ubicacion.handleInputValue('');
+                setExtinguisher({ description: '', id: 0 });
+            }
         }, [start])
-      );
-      
+    );
+
 
 
 
@@ -360,9 +408,9 @@ const NewExtinguisher = () => {
             </ScrollView>
 
 
-            <Modals heigt='100' stateappear={visible}  >
+            <Modals heigt='120' stateappear={visible}  >
                 <View style={tw`flex w-full flex-row h-[40px] items-start justify-start  border-b border-b-[${colorpallet.blue}]`} >
-                    <TouchableOpacity style={tw`w-[100px]`}>
+                    <TouchableOpacity style={tw`w-[100px]`} onPress={changevisiblestate}>
                         <Text style={tw`text-gray-400 text-lg  `}>
                             Cancelar
                         </Text>
@@ -375,7 +423,7 @@ const NewExtinguisher = () => {
 
                     </TouchableOpacity>
 
-                    <TouchableOpacity style={tw`flex w-[180px] items-end justify-end`}>
+                    <TouchableOpacity style={tw`flex w-[180px] items-end justify-end`} onPress={changevisiblestate}>
                         <Text style={tw`text-gray-400 text-lg font-bold  `}>
                             Guardar
                         </Text>
@@ -391,12 +439,13 @@ const NewExtinguisher = () => {
                         placeholder="Search"
                         placeholderTextColor={colorpallet.primary}
                         value={search.search.value}
-                        onChangeText={(s) => search.search.handleInputValue(s)}
+                        onChangeText={(s) => searchExtinguisher(s)}
                     />
 
                 </View>
 
-                <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw`  w-full flex-grow bg-white`}>
+                <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw`  w-full flex-grow bg-white`} onScrollEndDrag={loadMoreExtinguishers}
+                    onScrollToTop={loadMinisExtinguishers}>
                     {extinguishersData?.map((s, t) => {
                         return (
                             <TouchableOpacity key={`${s.id ?? 'key'}_${t}`} style={tw`flex w-full flex-row py-2 px-4`} onPress={() => setExtinguisher({
@@ -404,10 +453,17 @@ const NewExtinguisher = () => {
                                 id: s.id
                             })} >
                                 <View style={tw`flex flex-row w-full items-center justify-between`}>
-                                    <Text style={tw`text-black`}>{s.description}</Text>
-
-
-
+                                    {s.id === extinguisher?.id ?
+                                        <><Text style={tw`text-black font-bold`}>
+                                            {s.description}</Text>
+                                            <View style={tw`flex  items-center justify-end`}>
+                                                <CircleYellow />
+                                            </View></> :
+                                        <><Text style={tw`text-black `}>
+                                            {s.description}</Text>
+                                            <View style={tw`flex  items-center justify-end`}>
+                                                <Circlegray />
+                                            </View></>}
                                 </View>
 
 
@@ -418,10 +474,7 @@ const NewExtinguisher = () => {
                     })}
                 </ScrollView>
 
-                <TouchableOpacity style={tw`flex-grow-1 w-full items-end justify-end px-4 pb-4`} onPress={changevisiblestate}
-                >
-                    <Text style={tw`font-bold text-lg text-[${colorpallet.primary}]`}>Continuar</Text>
-                </TouchableOpacity>
+
 
             </Modals>
             <Modals heigt='40' stateappear={anothervisible}  >

@@ -52,22 +52,28 @@ const SucursalesClientes = () => {
   const { comercialName,
     companyName,
     contactName,
+    id,
     sucursales, sucursales_copy } = useAppSelector((state: RootState) => state.ClienteStore);
-    
-    
-      const filterall=async()=>{
-        const exi=(await dri.select().from(schema.Sucursales).execute())
-        console.log(exi.length)
-
-      }
-    
      
+
+
+  const filterall = async () => {
+    const exi = await dri.query.Sucursales.findMany({
+      //@ts-ignore
+      where: { sucursales_clientes: id },
+    });
     
-      useEffect(() => {
-        filterall();
-        
-      }, [filterall]);
-  
+    console.log(exi.length)
+
+  }
+
+
+
+  useEffect(() => {
+    filterall();
+
+  }, [filterall]);
+
 
 
 
@@ -109,17 +115,17 @@ const SucursalesClientes = () => {
                 Detalles del Cliente
               </Text>
             </View>
-            <Text style={tw`   `}>
-              Razon Social: <Text style={tw`f text-lg`}>{comercialName}</Text>
+            <Text >
+              Razon Social: <Text style={tw` text-md font-bold`}>{companyName}</Text>
             </Text>
-            <Text style={tw`  `}>
-              Nombre comercial: <Text style={tw`  text-lg`}>{companyName}</Text>
+            <Text >
+              Nombre comercial: <Text style={tw`text-md font-bold`}>{comercialName}</Text>
             </Text>
-            <Text style={tw`   `}>
-              Ejecutivo de cuenta: <Text style={tw` text-lg`}>{contactName}</Text>
+            <Text >
+              Ejecutivo de cuenta: <Text style={tw` text-md font-bold`}>{contactName}</Text>
             </Text>
-            <Text style={tw`   `}>
-              Sucursales: <Text style={tw` text-lg`}>{sucursales?.length}</Text>
+            <Text >
+              Sucursales: <Text style={tw` text-md font-bold`}>{sucursales?.length}</Text>
             </Text>
           </View>
         </View>
@@ -128,6 +134,7 @@ const SucursalesClientes = () => {
 
 
         {sucursales?.map((s: any, index: number) => {
+          
           return (
             <TouchableOpacity key={`${s.id ?? 'key'}_${index}`} style={tw`flex-1  w-[350px]  bg-white rounded-lg items-start justify-start mt-2 px-4 p-2  `}
               onPress={() => {
@@ -135,7 +142,6 @@ const SucursalesClientes = () => {
                 navigates('ExtintoresSucursal')
               }}>
               <Text style={tw` font-bold  `}>
-
                 {s.companyName}
               </Text>
               <Text style={tw`   `}>

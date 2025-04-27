@@ -5,39 +5,43 @@ export interface ResponseCLient {
 
 
 
+
+
+
+
 export interface CompanyData {
     id:                              number;
     companyName:                     string;
     comercialName:                   string;
-    rfc:                             string;
-    clientLogo:                      null | string;
-    phone:                           string;
-    email:                           string;
-    country:                         null | string;
-    state:                           State | null;
-    city:                            null | string;
-    smallTown:                       null | string;
-    zip:                             null | string;
-    neighborhood:                    null | string;
-    street:                          null | string;
-    extNumber:                       null | string;
-    intNumber:                       null | string;
-    activity:                        string;
+    rfc?:                             string;
+    clientLogo?:                      null | string;
+    phone?:                           string;
+    email?:                           string;
+    country?:                         null | string;
+    state?:                           State | null;
+    city?:                            null | string;
+    smallTown?:                       null | string;
+    zip?:                             null | string;
+    neighborhood?:                    null | string;
+    street?:                          null | string;
+    extNumber?:                       null | string;
+    intNumber?:                       null | string;
+    activity?:                        string;
     contactName:                     null | string;
-    officeNumber:                    number | null;
-    status:                          boolean | null;
-    createdAt:                       Date;
-    updatedAt:                       Date;
-    clientCategory_idclientCategory: number;
-    companySize_idcompanySize:       number;
-    accountExecutive_users:          number | null;
-    user:                            User | null;
-    clientcategory:                  Clientcategory;
-    companysize:                     Clientcategory;
-    clientContacts:                  ClientContact[];
-    clientDocuments:                 ClientDocument[];
-    clientPayment:                   ClientPayment;
-    offices:                         Office[];
+    officeNumber?:                    number | null;
+    status?:                          boolean | null;
+    createdAt?:                       string;
+    updatedAt?:                       string;
+    clientCategory_idclientCategory?: number;
+    companySize_idcompanySize?:       number;
+    accountExecutive_users?:          number | null;
+    user?:                            User | null;
+    clientcategory?:                  Clientcategory;
+    companysize?:                     Clientcategory;
+    clientContacts?:                  ClientContact[];
+    clientDocuments?:                 ClientDocument[];
+    clientPayment?:                   ClientPayment;
+    offices?:                         Office[] ;
 }
 
 export interface ClientContact {

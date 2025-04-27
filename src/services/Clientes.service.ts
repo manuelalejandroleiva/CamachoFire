@@ -6,7 +6,7 @@ import { ResponseCLient } from "../Interfaces/ClientInterface";
 
 
 class ClientesService {
-  async getCLiente(): Promise<AxiosResponse<ResponseCLient> | null> {
+  async getCLiente(): Promise<AxiosResponse<ResponseCLient> | Error> {
     
     try {
       const response = await ApiService.api.get('clients', {
@@ -15,9 +15,9 @@ class ClientesService {
 
       return response.data;
     } catch (error) {
-      //@ts-ignore
-      console.log('Error during login:', error.request);
-      return null; // Return null in case of an error
+      
+      
+      return error as Error; // Return null in case of an error
     }
   }
 }

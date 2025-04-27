@@ -1,0 +1,1 @@
+ALTER TABLE `sucursales` ADD `company_name` text NOT NULL;

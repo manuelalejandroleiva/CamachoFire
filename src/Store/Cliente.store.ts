@@ -11,6 +11,7 @@ export interface CLienteSucursal{
 }
 
 export interface Cliente {
+    id?:number,
     comercialName?: string,
     companyName?: string,
     contactName?: string,
@@ -22,6 +23,7 @@ export interface Cliente {
 }
 
 const initialState: Cliente = {
+    id:0,
     comercialName: "",
     companyName: "",
     contactName: "",
@@ -35,6 +37,7 @@ const ClienteSlice = createSlice({
     initialState,
     reducers: {
         setCliente: (state, action: PayloadAction<Cliente>) => {
+            
             return {
                 ...state,
                 ...action.payload,

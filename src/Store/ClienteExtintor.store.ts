@@ -8,7 +8,8 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 export interface Cliente {
     idCLiente?:number,
     officeId?:number,
-    modifier?:number
+    modifier?:number,
+    cantidad?:number
 
 
 }

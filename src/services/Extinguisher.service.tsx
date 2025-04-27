@@ -8,25 +8,21 @@ import { Extinguisher, ExtinguisherData, ExtinguisherSucursal, ExtinguisherSucur
 
 class ExtinguisherService {
   async getExtinguishersbySucursal(sucursal:number,office:number): Promise<AxiosResponse<ExtinguisherSucursalData[]> | null> {
-    
-   
     try {
       const response = await ApiService.api.get(`clientextinguisher/${sucursal}/${office}`, {
         headers: (await AxiosHeaders.headersWithCredentials())
       });
-      
-
       return response.data;
     } catch (error) {
       //@ts-ignore
-      console.log('Error during fetching the data:', error.request);
+      console.log('Error during fetching the data:', error);
       return null; // Return null in case of an error
     }
   }
 
 
   async getExtinguishers(): Promise<AxiosResponse<ExtinguisherData[]> | null> {
-
+    
     try {
       const response = await ApiService.api.get(`extinguishers`, {
         headers: (await AxiosHeaders.headersWithCredentials())
@@ -35,7 +31,7 @@ class ExtinguisherService {
       return response.data;
     } catch (error) {
       //@ts-ignore
-      console.log('Error during fetching the data:', error.request);
+      console.log('Error during fetching the data:', error);
       return null; // Return null in case of an error
     }
   }
@@ -44,7 +40,7 @@ class ExtinguisherService {
 
 
   async  postExtinguishers(data: ExtintorForm): Promise<any | null> {
-    
+    console.log(data)  
     
     try {
         const response = await fetch(ApiService.api.getUri()+`clientextinguisher/${data.idClient}/newClientExtinguisher`, {

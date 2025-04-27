@@ -12,8 +12,8 @@ export interface ExtinguisherData {
     createdAt:    Date;
     updatedAt:    Date;
     deletedAt:    null;
-    Agents:       Agents;
-    Brands:       Agents;
+    Agents:       Agents |null;
+    Brands:       Agents | null;
 }
 
 export interface Agents {
@@ -72,6 +72,9 @@ export interface ExtinguisherSucursal {
 
 export interface ExtinguisherSucursalData {
     id:                number;
+    tag?:                 string,
+    location?:             string,
+               
     manufacturingDate: Date;
     clientFolio:       string;
     clientLocation:    string;
@@ -83,10 +86,10 @@ export interface ExtinguisherSucursalData {
     createdAt:         Date;
     updatedAt:         Date;
     deletedAt:         null;
-    client:            Client;
-    office:            Office;
-    extinguishers:     Extinguishers;
-    Extinguisherlabel: Extinguisherlabel;
+    client:            Client | null;
+    office:            Office | null;
+    extinguishers:     Extinguishers | null;
+    Extinguisherlabel: Extinguisherlabel | null;
     employee:          null;
 }
 

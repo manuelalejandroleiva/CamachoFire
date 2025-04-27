@@ -2,7 +2,7 @@ import { StyleSheet, Text, TouchableOpacity, View, ActivityIndicator } from 'rea
 import React, { useCallback, useEffect, useState } from 'react';
 import LayoutHeader from '@/src/Layouts/LoginLayout/LayoutHeader/LayoutHeader';
 import HamburguerMenu from '@/src/Icons/HamburguerMenu';
-import Bell from '@/src/Icons/Bell';
+
 import { navigates } from '@/RootNavigation';
 import { tw } from '@/lib';
 import useGoBack from '@/src/Hooks/GoBack';
@@ -11,7 +11,7 @@ import AccountCircle from '@/src/Icons/AccountCircle';
 import { colorpallet } from '@/src/Components/color/color';
 import SearchIcon from '@/src/Icons/Search';
 import { ScrollView } from 'react-native-gesture-handler';
-import ClienteService from '@/src/services/Clientes.service';
+
 import { CompanyData, Office, ResponseCLient } from '@/src/Interfaces/ClientInterface';
 import { useClientes } from '@/src/Hooks/useClientes';
 import { useFieldControl } from '@/lib/Forms';
@@ -21,9 +21,13 @@ import { setClienteExtintor } from '@/src/Store/ClienteExtintor.store';
 import { useSQLiteContext } from 'expo-sqlite'
 import { drizzle } from 'drizzle-orm/expo-sqlite'
 import *  as schema from '@/db/schema'
+import { checkInternetConnection } from '@/lib/Outputs';
+
 
 const CatalogoClientes = () => {
     const { toggleDrawers } = useGoBack();
+    const [element, setElement] = useState<number>(0)
+    const [company, setCompany] = useState<CompanyData>()
     const dispatch = useAppDispatch()
     const { clientes, searchClientesSU, loadMoreClientes } = useClientes()
     const fieldform = {
@@ -41,64 +45,70 @@ const CatalogoClientes = () => {
         searchClientesSU(client)
     }
 
-    const dispatchClienteProperties = async (data: CompanyData) => {
-        dispatch(setCliente({
-            ...data, // Spreads the properties of the data object
-            contactName: data.contactName as string,
-            sucursales: data.offices.map(office => ({
-                id: office.id,
-                companyName: office.companyName || '', // Handle case where companyName could be null,
-                extintores: 0,
-                matriz: office.parentOffice ? true : false
-            })),
-            sucursales_copy: data.offices.map(office => ({
-                id: office.id,
-                companyName: office.companyName || '', // Handle case where companyName could be null,
-                extintores: 0,
-                matriz: office.parentOffice ? true : false
-            })),
-        }));
-        const existingClientes = await dri.select().from(schema.Sucursales).execute();
-        // Filtrar clientes que no existen en la base de datos
-        const nuevosC = data.offices?.filter(s =>
-            existingClientes.some(e => e.cantidad_sucursales === s.id)
-        );
-        if (nuevosC.length) {
-            for (const sucursal of data.offices) {
-                await dri.update(schema.Sucursales)
-                    .set({
-                        description: sucursal.companyName || '', // Handle case where companyName could be null
-                        matriz: 'false', // Convert matriz to string if needed
-                        extintores_sucursal: sucursal.id,
-                        cantidad_sucursales: data.offices.length + 1
-                    }).where(
-                        //@ts-ignore
-                        { cantidad_sucursales: sucursal.id })
-                    .execute();
+    const dispatchClienteProperties = useCallback(
+        async (data: CompanyData) => {
+            try {
+                const isConnected = await checkInternetConnection();
+                dispatch(setClienteExtintor({ idCLiente: data.id }))
+                if (isConnected) {
+                    dispatch(
+                        setCliente({
+                            ...data,
+                            contactName: data.contactName || '',
+                            id: data.id || 0,
+                            sucursales: data.offices?.map(office => ({
+                                id: office.id || 0,
+                                companyName: office.companyName || '',
+                                extintores: 0,
+                                matriz: !!office.parentOffice,
+                            })) || [],
+                            sucursales_copy: data.offices?.map(office => ({
+                                id: office.id,
+                                companyName: office.companyName || '',
+                                extintores: 0,
+                                matriz: !!office.parentOffice,
+                            })) || [],
+                        })
+                    );
+
+                } else {
+                    const existingClients = (await dri.select().from(schema.Sucursales).execute()).filter(x => x.sucursales_clientes == data.id);
+                    dispatch(setCliente({
+                        ...data,
+                        id: data.id,
+                        comercialName: data.comercialName,
+                        contactName: data.contactName ?? undefined, // Converts null to undefined
+                        sucursales: existingClients.map(existingUser => ({
+                            id: existingUser.id || 0,
+                            companyName: existingUser.company_name || '',
+                            extintores: 0,
+                            matriz: !!existingUser.matriz,
+                        })) || [],
+
+                        sucursales_copy: existingClients.map(existingUser => ({
+                            id: existingUser.id || 0,
+                            companyName: existingUser.company_name || '',
+                            extintores: 0,
+                            matriz: !!existingUser.matriz,
+
+
+                        })) || [],
+                    }));
+
+                }
+            } catch (error) {
+                console.log('Error in dispatchClienteProperties:', error);
             }
-        } else {
-            const existingSucursales = await dri.select().from(schema.Sucursales).execute();
+        },
+        [checkInternetConnection, dispatch, dri, setCliente]
+    );
 
-            // Insert new records after the existing ones
-            await Promise.all(
-                data.offices.map((s) => {
-                    //@ts-ignore
-                    return dri.insert(schema.Sucursales).values({
-                        //@ts-ignore
-                        id: s.id,
-                        description: s.companyName || '', // Handle case where companyName could be null
-                        matriz: false, // Convert matriz to string if needed
-                        extintores_sucursal: s.parentOffice ? true : false,
-                        cantidad_sucursales: existingSucursales.length + 1 // Increment based on existing records count
-                    }).execute();
-                })
-            );
 
-        }
 
-        dispatch(setClienteExtintor({ idCLiente: data.id }))
-        navigates('SucursalesCliente');
-    }
+    useEffect(() => {
+        dispatchClienteProperties(company as CompanyData); // Make sure `data` is passed here
+    }, [dispatchClienteProperties, company]); // Include `data` as a dependency
+
     return (
         <>
             <LayoutHeader
@@ -124,21 +134,22 @@ const CatalogoClientes = () => {
                 nestedScrollEnabled
                 contentContainerStyle={tw`flex w-full items-center justify-between`}
                 onScrollEndDrag={() => loadMoreClientes()}
-
-
             >
                 {clientes && clientes.length > 0 ? (
                     clientes.map((s, index) => (
                         <TouchableOpacity
                             key={`${s.id ?? 'key'}_${index}`}
                             style={tw`flex flex-row w-[350px] bg-white rounded-lg items-center justify-start my-2 shadow-lg`}
-                            onPress={() => dispatchClienteProperties(s)}
+                            onPress={() => {
+                                setCompany(s)
+                                navigates('SucursalesCliente');
+                            }}
                         >
                             <View style={tw`flex items-start justify-between px-2 gap-2`}>
                                 <Text style={tw`text-gray-700 font-bold text-xl`}>{s.comercialName || '-'}</Text>
                                 <Text style={tw`text-gray-600 font-bold`}>{s.companyName || '-'}</Text>
                                 <Text style={tw`text-gray-600 font-semibold`}>Ejecutivo de cuenta: {s.contactName || '-'}</Text>
-                                <Text style={tw`text-gray-600 font-bold`}>Sucursales: {s.offices.length || '-'}</Text>
+                                <Text style={tw`text-gray-600 font-bold`}>Sucursales: {s.offices?.length || s.offices as any}</Text>
                             </View>
                         </TouchableOpacity>
                     ))
