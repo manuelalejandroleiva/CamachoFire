@@ -48,21 +48,21 @@ const CatalogoClientes = () => {
     const dispatchClienteProperties = useCallback(
         async (data: CompanyData) => {
             try {
-                const isConnected = await checkInternetConnection();
-                dispatch(setClienteExtintor({ idCLiente: data.id }))
+                const isConnected = await checkInternetConnection();                
+                dispatch(setClienteExtintor({ idCLiente: data.client_id  as number}))
                 if (isConnected) {
                     dispatch(
                         setCliente({
                             ...data,
                             contactName: data.contactName || '',
                             id: data.id || 0,
-                            sucursales: data.offices?.map(office => ({
+                            sucursales: (data.offices ?? []).map(office => ({
                                 id: office.id || 0,
                                 companyName: office.companyName || '',
                                 extintores: 0,
                                 matriz: !!office.parentOffice,
                             })) || [],
-                            sucursales_copy: data.offices?.map(office => ({
+                            sucursales_copy:(data.offices ?? []).map(office => ({
                                 id: office.id,
                                 companyName: office.companyName || '',
                                 extintores: 0,
@@ -72,21 +72,21 @@ const CatalogoClientes = () => {
                     );
 
                 } else {
-                    const existingClients = (await dri.select().from(schema.Sucursales).execute()).filter(x => x.sucursales_clientes == data.id);
+                    const existingClients = (await dri.select().from(schema.Sucursales).execute()).filter(x => x.sucursales_clientes == data.id);                    
                     dispatch(setCliente({
                         ...data,
                         id: data.id,
                         comercialName: data.comercialName,
                         contactName: data.contactName ?? undefined, // Converts null to undefined
                         sucursales: existingClients.map(existingUser => ({
-                            id: existingUser.id || 0,
+                            id: existingUser.sucursal_id || 0,
                             companyName: existingUser.company_name || '',
                             extintores: 0,
                             matriz: !!existingUser.matriz,
                         })) || [],
 
                         sucursales_copy: existingClients.map(existingUser => ({
-                            id: existingUser.id || 0,
+                            id: existingUser.sucursal_id || 0,
                             companyName: existingUser.company_name || '',
                             extintores: 0,
                             matriz: !!existingUser.matriz,

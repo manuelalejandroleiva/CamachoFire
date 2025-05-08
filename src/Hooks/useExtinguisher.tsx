@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import ExtinguisherService from '@/src/services/Extinguisher.service';
 
 import { useRoute } from "@react-navigation/native";
-import { CapacityUnit, Extinguisher, ExtinguisherData, ExtinguisherSucursalData, ExtintorForm } from "../Interfaces/ExtinguisherInterface";
+import { CapacityUnit, ClientExtinguisher, Extinguisher, ExtinguisherData, ExtinguisherSucursalData, ExtintorForm } from "../Interfaces/ExtinguisherInterface";
 import { useSQLiteContext } from "expo-sqlite";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import NetInfo from '@react-native-community/netinfo';
@@ -14,6 +14,7 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
     const [extinguishers, setExtinguishers] = useState<ExtinguisherSucursalData[]>([]);
     const [extinguishersData, setExtinguisherData] = useState<ExtinguisherData[]>([]);
     const [copyextinguishersData, setcopyextinguishersData] = useState<ExtinguisherData[]>([]);
+    const [extinguisherErrors, setExtinguisherErrors] = useState<Record<string, string>>({});
 
     const [loading, setLoading] = useState<boolean>(false);
     const [visible, setVisible] = useState<boolean>(false)
@@ -160,6 +161,37 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
         };
     }, [getExtinguishersAll]);
 
+
+
+
+    const syncronize = async () => {
+        const data = await dri.query.ExtintoresSucursalesTable.findMany({}).execute()
+        const clientExtinguishers: ClientExtinguisher[] = data.map(s => ({
+            idClient: s.idCliente,
+            idOffice: s.idOffice,
+            idExtinguisher: s.id,
+            clientFolio: s.folio,
+            labelCode: s.tag,
+            status: 1,
+            manufacturingDate: s.fechamanufactura,
+            clientLocation: s.ubicacion,
+            aditionalComment: s.comentarios,
+            lastMaintenance: s.ultimo_mantenimiento,
+            lastRecharge: s.ultima_recarga,
+            phDates: s.ph
+        }));
+
+        // Para encapsular en un objeto y convertirlo a JSON
+        const payload = {
+            clientExtinguishers: clientExtinguishers
+        };
+        const excecute = await ExtinguisherService.bulkExtinguisher(payload)
+        //@ts-ignore
+        setExtinguisherErrors(excecute.clientExtinguishersResultMap)
+        
+
+    }
+
     useEffect(() => {
         const cleanup = handleNetInfoChange();
         return cleanup;
@@ -168,6 +200,7 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
     return {
 
         extinguishers,
+        extinguisherErrors,
         loading,
         visible,
         changevisiblestate,
@@ -176,6 +209,7 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
         loadMinisExtinguishers,
         searchExtinguisher,
         getExtinguishersAll,
+        syncronize
 
     };
 };

@@ -20,6 +20,8 @@ import { checkInternetConnection } from '@/lib/Outputs'
 import { useSQLiteContext } from 'expo-sqlite'
 import { drizzle } from 'drizzle-orm/expo-sqlite'
 import *  as schema from '@/db/schema'
+import FloatingButton from '@/src/Floating/Floating'
+import { Modals } from '@/src/Components/Modal'
 
 
 interface Data {
@@ -40,7 +42,7 @@ const ExtintoresSucursal = () => {
     const [extinguishers, setExtinguishers] = useState<ExtinguisherSucursalData[]>([]);
     const [copyextinguishers, setcopyextinguishers] = useState<ExtinguisherSucursalData[]>([]);
     const dispatch = useAppDispatch()
-
+    const { syncronize, extinguisherErrors } = useExtinguisher()
     const db = useSQLiteContext()
 
     const dri = drizzle(db, { schema })
@@ -82,44 +84,44 @@ const ExtintoresSucursal = () => {
                 setLoading(false);
 
             } else {
-                
-                const existingClients = await (await dri.query.ExtintoresSucursalesTable.findMany({})).filter(x=>x.idOffice===officeId && x.idCliente===idCLiente)
-                    console.log(existingClients)
-                    //@ts-ignore
-                    const transformed: ExtinguisherSucursalData[] = existingClients.map(item => ({
-                        id: item.id,
-                        tag:item.tag,
-                        
-                        manufacturingDate: new Date(item.fechamanufactura),
-                        clientFolio: item.folio,
-                        clientLocation: item.ubicacion,
-                        aditionalComment: item.comentarios,
-                        lastMaintenance: new Date(item.ultimo_mantenimiento),
-                        lastRecharge: new Date(item.ultima_recarga),
-                        phDates: item.ph,
-                        status: 1, // Puedes ajustar este valor según lógica de negocio
-                        createdAt: new Date(), // O reemplazar con fecha real si está disponible
-                        updatedAt: new Date(),
-                        deletedAt: null,
-                        client: idCLiente,              // Puedes reemplazar con lógica que relacione item.idCliente
-                        office: officeId,              // idem con item.idOffice
-                        extinguishers: null,
-                        Extinguisherlabel: null,
-                        employee: null
-                      }));
-                      
-                      if (existingClients?.length === 0) {
-                        setExtinguishers([]);
-                        setcopyextinguishers([]);
-                    } else if (existingClients && existingClients) {
-    
-                        setExtinguishers(transformed as ExtinguisherSucursalData[]);
-                        setcopyextinguishers(transformed as ExtinguisherSucursalData[]);
-                    }
-                      
 
-                      dispatch(setClienteExtintor({ cantidad: extinguishers.length }))
-                      setLoading(false);
+                const existingClients = await (await dri.query.ExtintoresSucursalesTable.findMany({})).filter(x => x.idOffice === officeId && x.idCliente === idCLiente)
+
+                //@ts-ignore
+                const transformed: ExtinguisherSucursalData[] = existingClients.map(item => ({
+                    id: item.id,
+                    tag: item.tag,
+
+                    manufacturingDate: new Date(item.fechamanufactura),
+                    clientFolio: item.folio,
+                    clientLocation: item.ubicacion,
+                    aditionalComment: item.comentarios,
+                    lastMaintenance: new Date(item.ultimo_mantenimiento),
+                    lastRecharge: new Date(item.ultima_recarga),
+                    phDates: item.ph,
+                    status: 1, // Puedes ajustar este valor según lógica de negocio
+                    createdAt: new Date(), // O reemplazar con fecha real si está disponible
+                    updatedAt: new Date(),
+                    deletedAt: null,
+                    client: idCLiente,              // Puedes reemplazar con lógica que relacione item.idCliente
+                    office: officeId,              // idem con item.idOffice
+                    extinguishers: null,
+                    Extinguisherlabel: null,
+                    employee: null
+                }));
+
+                if (existingClients?.length === 0) {
+                    setExtinguishers([]);
+                    setcopyextinguishers([]);
+                } else if (existingClients && existingClients) {
+
+                    setExtinguishers(transformed as ExtinguisherSucursalData[]);
+                    setcopyextinguishers(transformed as ExtinguisherSucursalData[]);
+                }
+
+
+                dispatch(setClienteExtintor({ cantidad: extinguishers.length }))
+                setLoading(false);
             }
 
         } catch (error) {
@@ -127,7 +129,7 @@ const ExtintoresSucursal = () => {
         } finally {
             setLoading(false);
         }
-    }, [officeId, page, counter,db]);
+    }, [officeId, page, counter, db]);
 
     useEffect(() => {
         getExtinguishers()
@@ -138,6 +140,9 @@ const ExtintoresSucursal = () => {
             setPage(prevPage => prevPage + 1);
         }
     };
+
+
+
 
 
 
@@ -153,6 +158,7 @@ const ExtintoresSucursal = () => {
                 <Plus />
 
             </TouchableOpacity>} />
+
             <ScrollView
                 nestedScrollEnabled
                 contentContainerStyle={tw`flex w-full items-center justify-between`}
@@ -163,7 +169,7 @@ const ExtintoresSucursal = () => {
                     extinguishers.map((s: ExtinguisherSucursalData, index: number) => {
                         const phDatesArray = s.phDates;
                         const lastPhDate = phDatesArray[phDatesArray.length - 1];
-                        
+
                         return (
                             <TouchableOpacity key={`${s.id ?? 'key'}_${index}`} style={tw`flex w-[350px] bg-white rounded-lg items-center justify-start my-4`} onPress={() => { }} >
                                 <View style={tw`flex flex-row w-full items-start justify-start pt-2`}>
@@ -173,7 +179,7 @@ const ExtintoresSucursal = () => {
                                 </View>
 
                                 <View style={tw`flex w-full items-start justify-start px-4 flex-wrap`}>
-                                    <Text style={tw`text-gray-600 font-semibold text-lg`}>Extintor: {s.extinguishers?.description  || s.tag}</Text>
+                                    <Text style={tw`text-gray-600 font-semibold text-lg`}>Extintor: {s.extinguishers?.description || s.tag}</Text>
                                     <Text style={tw`text-gray-600 font-semibold text-lg`}>Ubicacion: {s.clientLocation}</Text>
 
                                     <Text style={tw`text-gray-600 font-semibold text-lg`}>
@@ -198,6 +204,26 @@ const ExtintoresSucursal = () => {
                     </View>
                 )}
             </ScrollView>
+            <FloatingButton text='PUSH' onPress={syncronize} />
+
+            <Modals heigt='120' stateappear={Object.entries(extinguisherErrors).length > 0}  >
+                <ScrollView >
+                    {Object.entries(extinguisherErrors).map(([code, message]) => (
+                        <View key={code} style={{ marginBottom: 8 }}>
+                            <Text style={{ fontWeight: 'bold' }}>{code}:</Text>
+                            <Text>{message}</Text>
+                        </View>
+                    ))}
+                </ScrollView>
+
+
+
+
+
+
+
+
+            </Modals>
         </>
     )
 }

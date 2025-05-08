@@ -93,6 +93,30 @@ export interface ExtinguisherSucursalData {
     employee:          null;
 }
 
+
+export interface Extinguishers {
+    clientExtinguishers: ClientExtinguisher[];
+}
+
+export interface ClientExtinguisher {
+    idClient: number;
+    idOffice: number;
+    idExtinguisher: number;
+    idExtinguisherLabel?: number;    
+    clientFolio: string;
+    labelCode: string;
+    status: number;
+    manufacturingDate: string | null; // ← cambiado
+    idEmployee?: number;
+    clientLocation: string;
+    aditionalComment: string | null; // ← si puede ser null
+    lastMaintenance: string;
+    lastRecharge: string;
+    phDates: string[];
+  }
+  
+
+
 export interface Extinguisherlabel {
     id:   number;
     code: string;

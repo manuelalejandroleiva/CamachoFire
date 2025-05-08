@@ -18,7 +18,7 @@ export const useClientes = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [page, setPage] = useState<number>(1);
   const [hasMore, setHasMore] = useState<boolean>(true);
-  
+
 
 
   const db = useSQLiteContext()
@@ -42,7 +42,7 @@ export const useClientes = () => {
         sucursales: Number(s.offices?.length || 0),
       }));
 
-      console.log(objectData)
+
       // Insert new unique clients into the Clientes table
       const insertedClientes = await dri.insert(schema.Clientes)
         .values(objectData)
@@ -54,12 +54,12 @@ export const useClientes = () => {
           company_name: String(s.companyName || ""),
           description: String(s.companyName || ""),
           matriz: s.parentOffice ? "Si" : "No",
-          sucursal_id:s.id,
+          sucursal_id: s.id,
           extintores_sucursal: 0,
           sucursales_clientes: insertedClientes[i]?.id || null, // Ensure correct mapping
 
         }))
-        console.log(sucursaless)
+
 
         if (sucursaless && sucursaless.length > 0) {
           //@ts-ignore
@@ -76,7 +76,7 @@ export const useClientes = () => {
     }
 
   };
-  
+
   const getClientes = useCallback(async (element?: boolean) => {
     if (!db) {
       console.error("Database is not initialized or closed");
@@ -112,10 +112,10 @@ export const useClientes = () => {
       }
     } else {
       const existingClientes = await dri.select().from(schema.Clientes).execute();
-
       const companyDataArray: CompanyData[] = existingClientes.map((item) => ({
         id: item.id,
         companyName: item.companyName,
+        client_id: item.clientes_id,
         comercialName: item.comercialName,
         contactName: item.contactName,
         createdAt: new Date().toISOString(),
