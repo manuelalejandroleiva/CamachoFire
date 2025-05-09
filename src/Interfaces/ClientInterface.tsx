@@ -17,6 +17,7 @@ export interface CompanyData {
     clientLogo?:                      null | string;
     phone?:                           string;
     email?:                           string;
+                    
     country?:                         null | string;
     state?:                           State | null;
     city?:                            null | string;
@@ -42,6 +43,7 @@ export interface CompanyData {
     clientDocuments?:                 ClientDocument[];
     clientPayment?:                   ClientPayment;
     offices?:                         Office[] ;
+    client_id?:                        number | null
 }
 
 export interface ClientContact {

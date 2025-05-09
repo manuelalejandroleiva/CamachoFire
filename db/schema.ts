@@ -37,7 +37,8 @@ export const Sucursales = sqliteTable('sucursales', {
 
 export const Extintores = sqliteTable('Extintores', {
     id: integer('id').primaryKey({ autoIncrement: true }),
-    description: text('description').notNull()
+    description: text('description').notNull(),
+    id_false:integer('id_false').notNull()
 })
 
 
@@ -49,6 +50,7 @@ export const ExtintoresSucursalesTable = sqliteTable('ExtintoresSucursalesTable'
     ubicacion: text('ubicacion').notNull(),
     fechamanufactura: text('fechamanufactura').notNull(),
     comentarios: text('comentarios'),
+    id_extintor:integer('extintor_id').notNull().references(() => Extintores.id_false),
     ultima_recarga: text('ultima_recarga').notNull(),
     ultimo_mantenimiento: text('ultimo_mantenimiento').notNull(),
     ph: text('ph', { mode: 'json' })

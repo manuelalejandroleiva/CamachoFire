@@ -8,6 +8,7 @@ export interface ExtinguisherData {
     capacity:     number;
     capacityUnit: CapacityUnit;
     description:  string;
+    id_fal?:       number,          
     status:       number;
     createdAt:    Date;
     updatedAt:    Date;
@@ -74,6 +75,7 @@ export interface ExtinguisherSucursalData {
     id:                number;
     tag?:                 string,
     location?:             string,
+    id_extintor?:       number|null,
                
     manufacturingDate: Date;
     clientFolio:       string;
@@ -92,6 +94,36 @@ export interface ExtinguisherSucursalData {
     Extinguisherlabel: Extinguisherlabel | null;
     employee:          null;
 }
+
+
+export interface Extinguishers {
+    clientExtinguishers: ClientExtinguisher[];
+}
+
+
+export interface BulkExtinguisherResponse {
+    clientExtinguishersResultMap: Record<string, string>;
+    msg: string;
+  }
+
+export interface ClientExtinguisher {
+    idClient: number;
+    idOffice: number;
+    idExtinguisher: number;
+    idExtinguisherLabel?: number;    
+    clientFolio: string;
+    labelCode: string;
+    status: number;
+    manufacturingDate: Date | null; // ← cambiado
+    idEmployee?: number;
+    clientLocation: string;
+    aditionalComment: string | null; // ← si puede ser null
+    lastMaintenance: string;
+    lastRecharge: string;
+    phDates: string[];
+  }
+  
+
 
 export interface Extinguisherlabel {
     id:   number;

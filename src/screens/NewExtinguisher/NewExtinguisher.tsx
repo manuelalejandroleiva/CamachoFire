@@ -36,6 +36,7 @@ import Circlegray from '@/src/Icons/CircleGray'
 import { useSQLiteContext } from 'expo-sqlite'
 import { drizzle } from 'drizzle-orm/expo-sqlite'
 import *  as schema from '@/db/schema'
+import { useToast } from 'react-native-toast-notifications'
 
 export interface DataModel {
     id?: number,
@@ -55,6 +56,7 @@ const NewExtinguisher = () => {
     const db = useSQLiteContext()
 
     const dri = drizzle(db, { schema })
+    const { showToast } = useAuth()
 
 
     const [anothervisible, setanothervisible] = useState<boolean>(false)
@@ -65,13 +67,13 @@ const NewExtinguisher = () => {
     } = useExtinguisher(idCLiente, officeId)
     const { code } = useAppSelector((state: RootState) => state.RouteInternalSlice);
     const [extinguisher, setExtinguisher] = useState<Extintor>()
-    const { showToast } = useAuth()
+
     const dispatch = useAppDispatch()
     const route = useRoute()
     //@ts-ignore
     const { start } = route.params
 
-    console.log(idCLiente, officeId)
+
 
 
 
@@ -105,6 +107,9 @@ const NewExtinguisher = () => {
     }, [code])
 
 
+
+
+
     const postExtinguisher = async () => {
         const data: ExtintorForm = {
             labelCode: search.tag.value,
@@ -122,27 +127,35 @@ const NewExtinguisher = () => {
         }
 
         const isConnected = await checkInternetConnection();
+
         if (isConnected) {
-            console.log('Estoy aca')
             try {
                 const request = await ExtinguisherService.postExtinguishers(data);
+
+                //@ts-ignore
                 if (request && typeof request.msg === "string") {
-                    showToast(request.msg, "primary"); // Show success message
+                    //@ts-ignore
+                    showToast(request.msg ?? "Hubo un error", "error");
                 } else {
                     dispatch(setCliente({ counter: counter as number + 1 }))
-                    showToast(request, "primary"); // Fallback message
+                    //@ts-ignore
+                    showToast(request.mnsg as string, "info"); // Fallback message
                     setanothervisible(false)
-                    remove()
-                    navigates("ExtintoresSucursal");
-                }
 
+                    navigates("ExtintoresSucursal");
+
+                }
             } catch (error) {
-                console.error("Error posteando los extinguishers:", error);
+                console.error("❌ Error en postExtinguishers:", error);
             }
 
+
         } else {
-            console.log(idCLiente,officeId)
-            
+
+            const existingUsers = await dri.query.Extintores.findFirst({
+                where: (fields, operators) => operators.eq(fields.description, extinguisher?.description as string),
+            });
+
             const data = {
                 tag: search.tag.value,
                 fechafabricacion: search.fechafabricacion.value,
@@ -150,13 +163,15 @@ const NewExtinguisher = () => {
                 ubicacion: search.ubicacion.value,
                 fechamanufactura: search.fechamanufactura.value,
                 comentarios: search.coments.value,
+                id_extintor: existingUsers?.id_false as number,
                 ultima_recarga: search.lastrecharge.value,
                 ultimo_mantenimiento: search.lastmaintenance.value,
                 ph: Array.isArray(search.ph.value) ? search.ph.value : [],
                 idCliente: idCLiente as number,
                 idOffice: officeId as number,
-              };
-              
+            };
+
+
 
 
             try {
@@ -213,6 +228,8 @@ const NewExtinguisher = () => {
             }
         }, [start])
     );
+
+
 
 
 
@@ -445,12 +462,12 @@ const NewExtinguisher = () => {
                 </View>
 
                 <ScrollView showsVerticalScrollIndicator contentContainerStyle={tw`  w-full flex-grow bg-white`} onScrollEndDrag={loadMoreExtinguishers}
-                    onScrollToTop={loadMinisExtinguishers}>
+                >
                     {extinguishersData?.map((s, t) => {
                         return (
                             <TouchableOpacity key={`${s.id ?? 'key'}_${t}`} style={tw`flex w-full flex-row py-2 px-4`} onPress={() => setExtinguisher({
                                 description: s.description,
-                                id: s.id
+                                id: s.id,
                             })} >
                                 <View style={tw`flex flex-row w-full items-center justify-between`}>
                                     {s.id === extinguisher?.id ?

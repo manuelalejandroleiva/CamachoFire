@@ -1,0 +1,1 @@
+ALTER TABLE `Extintores` ADD `id_false` integer NOT NULL;
