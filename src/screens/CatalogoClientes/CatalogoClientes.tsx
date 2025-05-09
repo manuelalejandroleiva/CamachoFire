@@ -49,7 +49,7 @@ const CatalogoClientes = () => {
         async (data: CompanyData) => {
             try {
                 const isConnected = await checkInternetConnection();                
-                dispatch(setClienteExtintor({ idCLiente: data.client_id  as number}))
+                dispatch(setClienteExtintor({ idCLiente: data.id  as number}))
                 if (isConnected) {
                     dispatch(
                         setCliente({

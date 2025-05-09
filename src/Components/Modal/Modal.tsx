@@ -20,6 +20,7 @@ export const Modals = ({ heigt, children, stateappear, margin, title }: Props) =
             transparent={true}
             visible={stateappear}
             animationType='slide'
+            
         >
 
             <View style={tw`flex-1 justify-end`}>

@@ -7,6 +7,11 @@ import { useSQLiteContext } from "expo-sqlite";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import NetInfo from '@react-native-community/netinfo';
 import *  as schema from '@/db/schema'
+import { eq } from "drizzle-orm";
+import { tags } from "react-native-svg/lib/typescript/xmlTags";
+import { useAppDispatch, useAppSelector } from "../Store/hooks";
+import { RootState } from "../Store/store";
+import { setCliente } from "../Store/Cliente.store";
 
 
 
@@ -17,10 +22,13 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
     const [extinguisherErrors, setExtinguisherErrors] = useState<Record<string, string>>({});
 
     const [loading, setLoading] = useState<boolean>(false);
+    const [loadingSincronize, setLoadingSincronize] = useState<boolean>(false)
+    const { counter } = useAppSelector((state: RootState) => state.ClienteStore);
     const [visible, setVisible] = useState<boolean>(false)
     const [page, setPage] = useState<number>(1);
     const [hasMore, setHasMore] = useState<boolean>(true);
     const db = useSQLiteContext()
+    const dispatch = useAppDispatch()
 
     const dri = drizzle(db, { schema })
 
@@ -35,8 +43,10 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
             const objectExtinguishers = uniqueExtinguishers.map(s => ({
 
                 description: String(s.description),
+                id_false: s.id
 
             }));
+
             await dri.insert(schema.Extintores)
                 .values(objectExtinguishers)
                 .returning({ id: schema.Extintores.id })
@@ -84,6 +94,7 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
 
         } else {
             const existingExtinguishers = await dri.select().from(schema.Extintores).execute();
+
             const companyExtinguishers: ExtinguisherData[] = existingExtinguishers.map(item => ({
                 id: item.id,
                 capacity: 0,
@@ -165,31 +176,55 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
 
 
     const syncronize = async () => {
-        const data = await dri.query.ExtintoresSucursalesTable.findMany({}).execute()
-        const clientExtinguishers: ClientExtinguisher[] = data.map(s => ({
-            idClient: s.idCliente,
-            idOffice: s.idOffice,
-            idExtinguisher: s.id,
-            clientFolio: s.folio,
-            labelCode: s.tag,
-            status: 1,
-            manufacturingDate: s.fechamanufactura,
-            clientLocation: s.ubicacion,
-            aditionalComment: s.comentarios,
-            lastMaintenance: s.ultimo_mantenimiento,
-            lastRecharge: s.ultima_recarga,
-            phDates: s.ph
-        }));
+        setVisible(true);
+        setLoadingSincronize(true);
+        try {
+            const data = await dri.query.ExtintoresSucursalesTable.findMany({}).execute();
+            const clientExtinguishers: ClientExtinguisher[] = data.map(s => ({
+                idClient: s.idCliente,
+                idOffice: s.idOffice,
+                idExtinguisher: s.id_extintor,
+                clientFolio: s.folio,
+                labelCode: s.tag,
+                status: 1,
+                manufacturingDate: new Date(s.fechafabricacion),
+                clientLocation: s.ubicacion,
+                aditionalComment: s.comentarios,
+                lastMaintenance: s.ultimo_mantenimiento,
+                lastRecharge: s.ultima_recarga,
+                phDates: s.ph,
+            }));
 
-        // Para encapsular en un objeto y convertirlo a JSON
-        const payload = {
-            clientExtinguishers: clientExtinguishers
-        };
-        const excecute = await ExtinguisherService.bulkExtinguisher(payload)
-        //@ts-ignore
-        setExtinguisherErrors(excecute.clientExtinguishersResultMap)
-        
+            const payload = { clientExtinguishers };
 
+            const response = await ExtinguisherService.bulkExtinguisher(payload);
+            //@ts-ignore
+            for (const [key, value] of Object.entries(response.clientExtinguishersResultMap)) {
+                if (String(value).includes("id")) {
+                    const data = (await dri.query.ExtintoresSucursalesTable.findMany({}).execute()).find(x => x.tag === key);
+                    if (data) {
+                        await dri
+                            .delete(schema.ExtintoresSucursalesTable)
+                            .where(eq(schema.ExtintoresSucursalesTable.tag, data.tag));
+                    }
+                }
+            }
+            dispatch(setCliente({ counter: (counter as number) + 1 }));
+
+
+            //@ts-ignore
+            setExtinguisherErrors(response.clientExtinguishersResultMap);
+        } catch (error) {
+            console.log("Error sincronizando extintores:", error);
+        } finally {
+            setLoadingSincronize(false);
+        }
+    };
+
+
+    const cleanExtingisher = async () => {
+        setExtinguisherErrors({})
+        setVisible(false)
     }
 
     useEffect(() => {
@@ -202,6 +237,8 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
         extinguishers,
         extinguisherErrors,
         loading,
+        loadingSincronize,
+        cleanExtingisher,
         visible,
         changevisiblestate,
         loadMoreExtinguishers,

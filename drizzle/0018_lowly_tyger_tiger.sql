@@ -1,0 +1,1 @@
+ALTER TABLE `ExtintoresSucursalesTable` ADD `extintor_id` integer NOT NULL;

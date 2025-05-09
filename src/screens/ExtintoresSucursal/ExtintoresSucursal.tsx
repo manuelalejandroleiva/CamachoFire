@@ -1,4 +1,4 @@
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useCallback, useEffect, useState } from 'react'
 import LayoutHeader from '@/src/Layouts/LoginLayout/LayoutHeader/LayoutHeader'
 import { tw } from '@/lib'
@@ -20,6 +20,7 @@ import { checkInternetConnection } from '@/lib/Outputs'
 import { useSQLiteContext } from 'expo-sqlite'
 import { drizzle } from 'drizzle-orm/expo-sqlite'
 import *  as schema from '@/db/schema'
+import * as Animatable from 'react-native-animatable';
 import FloatingButton from '@/src/Floating/Floating'
 import { Modals } from '@/src/Components/Modal'
 
@@ -42,7 +43,7 @@ const ExtintoresSucursal = () => {
     const [extinguishers, setExtinguishers] = useState<ExtinguisherSucursalData[]>([]);
     const [copyextinguishers, setcopyextinguishers] = useState<ExtinguisherSucursalData[]>([]);
     const dispatch = useAppDispatch()
-    const { syncronize, extinguisherErrors } = useExtinguisher()
+    const { syncronize, extinguisherErrors, cleanExtingisher, visible,loadingSincronize } = useExtinguisher()
     const db = useSQLiteContext()
 
     const dri = drizzle(db, { schema })
@@ -70,17 +71,17 @@ const ExtintoresSucursal = () => {
                 const fetchedExtinguishers = response;
                 const slicedExtinguishers = fetchedExtinguishers?.slice(startIndex, endIndex);
 
-                if (fetchedExtinguishers?.length === 0) {
+                if (slicedExtinguishers?.length === 0) {
                     setExtinguishers([]);
                     setcopyextinguishers([]);
                 } else if (fetchedExtinguishers && fetchedExtinguishers) {
 
-                    setExtinguishers(fetchedExtinguishers as ExtinguisherSucursalData[]);
-                    setcopyextinguishers(fetchedExtinguishers as ExtinguisherSucursalData[]);
+                    setExtinguishers(slicedExtinguishers as ExtinguisherSucursalData[]);
+                    setcopyextinguishers(slicedExtinguishers as ExtinguisherSucursalData[]);
                 }
-                setHasMore(slicedExtinguishers?.length === limit); // Comprueba si hay más datos para cargar
+                
 
-                dispatch(setClienteExtintor({ cantidad: extinguishers.length }))
+                dispatch(setClienteExtintor({ cantidad: fetchedExtinguishers?.length }))
                 setLoading(false);
 
             } else {
@@ -98,6 +99,8 @@ const ExtintoresSucursal = () => {
                     aditionalComment: item.comentarios,
                     lastMaintenance: new Date(item.ultimo_mantenimiento),
                     lastRecharge: new Date(item.ultima_recarga),
+                    id_extintor: item.id_extintor,
+
                     phDates: item.ph,
                     status: 1, // Puedes ajustar este valor según lógica de negocio
                     createdAt: new Date(), // O reemplazar con fecha real si está disponible
@@ -129,17 +132,12 @@ const ExtintoresSucursal = () => {
         } finally {
             setLoading(false);
         }
-    }, [officeId, page, counter, db]);
+    }, [officeId, counter, db]);
 
     useEffect(() => {
         getExtinguishers()
     }, [getExtinguishers])
 
-    const loadMoreExtinguishers = () => {
-        if (hasMore) {
-            setPage(prevPage => prevPage + 1);
-        }
-    };
 
 
 
@@ -158,13 +156,14 @@ const ExtintoresSucursal = () => {
                 <Plus />
 
             </TouchableOpacity>} />
-
+            
             <ScrollView
                 nestedScrollEnabled
                 contentContainerStyle={tw`flex w-full items-center justify-between`}
-                onScrollEndDrag={loadMoreExtinguishers}
+                
 
             >
+               
                 {!loading && extinguishers.length > 0 ? (
                     extinguishers.map((s: ExtinguisherSucursalData, index: number) => {
                         const phDatesArray = s.phDates;
@@ -193,7 +192,7 @@ const ExtintoresSucursal = () => {
                             </TouchableOpacity>
                         );
                     })
-                ) : extinguishers.length === 0 ? (
+                ) : extinguishers.length === 0 && !loading ? (
                     <View style={tw`flex-grow-1 w-full h-full items-center justify-center`}>
                         <Text style={tw` text-[${colorpallet.gray}] text-lg mt-4`}>No hay extintores disponibles</Text>
                     </View>
@@ -206,21 +205,36 @@ const ExtintoresSucursal = () => {
             </ScrollView>
             <FloatingButton text='PUSH' onPress={syncronize} />
 
-            <Modals heigt='120' stateappear={Object.entries(extinguisherErrors).length > 0}  >
-                <ScrollView >
-                    {Object.entries(extinguisherErrors).map(([code, message]) => (
-                        <View key={code} style={{ marginBottom: 8 }}>
-                            <Text style={{ fontWeight: 'bold' }}>{code}:</Text>
-                            <Text>{message}</Text>
-                        </View>
-                    ))}
-                </ScrollView>
+            <Modals heigt='80' stateappear={visible}  >
+                <View style={tw`flex w-full flex-row h-[40px] items-start justify-start  border-b border-b-[${colorpallet.blue}]`} >
+                    <View style={tw`flex w-['450px'] items-center justify-around pt-4`}>
+                        <Text style={tw`font-bold text-lg`}>Errores a la hora de sincronizar</Text>
+                    </View>
+
+
+                    <TouchableOpacity style={tw`flex w-[100px] items-end justify-end pt-2`} onPress={cleanExtingisher}>
+                        <Text style={tw`text-gray-400 text-lg font-bold  `}>
+                            Cerrar
+                        </Text>
+
+                    </TouchableOpacity>
+                </View>
+                {!loadingSincronize? <Animatable.View animation="bounceIn" duration={600}>
+                    <ScrollView contentContainerStyle={tw`flex w-full items-center justify-between pt-4`} >
+                        {Object.entries(extinguisherErrors).map(([code, message]) => (
+                            <View key={code} style={{ marginBottom: 8 }}>
+                                <Text style={{ fontWeight: 'bold', color: 'red' }}>{code}:</Text>
+                                <Text>{message}</Text>
+                            </View>
+                        ))}
+                    </ScrollView>
 
 
 
-
-
-
+                </Animatable.View> : <View style={tw`flex-grow-1 w-full h-full items-center justify-center`}>
+                    <ActivityIndicator size="large" color="#0000ff" />
+                    <Text style={tw`font-bold text-lg mt-4`}>Cargando Errores</Text>
+                </View>}
 
 
             </Modals>

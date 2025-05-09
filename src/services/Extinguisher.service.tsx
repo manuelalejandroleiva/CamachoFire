@@ -39,20 +39,25 @@ class ExtinguisherService {
 
 
 
-  async postExtinguishers(data: ExtintorForm): Promise<any | null> {
-    console.log(data)
-
+  async postExtinguishers(data: ExtintorForm): Promise<AxiosResponse<any> | null> {
+    
+    
     try {
-      const response = await fetch(ApiService.api.getUri() + `clientextinguisher/${data.idClient}/newClientExtinguisher`, {
-        method: 'POST',
-        headers: await AxiosHeaders.headersWithCredentials(),
-        body: JSON.stringify(data)
+      const response = await ApiService.api.post(`clientextinguisher/${data.idClient}/newClientExtinguisher`, data, {
+        headers: (await AxiosHeaders.headersWithCredentials()),
+        validateStatus: (status) => {
+          return status >= 200 && status <= 500; // default
+        },
       });
-      return response.json();
+
+      return response.data;
     } catch (error) {
-      console.log('Error during fetching the data:', error);
-      return null;
+      //@ts-ignore
+      console.log(error);
+      return null; // Return null in case of an error
     }
+
+   
   }
 
 
@@ -60,7 +65,7 @@ class ExtinguisherService {
   async bulkExtinguisher(
     clientExtinguishers: { clientExtinguishers: ClientExtinguisher[] }
   ): Promise<AxiosResponse<BulkExtinguisherResponse> | null> {
-    
+
     try {
       const response = await ApiService.api.post(`clientextinguisher/bulkCreateClientExtinguishers`, clientExtinguishers, {
         headers: (await AxiosHeaders.headersWithCredentials()),
@@ -68,11 +73,11 @@ class ExtinguisherService {
           return status >= 200 && status <= 500; // default
         },
       });
-      
+
       return response.data;
     } catch (error) {
       //@ts-ignore
-      console.log( error);
+      console.log(error);
       return null; // Return null in case of an error
     }
   }

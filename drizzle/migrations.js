@@ -17,6 +17,9 @@ import m0014 from './0014_numerous_spiral.sql';
 import m0015 from './0015_init.sql';
 import m0016 from './0016_init.sql';
 import m0017 from './0017_same_lilandra.sql';
+import m0018 from './0018_lowly_tyger_tiger.sql';
+import m0019 from './0019_strange_ken_ellis.sql';
+import m0020 from './0020_brainy_exodus.sql';
 
   export default {
     journal,
@@ -36,7 +39,10 @@ m0011,
 m0014,
 m0015,
 m0016,
-m0017
+m0017,
+m0018,
+m0019,
+m0020
     }
   }
   
