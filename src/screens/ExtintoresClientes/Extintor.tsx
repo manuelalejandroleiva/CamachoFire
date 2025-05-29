@@ -1,5 +1,5 @@
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import LayoutHeader from '@/src/Layouts/LoginLayout/LayoutHeader/LayoutHeader'
 import useGoBack from '@/src/Hooks/GoBack'
 import ArrowBack from '@/src/Icons/ArrowBack'
@@ -9,6 +9,7 @@ import { RootState } from '@/src/Store/store'
 import { colorpallet } from '@/src/Components/color/color'
 import { navigates } from '@/RootNavigation'
 import { Modals } from '@/src/Components/Modal'
+import { convertToISO, convertToSpanishDate, formatDate } from '@/lib/Outputs'
 
 
 
@@ -34,53 +35,25 @@ interface Data {
 
 const Extintor = () => {
     const { handlegoBack } = useGoBack()
-    const { route } = useAppSelector((state: RootState) => state.RouteGeneral);
+    const { route, instance } = useAppSelector((state: RootState) => state.RouteGeneral);
     const [visible, setVisible] = useState<boolean>(false)
-    const [data, setData] = useState<Data[]>([
-        {
-            id: 1,
-            name: "EXT23-000001",
-            extintor: 'EXTINTOR PQS ABC CAP 4.5 KG',
-            location: 'Oficina del departamento de ventas',
-            estado: 'Buen estado',
-            type: "I",
-            requireph: true,
-            lastrecharge: new Date(25, 5, 2022),
-            lastmaintenance: new Date(25, 5, 2023),
-            access: {
-                acceso: "true",
-                altura: "medium",
-                sennal: "false"
-            }
+    const [data, setData] = useState<string[]>([]);
 
-        },
-        {
-            id: 2,
-            name: "EXT23-000002",
-            extintor: 'EXTINTOR PQS ABC CAP 9.0 KG',
-            location: 'Oficina del departamento de compras',
-            estado: 'Mantenimiento Preventivo',
-            type: "I",
-            requireph: true,
-            lastrecharge: new Date(25, 5, 2022),
-            lastmaintenance: new Date(25, 5, 2023),
-            access: {
-                acceso: "true",
-                altura: "true",
-                sennal: "true"
-            }
 
-        },
-        {
-            id: 3,
-            name: "EXT23-000004",
-            extintor: 'EXTINTOR PQS ABC CAP 9.0 KG',
-            location: 'Rampa',
+    useEffect(() => {
+        const phDatesArray = Array.isArray(instance?.phDates)
+            ? instance.phDates
+            : JSON.parse(instance?.phDates as string);
+        const formatDat = formatDate(phDatesArray);
+        
 
-            type: "NI",
-            motivo: 'No se brindo acceso a la rampa'
-        }
-    ])
+        
+        setData([formatDat])
+    }, [instance?.phDates]);
+
+
+
+
 
 
     return (
@@ -105,45 +78,46 @@ const Extintor = () => {
                 </View>
                 <View style={tw`flex  w-full items-start justify-start pt-2 border border-gray-300    `}>
                     <View style={tw`flex w-full flex-row items-center justify-start flex-wrap`}>
-                        <Text style={tw`text-gray-600 font-semibold text-lg `}> Extintor: </Text>
+                        <Text style={tw`text-gray-600 font-semibold text-md `}> Extintor: </Text>
 
-                        <Text style={tw`text-gray-600 font-semibold text-lg `}> EXTINTOR PQS ABC CAP 4.5kg </Text>
+                        <Text style={tw`text-gray-600 font-semibold text-md `}> {instance?.extinguisherLabel?.code} </Text>
 
                     </View>
 
                     <View style={tw`flex w-full flex-row items-center justify-start`}>
-                        <Text style={tw`text-gray-600 font-semibold text-lg `}> Fecha de registro: </Text>
+                        <Text style={tw`text-gray-600 font-semibold text-md `}> Fecha de registro: </Text>
 
-                        <Text style={tw`text-gray-600 font-semibold text-lg `}> 01/02/2018</Text>
-
-
-                    </View>
-                    <View style={tw`flex w-full flex-row items-center justify-start`}>
-                        <Text style={tw`text-gray-600 font-semibold text-lg `}> Fecha de fabricacion: </Text>
-
-                        <Text style={tw`text-gray-600 font-semibold text-lg `}> 01/02/2018</Text>
+                        <Text style={tw`text-gray-600 font-semibold text-md `}> {formatDate(instance?.createdAt.toString() as string)}</Text>
 
 
                     </View>
                     <View style={tw`flex w-full flex-row items-center justify-start`}>
-                        <Text style={tw`text-gray-600 font-semibold text-lg `}> Folio del Cliente: </Text>
+                        <Text style={tw`text-gray-600 font-semibold text-md `}> Fecha de fabricacion: </Text>
 
-                        <Text style={tw`text-gray-600 font-semibold text-lg `}> PI01</Text>
+                        <Text style={tw`text-gray-600 font-semibold text-md `}>
+                            {convertToISO(new Date().toDateString())}</Text>
+
+
+                    </View>
+                    <View style={tw`flex w-full flex-row items-center justify-start`}>
+                        <Text style={tw`text-gray-600 font-semibold text-md `}> Folio del Cliente: </Text>
+
+                        <Text style={tw`text-gray-600 font-semibold text-md `}> {instance?.clientFolio}</Text>
 
 
                     </View>
                     <View style={tw`flex w-full flex-row items-center justify-start flex-wrap`}>
-                        <Text style={tw`text-gray-600 font-semibold text-lg `}> Ubicacion: </Text>
+                        <Text style={tw`text-gray-600 font-semibold text-md `}> Ubicacion: </Text>
 
-                        <Text style={tw`text-gray-600 font-semibold text-lg `}> Oficina del departamento de ventas</Text>
+                        <Text style={tw`text-gray-600 font-semibold text-md `}> {instance?.clientLocation}</Text>
 
 
                     </View>
 
                     <View style={tw`flex w-full flex-row items-center justify-start flex-wrap`}>
-                        <Text style={tw`text-gray-600 font-semibold text-lg `}> Comentarios: </Text>
+                        <Text style={tw`text-gray-600 font-semibold text-md `}> Comentarios: </Text>
 
-                        <Text style={tw`text-gray-600 font-semibold text-lg `}>Se encuentra al lado del departamento de ventas</Text>
+                        <Text style={tw`text-gray-600 font-semibold text-md `}>{instance?.aditionalComment}</Text>
 
 
                     </View>
@@ -162,16 +136,16 @@ const Extintor = () => {
 
                     </View>
                     <View style={tw`flex w-full flex-row items-center justify-start`}>
-                        <Text style={tw`text-gray-600 font-semibold text-lg `}> Ultima Recarga: </Text>
+                        <Text style={tw`text-black font-semibold text-md `}> Ultima Recarga: </Text>
 
-                        <Text style={tw`text-gray-600 font-semibold text-lg  `}> 25/05/2022</Text>
+                        <Text style={tw`text-black font-semibold text-md  `}> {convertToISO(instance?.lastRecharge.toString() as string)}</Text>
 
 
                     </View>
-                    <View style={tw`flex w-full flex-row items-center justify-start flex-wrap`}>
-                        <Text style={tw`text-gray-600 font-semibold text-lg `}> Ultimo Mantenimiento </Text>
+                    <View style={tw`flex w-full flex-row items-center justify-start flex-wrap pt-2`}>
+                        <Text style={tw`text-black font-semibold text-md `}> Ultimo Servicio</Text>
 
-                        <Text style={tw`text-gray-600 font-semibold text-lg  `}> 25/05/2023</Text>
+                        <Text style={tw`text-black font-semibold text-md  `}> {convertToISO(instance?.lastMaintenance.toString() as string)}</Text>
 
 
                     </View>
@@ -185,10 +159,17 @@ const Extintor = () => {
 
 
                     </View>
-                    <View style={tw`flex w-full flex-row items-center justify-start`}>
-                        <Text style={tw`text-gray-600 font-semibold text-lg `}> Prueba hidrostática 1: </Text>
+                    <View style={tw`flex w-full flex-row items-center justify-start flex-wrap`}>
+                        {data.map((s: any, t: number) => {
 
-                        <Text style={tw`text-gray-600 font-semibold text-lg  `}> 01/05/2019</Text>
+                            return (
+                                <View key={t} style={tw`flex w-[250px] flex-row items-center justify-start my-1`}>
+                                    <Text style={tw`text-gray-600 font-semibold text-md`}>Prueba hidrostática {t + 1}: </Text>
+                                    <Text style={tw`text-gray-600 font-semibold text-md`}>{s}</Text>
+                                </View>
+                            )
+                        })}
+
 
 
                     </View>

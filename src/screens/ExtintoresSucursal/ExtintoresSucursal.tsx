@@ -13,16 +13,22 @@ import { RootState } from '@/src/Store/store'
 import { useAppDispatch, useAppSelector } from '@/src/Store/hooks'
 import { navigates } from '@/RootNavigation'
 import ExtinguisherService from '@/src/services/Extinguisher.service'
-import { ExtinguisherSucursalData, ExtintorForm } from '@/src/Interfaces/ExtinguisherInterface'
+import { ExtintorForm, ExtinguisherSucursalData } from '@/src/Interfaces/ExtinguisherInterface'
 import { useAuth } from '@/src/Hooks/useAuth'
 import { setClienteExtintor } from '@/src/Store/ClienteExtintor.store'
-import { checkInternetConnection } from '@/lib/Outputs'
+import { checkInternetConnection, convertToISO } from '@/lib/Outputs'
 import { useSQLiteContext } from 'expo-sqlite'
 import { drizzle } from 'drizzle-orm/expo-sqlite'
 import *  as schema from '@/db/schema'
 import * as Animatable from 'react-native-animatable';
 import FloatingButton from '@/src/Floating/Floating'
 import { Modals } from '@/src/Components/Modal'
+import TextInput from '@/src/Components/TextInput/TextInput'
+import { useFieldControl } from '@/lib/Forms'
+import { setRouteInternalDigital } from '@/src/Store/IntenalRoute.store'
+import { setCamera } from '@/src/Store/Camera.store'
+import { setRoute } from '@/src/Store/Route.store'
+import { setRouteGeneral } from '@/src/Store/RouteAppsGeneral'
 
 
 interface Data {
@@ -40,10 +46,11 @@ interface Data {
 
 const ExtintoresSucursal = () => {
     const { handlegoBack } = useGoBack()
-    const [extinguishers, setExtinguishers] = useState<ExtinguisherSucursalData[]>([]);
-    const [copyextinguishers, setcopyextinguishers] = useState<ExtinguisherSucursalData[]>([]);
+    const [extinguishers, setExtinguishers] = useState<ExtinguisherSucursalData[]>();
+    const [copyextinguishers, setcopyextinguishers] = useState<ExtinguisherSucursalData[]>();
+    const { code } = useAppSelector((state: RootState) => state.RouteInternalSlice);
     const dispatch = useAppDispatch()
-    const { syncronize, extinguisherErrors, cleanExtingisher, visible,loadingSincronize } = useExtinguisher()
+    const { syncronize, extinguisherErrors, cleanExtingisher, visible, loadingSincronize } = useExtinguisher()
     const db = useSQLiteContext()
 
     const dri = drizzle(db, { schema })
@@ -57,42 +64,41 @@ const ExtintoresSucursal = () => {
     const [page, setPage] = useState<number>(1)
 
 
+    const search = {
+        search: useFieldControl<string>("")
+    }
+
+
     const getExtinguishers = useCallback(async () => {
         setLoading(true);
-        const limit = 10; // Número de clientes por página
+        const limit = 100; // Número de clientes por página
         const startIndex = (page - 1) * limit; // Índice de inicio basado en el número de la página
         const endIndex = startIndex + limit; // Índice final basado en el número de la página
-        const isconnec = await checkInternetConnection()
-
+        const isconnec = await checkInternetConnection();
         try {
             if (isconnec) {
                 const response = (await ExtinguisherService.getExtinguishersbySucursal(idCLiente as number, officeId as number))?.data; // Obtén todos los clientes
-
                 const fetchedExtinguishers = response;
-                const slicedExtinguishers = fetchedExtinguishers?.slice(startIndex, endIndex);
-
-                if (slicedExtinguishers?.length === 0) {
-                    setExtinguishers([]);
-                    setcopyextinguishers([]);
-                } else if (fetchedExtinguishers && fetchedExtinguishers) {
-
-                    setExtinguishers(slicedExtinguishers as ExtinguisherSucursalData[]);
-                    setcopyextinguishers(slicedExtinguishers as ExtinguisherSucursalData[]);
+                if (fetchedExtinguishers?.length === 0) {
+                    setExtinguishers([]); // No hay extintores
+                    setcopyextinguishers([]); // No hay copias de extintores
+                } else {
+                    setExtinguishers(fetchedExtinguishers); // Si hay, asignamos los extintores
+                    setcopyextinguishers(fetchedExtinguishers); // Y las copias también
                 }
-                
 
-                dispatch(setClienteExtintor({ cantidad: fetchedExtinguishers?.length }))
-                setLoading(false);
+                // Establecer un indicador de si hay más elementos para cargar
+                //@ts-ignore
+                setHasMore(fetchedExtinguishers?.length > endIndex);
 
+                dispatch(setClienteExtintor({ cantidad: fetchedExtinguishers?.length }));
             } else {
-
-                const existingClients = await (await dri.query.ExtintoresSucursalesTable.findMany({})).filter(x => x.idOffice === officeId && x.idCliente === idCLiente)
+                const existingClients = (await dri.query.ExtintoresSucursalesTable.findMany({})).filter(x => x.idOffice === officeId && x.idCliente === idCLiente);
 
                 //@ts-ignore
                 const transformed: ExtinguisherSucursalData[] = existingClients.map(item => ({
                     id: item.id,
                     tag: item.tag,
-
                     manufacturingDate: new Date(item.fechamanufactura),
                     clientFolio: item.folio,
                     clientLocation: item.ubicacion,
@@ -100,43 +106,93 @@ const ExtintoresSucursal = () => {
                     lastMaintenance: new Date(item.ultimo_mantenimiento),
                     lastRecharge: new Date(item.ultima_recarga),
                     id_extintor: item.id_extintor,
-
                     phDates: item.ph,
                     status: 1, // Puedes ajustar este valor según lógica de negocio
                     createdAt: new Date(), // O reemplazar con fecha real si está disponible
                     updatedAt: new Date(),
                     deletedAt: null,
-                    client: idCLiente,              // Puedes reemplazar con lógica que relacione item.idCliente
-                    office: officeId,              // idem con item.idOffice
+                    client: idCLiente, // Puedes reemplazar con lógica que relacione item.idCliente
+                    office: officeId, // idem con item.idOffice
                     extinguishers: null,
                     Extinguisherlabel: null,
                     employee: null
                 }));
 
                 if (existingClients?.length === 0) {
-                    setExtinguishers([]);
-                    setcopyextinguishers([]);
-                } else if (existingClients && existingClients) {
-
-                    setExtinguishers(transformed as ExtinguisherSucursalData[]);
-                    setcopyextinguishers(transformed as ExtinguisherSucursalData[]);
+                    setExtinguishers([]); // No hay extintores
+                    setcopyextinguishers([]); // No hay copias de extintores
+                } else {
+                    setExtinguishers(transformed); // Si hay, asignamos los extintores
+                    setcopyextinguishers(transformed); // Y las copias también
                 }
 
+                setHasMore(false); // No hay más datos que cargar en la base de datos local
 
-                dispatch(setClienteExtintor({ cantidad: extinguishers.length }))
-                setLoading(false);
             }
-
         } catch (error) {
             console.log("Error fetching extinguishers:", error);
         } finally {
             setLoading(false);
         }
-    }, [officeId, counter, db]);
+    }, [officeId, counter, db, page]); // Agregar "page" al hook useCallback para asegurar que se actualice
+
 
     useEffect(() => {
         getExtinguishers()
     }, [getExtinguishers])
+
+    const searchExtintor = useCallback(async (extintor: string) => {
+        const trimmed = extintor.trim().toLowerCase();
+        const check = await checkInternetConnection();
+        if (check) {
+            if (trimmed.length > 0) {
+                const finder = copyextinguishers?.filter(x =>
+                    x.extinguisherLabel?.code?.toLowerCase().includes(trimmed) ||
+                    x.clientLocation.toLowerCase().includes(trimmed)
+                );
+                if (finder) setExtinguishers(finder);
+            } else {
+                setExtinguishers([...copyextinguishers as ExtinguisherSucursalData[]]);
+            }
+        }
+    }, [copyextinguishers]);
+
+
+
+    useEffect(() => {
+        searchExtintor(search.search.value);
+    }, [search.search.value, searchExtintor]);
+
+
+
+    const excecutesearch = useCallback(async () => {
+        if (code && code.length > 0) {
+            const foundCode = [...code].reverse().find(s => s.name === "EXT_SUCU")?.code;
+            search.search.handleInputValue(foundCode as string);
+
+        }
+    }, [code])
+
+
+    useEffect(() => {
+        excecutesearch()
+    }, [code]);
+
+
+
+
+
+
+    const navigationRoute = async (s: ExtinguisherSucursalData) => {
+        dispatch(setRouteGeneral({
+            route: s.extinguisherLabel?.code as string,
+            id: s.id,
+            instance: s
+        }))
+        navigates('Extintor')
+
+    }
+
 
 
 
@@ -156,52 +212,81 @@ const ExtintoresSucursal = () => {
                 <Plus />
 
             </TouchableOpacity>} />
-            
+
+
+
+            <View style={tw`flex flex-row  w-full items-center justify-evenly  border-b-1`}>
+                <TextInput style={tw`bg-${colorpallet.secondary} w-[280px] px-4 mx-4 `} placeholder='Buscar Extintor'
+                    value={search.search.value} onChangeText={(s) => search.search.handleInputValue(s)}// Muestra el primer código escaneado
+                />
+                <TouchableOpacity style={tw`flex w-[45px] h-[45px] bg-white rounded-lg border items-center justify-center   `}
+                    onPress={() => {
+                        dispatch(setCamera({ active: true }))
+                        dispatch(setRouteInternalDigital({ route: 'ExtintoresSucursal', name: 'EXT_SUCU' }))
+
+                        navigates('Qrcode');
+                    }}>
+                    <Image source={require('@/assets/img/qr_code_scanner.png')} />
+
+                </TouchableOpacity>
+            </View>
+
+            <View style={tw`flex w-full items-start justify-start px-6`}>
+                <Text style={tw`font-normal text-md `}>Total de extintores: {extinguishers?.length}</Text>
+
+            </View>
+
             <ScrollView
                 nestedScrollEnabled
                 contentContainerStyle={tw`flex w-full items-center justify-between`}
-                
-
             >
-               
-                {!loading && extinguishers.length > 0 ? (
-                    extinguishers.map((s: ExtinguisherSucursalData, index: number) => {
-                        const phDatesArray = s.phDates;
-                        const lastPhDate = phDatesArray[phDatesArray.length - 1];
 
-                        return (
-                            <TouchableOpacity key={`${s.id ?? 'key'}_${index}`} style={tw`flex w-[350px] bg-white rounded-lg items-center justify-start my-4`} onPress={() => { }} >
-                                <View style={tw`flex flex-row w-full items-start justify-start pt-2`}>
-                                    <View style={tw`flex w-[250px] px-4`}>
-                                        <Text style={tw`font-bold text-gray-600 text-lg uppercase`}>{s.client?.comercialName}</Text>
+                {
+                    !loading && extinguishers && extinguishers?.length > 0 ? (
+                        extinguishers.map((s: ExtinguisherSucursalData, index: number) => {
+                            const phDatesArray = Array.isArray(s.phDates) ? s.phDates : JSON.parse(s.phDates);
+                            const lastPhDate = phDatesArray[phDatesArray.length - 1];
+                            const lastmaintenance = `${s.lastMaintenance.getFullYear}` + '-' + `${s.lastMaintenance.getMonth}` + '-' + `${s.lastMaintenance.getDay}`
+
+
+
+                            return (
+                                <TouchableOpacity key={`${s.id ?? 'key'}_${index}`} style={tw`flex w-[350px] bg-white rounded-lg items-center justify-start my-2 mb-2`}
+                                    onPress={() => navigationRoute(s)} >
+                                    <View style={tw`flex flex-row w-full items-start justify-start pt-2`}>
+                                        <View style={tw`flex w-[250px] px-4`}>
+                                            <Text style={tw` text-black font-bold text-md uppercase`}>{s.client?.comercialName}</Text>
+                                        </View>
                                     </View>
-                                </View>
 
-                                <View style={tw`flex w-full items-start justify-start px-4 flex-wrap`}>
-                                    <Text style={tw`text-gray-600 font-semibold text-lg`}>Extintor: {s.extinguishers?.description || s.tag}</Text>
-                                    <Text style={tw`text-gray-600 font-semibold text-lg`}>Ubicacion: {s.clientLocation}</Text>
+                                    <View style={tw`flex w-full items-start justify-start px-4 flex-wrap `}>
+                                        <Text style={tw`text-black  text-md`}>Extintor: {s.extinguisherLabel?.code || s.tag}</Text>
+                                        <Text style={tw`text-black  text-md`}>Ubicacion: {s.clientLocation}</Text>
 
-                                    <Text style={tw`text-gray-600 font-semibold text-lg`}>
-                                        Fecha de último servicio: {s.lastMaintenance ? new Date(s.lastMaintenance).toLocaleDateString() : 'N/A'}
-                                    </Text>
+                                        <Text style={tw`text-black  text-md`}>
+                                            Fecha de último servicio: {s.lastMaintenance ? convertToISO(s.lastMaintenance.toString()) : 'N/A'}
+                                        </Text>
 
-                                    <Text style={tw`text-gray-600 font-semibold text-lg`}>
-                                        Fecha de última PH: {s.phDates ? new Date(lastPhDate).toLocaleDateString() : 'N/A'}
-                                    </Text>
-                                </View>
-                            </TouchableOpacity>
-                        );
-                    })
-                ) : extinguishers.length === 0 && !loading ? (
-                    <View style={tw`flex-grow-1 w-full h-full items-center justify-center`}>
-                        <Text style={tw` text-[${colorpallet.gray}] text-lg mt-4`}>No hay extintores disponibles</Text>
-                    </View>
-                ) : (
-                    <View style={tw`flex-grow-1 w-full h-full items-center justify-center`}>
-                        <ActivityIndicator size="large" color="#0000ff" />
-                        <Text style={tw`font-bold text-lg mt-4`}>Cargando extinguidores</Text>
-                    </View>
-                )}
+                                        <Text style={tw`text-black  text-md`}>
+                                            Fecha de última PH:
+                                            {lastPhDate ? convertToISO(lastPhDate || lastPhDate[0]) : 'N/A'}
+                                        </Text>
+                                    </View>
+                                </TouchableOpacity>
+                            );
+                        })
+                    ) : extinguishers?.length === 0 && !loading && !hasMore ? (
+                        <View style={tw`flex-1 w-full h-full items-center justify-center`}>
+                            <Text style={tw` text-[${colorpallet.gray}] text-lg mt-4`}>No hay extintores disponibles</Text>
+                        </View>
+                    ) : (
+                        <View style={tw`flex-1 w-full h-full items-center justify-center`}>
+                            <ActivityIndicator size="large" color={colorpallet.blue_orange} />
+                            <Text style={tw`font-bold text-lg mt-4`}>Cargando extinguidores</Text>
+                        </View>
+                    )
+                }
+
             </ScrollView>
             <FloatingButton text='PUSH' onPress={syncronize} />
 
@@ -219,7 +304,7 @@ const ExtintoresSucursal = () => {
 
                     </TouchableOpacity>
                 </View>
-                {!loadingSincronize? <Animatable.View animation="bounceIn" duration={600}>
+                {!loadingSincronize ? <Animatable.View animation="bounceIn" duration={600}>
                     <ScrollView contentContainerStyle={tw`flex w-full items-center justify-between pt-4`} >
                         {Object.entries(extinguisherErrors).map(([code, message]) => (
                             <View key={code} style={{ marginBottom: 8 }}>
@@ -232,7 +317,7 @@ const ExtintoresSucursal = () => {
 
 
                 </Animatable.View> : <View style={tw`flex-grow-1 w-full h-full items-center justify-center`}>
-                    <ActivityIndicator size="large" color="#0000ff" />
+                    <ActivityIndicator size="large" color={colorpallet.blue_orange} />
                     <Text style={tw`font-bold text-lg mt-4`}>Cargando Errores</Text>
                 </View>}
 

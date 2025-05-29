@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TouchableOpacity, View, ActivityIndicator } from 'react-native';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import LayoutHeader from '@/src/Layouts/LoginLayout/LayoutHeader/LayoutHeader';
 import HamburguerMenu from '@/src/Icons/HamburguerMenu';
 
@@ -22,147 +22,190 @@ import { useSQLiteContext } from 'expo-sqlite'
 import { drizzle } from 'drizzle-orm/expo-sqlite'
 import *  as schema from '@/db/schema'
 import { checkInternetConnection } from '@/lib/Outputs';
+import { Datum } from '@/src/Interfaces/ClientLightInterface';
 
 
 const CatalogoClientes = () => {
-    const { toggleDrawers } = useGoBack();
-    const [element, setElement] = useState<number>(0)
-    const [company, setCompany] = useState<CompanyData>()
-    const dispatch = useAppDispatch()
-    const { clientes, searchClientesSU, loadMoreClientes } = useClientes()
-    const fieldform = {
-        search: useFieldControl<string>('', [])
+  const { toggleDrawers } = useGoBack();
+  const [element, setElement] = useState<number>(0)
+  const [company, setCompany] = useState<CompanyData>()
+  const dispatch = useAppDispatch()
+  const { clientes, searchClientesSU, loadMoreClientes, loading, loadPreviousClientes,scrollRef } = useClientes()
+  const fieldform = {
+    search: useFieldControl<string>('', [])
+  }
+  
+
+
+
+  const db = useSQLiteContext()
+
+  const dri = drizzle(db, { schema })
+
+
+  const searchclientes = (client: string) => {
+    searchClientesSU(client)
+  }
+
+
+  const resetScroll = () => {
+    if (scrollRef.current) {
+      //@ts-ignore
+      scrollRef.current.scrollTo({ y: 0, animated: true });
     }
+  };
+
+  const dispatchClienteProperties = useCallback(
+    async (data: CompanyData) => {
+      try {
+        const isConnected = await checkInternetConnection();
+
+        // Helper to sanitize dates
+        const sanitizeDate = (date: any) =>
+          date instanceof Date ? date.toISOString() : (typeof date === 'string' ? date : null);
+
+        // Helper to map office data into sucursales format
+        const mapOfficesToSucursales = (offices: any[] = []) =>
+          offices.map(office => ({
+            id: office.id || 0,
+            companyName: office.companyName || '',
+            extintores: 0,
+            matriz: !!office.parentOffice,
+          }));
+
+        // Default structure shared in both cases
+        const basePayload = {
+          ...data,
+          id: data.id || 0,
+          contactName: data.contactName || '',
+          comercialName: data.comercialName || '',
+          createdAt: sanitizeDate(data.createdAt),
+          updatedAt: sanitizeDate(data.updatedAt),
+        };
+
+        if (isConnected) {
+          const sucursales = mapOfficesToSucursales(data.offices ?? []);
+
+          dispatch(setClienteExtintor({ idCLiente: data.id as number }));
+          dispatch(
+            setCliente({
+              ...basePayload,
+              sucursales,
+              sucursales_copy: [...sucursales],
+            })
+          );
+        } else {
+          const localClients = (await dri.select().from(schema.Sucursales).execute())
+            .filter(x => x.sucursales_clientes === data.id);
+
+          const sucursales = localClients.map(client => ({
+            id: client.sucursal_id || 0,
+            companyName: client.company_name || '',
+            extintores: 0,
+            matriz: !!client.matriz,
+          }));
+
+          dispatch(setClienteExtintor({ idCLiente: data.client_id as number }));
+          dispatch(
+            setCliente({
+              ...basePayload,
+              sucursales,
+              sucursales_copy: [...sucursales],
+            })
+          );
+        }
+      } catch (error) {
+        console.log('Error in dispatchClienteProperties:', error);
+      }
+    },
+    [checkInternetConnection, dispatch, dri, setCliente, setClienteExtintor]
+  );
 
 
 
-    const db = useSQLiteContext()
-
-    const dri = drizzle(db, { schema })
-
-
-    const searchclientes = (client: string) => {
-        searchClientesSU(client)
+  useEffect(() => {
+    if (company) {
+      dispatchClienteProperties(company as CompanyData);
     }
-
-    const dispatchClienteProperties = useCallback(
-        async (data: CompanyData) => {
-            try {
-                const isConnected = await checkInternetConnection();                
-                dispatch(setClienteExtintor({ idCLiente: data.id  as number}))
-                if (isConnected) {
-                    dispatch(
-                        setCliente({
-                            ...data,
-                            contactName: data.contactName || '',
-                            id: data.id || 0,
-                            sucursales: (data.offices ?? []).map(office => ({
-                                id: office.id || 0,
-                                companyName: office.companyName || '',
-                                extintores: 0,
-                                matriz: !!office.parentOffice,
-                            })) || [],
-                            sucursales_copy:(data.offices ?? []).map(office => ({
-                                id: office.id,
-                                companyName: office.companyName || '',
-                                extintores: 0,
-                                matriz: !!office.parentOffice,
-                            })) || [],
-                        })
-                    );
-
-                } else {
-                    const existingClients = (await dri.select().from(schema.Sucursales).execute()).filter(x => x.sucursales_clientes == data.id);                    
-                    dispatch(setCliente({
-                        ...data,
-                        id: data.id,
-                        comercialName: data.comercialName,
-                        contactName: data.contactName ?? undefined, // Converts null to undefined
-                        sucursales: existingClients.map(existingUser => ({
-                            id: existingUser.sucursal_id || 0,
-                            companyName: existingUser.company_name || '',
-                            extintores: 0,
-                            matriz: !!existingUser.matriz,
-                        })) || [],
-
-                        sucursales_copy: existingClients.map(existingUser => ({
-                            id: existingUser.sucursal_id || 0,
-                            companyName: existingUser.company_name || '',
-                            extintores: 0,
-                            matriz: !!existingUser.matriz,
+  }, [dispatchClienteProperties, company]);
 
 
-                        })) || [],
-                    }));
+  return (
+    <>
+      <LayoutHeader
+        text="Catálogo de clientes"
+        leftIcon={
+          <TouchableOpacity onPress={toggleDrawers} style={tw`flex flex-row items-center justify-between pt-4`}>
+            <HamburguerMenu color="white" />
+          </TouchableOpacity>
+        }
+      >
+        <TextInput
+          type="user"
+          leftIcon={<SearchIcon />}
+          style={[tw`rounded rounded-lg border-2 w-[350px]`, { borderBottomWidth: 1, borderBottomColor: colorpallet.primary }]}
+          placeholder="Buscar"
+          placeholderTextColor={colorpallet.primary}
+          value={fieldform.search.value}
+          onChangeText={(s) => searchclientes(s)}
+        />
+      </LayoutHeader>
 
-                }
-            } catch (error) {
-                console.log('Error in dispatchClienteProperties:', error);
+      <View style={tw`flex w-full items-start justify-start px-6`}>
+        <Text style={tw`font-normal text-md `}>Total de Clientes: {clientes.length}</Text>
+
+      </View>
+
+      <View style={tw`flex-1 relative`}>
+       
+
+
+        <ScrollView
+          ref={scrollRef}
+          nestedScrollEnabled
+          contentContainerStyle={tw`w-full items-center justify-between pt-4 pb-20`}
+          onScroll={({ nativeEvent }) => {
+            const { contentOffset, layoutMeasurement, contentSize } = nativeEvent;
+
+            if (contentOffset.y + layoutMeasurement.height >= contentSize.height - 10) {
+              loadMoreClientes();
             }
-        },
-        [checkInternetConnection, dispatch, dri, setCliente]
-    );
 
-
-
-    useEffect(() => {
-        dispatchClienteProperties(company as CompanyData); // Make sure `data` is passed here
-    }, [dispatchClienteProperties, company]); // Include `data` as a dependency
-
-    return (
-        <>
-            <LayoutHeader
-                text="Catálogo de clientes"
-                leftIcon={
-                    <TouchableOpacity onPress={toggleDrawers} style={tw`flex flex-row items-center justify-between pt-4`}>
-                        <HamburguerMenu color="white" />
-                    </TouchableOpacity>
-                }
-            >
-                <TextInput
-                    type="user"
-                    leftIcon={<SearchIcon />}
-                    style={[tw`rounded rounded-lg border-2 w-[350px]`, { borderBottomWidth: 1, borderBottomColor: colorpallet.primary }]}
-                    placeholder="Search"
-                    placeholderTextColor={colorpallet.primary}
-                    value={fieldform.search.value}
-                    onChangeText={(s) => searchclientes(s)}
-                />
-            </LayoutHeader>
-
-            <ScrollView
-                nestedScrollEnabled
-                contentContainerStyle={tw`flex w-full items-center justify-between`}
-                onScrollEndDrag={() => loadMoreClientes()}
-            >
-                {clientes && clientes.length > 0 ? (
-                    clientes.map((s, index) => (
-                        <TouchableOpacity
-                            key={`${s.id ?? 'key'}_${index}`}
-                            style={tw`flex flex-row w-[350px] bg-white rounded-lg items-center justify-start my-2 shadow-lg`}
-                            onPress={() => {
-                                setCompany(s)
-                                navigates('SucursalesCliente');
-                            }}
-                        >
-                            <View style={tw`flex items-start justify-between px-2 gap-2`}>
-                                <Text style={tw`text-gray-700 font-bold text-xl`}>{s.comercialName || '-'}</Text>
-                                <Text style={tw`text-gray-600 font-bold`}>{s.companyName || '-'}</Text>
-                                <Text style={tw`text-gray-600 font-semibold`}>Ejecutivo de cuenta: {s.contactName || '-'}</Text>
-                                <Text style={tw`text-gray-600 font-bold`}>Sucursales: {s.offices?.length || s.offices as any}</Text>
-                            </View>
-                        </TouchableOpacity>
-                    ))
-                ) : (
-                    // This will be shown when clients are loading or no clients are available
-                    <View style={tw`flex-grow-1 w-full h-full items-center justify-center`}>
-                        <ActivityIndicator size="large" color="#0000ff" />
-                        <Text style={tw`font-bold text-lg mt-4`}>Cargando Clientes</Text>
-                    </View>
-                )}
-            </ScrollView>
-        </>
-    );
+            if (contentOffset.y <= 10) {
+              loadPreviousClientes();
+            }
+          }}
+        >
+          {clientes && clientes.length > 0 ? (
+            clientes.sort().map((s: Datum, index) => (
+              <TouchableOpacity
+                key={`${s.id ?? 'key'}_${index}`}
+                style={tw`flex flex-row w-[350px] bg-white rounded-lg items-center justify-start my-2 shadow-lg`}
+                onPress={() => {
+                  //@ts-ignore
+                  setCompany(s);
+                  navigates('SucursalesCliente');
+                }}
+              >
+                <View style={tw`px-2 gap-2 mb-2`}>
+                  <Text style={tw`text-black font-bold text-xl`}>{s.comercialName || '-'}</Text>
+                  <Text style={tw`text-black`}>{s.companyName || '-'}</Text>
+                  <Text style={tw`text-black`}>Ejecutivo de cuenta: {s.contactName || '-'}</Text>
+                  <Text style={tw`text-black`}>Sucursales: {s.offices?.length || 0}</Text>
+                </View>
+              </TouchableOpacity>
+            ))
+          ) : loading ? (
+            <ActivityIndicator style={tw`mt-10`} />
+          ) : (
+            <View style={tw`w-full h-full items-center justify-center py-10`}>
+              <Text style={tw`text-black`}>No hay clientes</Text>
+            </View>
+          )}
+        </ScrollView>
+      </View>
+    </>
+  );
 };
 
 export default CatalogoClientes;

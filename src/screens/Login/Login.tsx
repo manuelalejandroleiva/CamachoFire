@@ -114,7 +114,7 @@ const Login = ({ navigation }: any) => {
       </ScrollView>
     </LoginLayout> :
       <View style={tw`flex-1 w-full items-center justify-between`}>
-        <ActivityIndicator size={'large'} color={colorpallet.blue} />
+        <ActivityIndicator size={'large'} color={colorpallet.blue_orange} />
       </View>}</>
 
   );

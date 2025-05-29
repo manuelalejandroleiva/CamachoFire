@@ -3,13 +3,14 @@ import ApiService from "./api.service";
 
 import AxiosHeaders from "./axiosheaders.service";
 import { ResponseCLient } from "../Interfaces/ClientInterface";
+import { Clients } from "../Interfaces/ClientLightInterface";
 
 
 class ClientesService {
-  async getCLiente(): Promise<AxiosResponse<ResponseCLient> | Error> {
+  async getCLiente(): Promise<Clients | Error> {
     
     try {
-      const response = await ApiService.api.get('clients', {
+      const response = await ApiService.api.get('clients/lite', {
         headers: (await AxiosHeaders.headersWithCredentials())
       });
 
@@ -19,6 +20,23 @@ class ClientesService {
       
       return error as Error; // Return null in case of an error
     }
+  }
+
+
+
+  async searchCliente(data:string):Promise<Clients| Error>{
+    try {
+      const response = await ApiService.api.get(`clients/lite?search=${data}`, {
+        headers: (await AxiosHeaders.headersWithCredentials())
+      });
+
+      return response.data;
+    } catch (error) {
+      
+      
+      return error as Error; // Return null in case of an error
+    }
+
   }
 }
 

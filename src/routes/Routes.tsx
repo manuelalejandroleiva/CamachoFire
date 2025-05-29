@@ -143,7 +143,7 @@ const Routes = () => {
 
     return (
 
-        <Suspense fallback={<ActivityIndicator size={'large'} />} >
+        <Suspense fallback={<ActivityIndicator size={'large'} color={colorpallet.blue_orange} />} >
             <SQLiteProvider
                 databaseName={databasename}
                 options={{ enableChangeListener: true }}
@@ -204,6 +204,20 @@ const Routes = () => {
 
                             }}
                         />
+
+
+
+                            <Drawer.Screen name="Extintor" component={Extintor}
+
+                            listeners={{
+                                focus: () => handleSetRoute('Extintor')
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabel: () => null, // Oculta el ítem en el drawer
+                                drawerItemStyle: { display: 'none' }
+
+                            }} />
 
 
 

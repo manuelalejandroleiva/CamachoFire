@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -12,6 +12,8 @@ import { useAppDispatch, useAppSelector } from '@/src/Store/hooks';
 import { RootState } from '@/src/Store/store';
 import { setRouteInternalDigital } from '@/src/Store/IntenalRoute.store';
 import { setCamera } from '@/src/Store/Camera.store';
+import ArrowBack from '@/src/Icons/ArrowBack';
+import useGoBack from '@/src/Hooks/GoBack';
 
 const QrCode = () => {
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
@@ -21,6 +23,7 @@ const QrCode = () => {
   const { route, code, name } = useAppSelector((state: RootState) => state.RouteInternalSlice);
   const { active } = useAppSelector((state: RootState) => state.CameraSlice);
   const dispatch = useAppDispatch()
+  const { handlegoBack } = useGoBack()
 
 
 
@@ -103,19 +106,26 @@ const QrCode = () => {
   };
 
   return (
+    
+    <View style={tw`flex-1 w-full relative`}>
+    {/* Botón de retroceso */}
+    <View style={tw`absolute pt-16 left-4 z-10 `}>
+      <TouchableOpacity onPress={handlegoBack} style={tw`bg-black/50 rounded-full p-2`}>
+        <ArrowBack color="white" />
+      </TouchableOpacity>
+    </View>
 
+    {/* Vista de cámara a pantalla completa */}
     <CameraView
       ref={cameraref}
-      style={tw`flex w-full h-full bg-black`}
+      style={tw`flex-1 w-full`}
       onBarcodeScanned={handleBarCodeScanned}
       facing={facing}
-
-
       barcodeScannerSettings={{
         barcodeTypes: ["qr"],
-
       }}
     />
+  </View>
   );
 };
 
