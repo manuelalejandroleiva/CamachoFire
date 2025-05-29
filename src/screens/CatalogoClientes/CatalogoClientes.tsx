@@ -48,12 +48,7 @@ const CatalogoClientes = () => {
   }
 
 
-  const resetScroll = () => {
-    if (scrollRef.current) {
-      //@ts-ignore
-      scrollRef.current.scrollTo({ y: 0, animated: true });
-    }
-  };
+
 
   const dispatchClienteProperties = useCallback(
     async (data: CompanyData) => {

@@ -182,7 +182,6 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
     const syncronize = async () => {
         setVisible(true);
         setLoadingSincronize(true);
-
         try {
             // 1. Obtener extintores locales filtrados por cliente y oficina
             if (idCLiente != null && officeId != null) {
@@ -192,8 +191,6 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
                         eq(schema.ExtintoresSucursalesTable.idOffice, officeId)
                     )
                 }).execute();
-
-
                 const clientExtinguishers: ClientExtinguisher[] = localData.map(s => ({
                     idClient: s.idCliente,
                     idOffice: s.idOffice,
@@ -212,7 +209,6 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
                 // 3. Enviar los datos a la API
                 const payload = { clientExtinguishers };
                 const response = await ExtinguisherService.bulkExtinguisher(payload);
-
                 //@ts-ignore
                 const resultMap = response.clientExtinguishersResultMap;
 
@@ -232,29 +228,8 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
                             eq(schema.ExtintoresSucursalesTable.idOffice, officeId as number),
                             eq(schema.ExtintoresSucursalesTable.tag, key)
                         )
-                    );
-
-                    
+                    );   
                 }
-
-                // for (const [key] of Object.entries(resultMap)) {
-                //     console.log(key)
-                // //     const match = localData.find(x => x.tag === key);
-                // //     if (match && match.idCliente !== undefined && match.idOffice !== undefined) {
-                // //         await dri.delete(schema.ExtintoresSucursalesTable).where(
-                // //             or(
-
-                // //                 eq(schema.ExtintoresSucursalesTable.idCliente, match.idCliente),
-                // //                 eq(schema.ExtintoresSucursalesTable.idOffice, match.idOffice),
-                // //                 eq(schema.ExtintoresSucursalesTable.tag, match.tag)
-                // //             )
-                // //         );
-                // //     }
-                // // }
-                // }
-
-
-
             }
 
             // 5. Actualizar estado y errores
