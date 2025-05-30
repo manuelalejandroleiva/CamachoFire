@@ -72,14 +72,6 @@ const NewExtinguisher = () => {
     const route = useRoute()
     //@ts-ignore
     const { start } = route.params
-
-
-
-
-
-
-
-
     const search = {
         tag: useFieldControl<string>(""),
         fechafabricacion: useFieldControl<string>(""),
@@ -127,14 +119,14 @@ const NewExtinguisher = () => {
         }
 
 
-        
+
 
         const isConnected = await checkInternetConnection();
 
         if (isConnected) {
             try {
                 const request = await ExtinguisherService.postExtinguishers(data);
-                console.log(data)
+                
                 //@ts-ignore
                 if (request && typeof request.msg === "string") {
                     //@ts-ignore
@@ -158,30 +150,52 @@ const NewExtinguisher = () => {
                 where: (fields, operators) => operators.eq(fields.description, extinguisher?.description as string),
             });
 
-            const data = {
-                tag: search.tag.value,
-                fechafabricacion: search.fechafabricacion.value,
-                folio: search.folio.value,
-                ubicacion: search.ubicacion.value,
-                fechamanufactura: search.fechafabricacion.value,
-                comentarios: search.coments.value,
-                id_extintor: existingUsers?.id_false as number,
-                ultima_recarga: search.lastrecharge.value,
-                ultimo_mantenimiento: search.lastmaintenance.value,
-                ph: Array.isArray(search.ph.value) ? search.ph.value : [],
-                idCliente: idCLiente as number,
-                idOffice: officeId as number,
-            };
-            try {
-                await dri.insert(schema.ExtintoresSucursalesTable).values(data).execute();
-                dispatch(setCliente({ counter: counter as number + 1 }));
-                navigates("ExtintoresSucursal");
-            } catch (error) {
-                console.error("❌ Error al insertar:", error);
-            }
+            if (idCLiente != null && officeId != null && search.folio.value && search.ubicacion.value) {
+                const extinguisherFolio = await dri.query.ExtintoresSucursalesTable.findFirst({
+                  where: (fields, operator) => operator.and(
+                    operator.eq(fields.folio, search.folio.value),
+                    operator.eq(fields.idCliente, idCLiente),
+                    operator.eq(fields.idOffice, officeId)
+                  )
+                });
+                const data = {
+                    client_name:'Camacho Fire',
+                    tag: search.tag.value,
+                    
+                    fechafabricacion: search.fechafabricacion.value,
+                    folio: search.folio.value,
+                    ubicacion: search.ubicacion.value,
+                    fechamanufactura: search.fechafabricacion.value,
+                    comentarios: search.coments.value,
+                    id_extintor: existingUsers?.id_false as number,
+                    ultima_recarga: search.lastrecharge.value,
+                    ultimo_mantenimiento: search.lastmaintenance.value,
+                    ph: Array.isArray(search.ph.value) ? search.ph.value : [],
+                    idCliente: idCLiente as number,
+                    idOffice: officeId as number,
+                };
+                try {
+                    if (!extinguisherFolio) {
+                        await dri.insert(schema.ExtintoresSucursalesTable).values(data).execute();
+                        dispatch(setCliente({ counter: counter as number + 1 }));
+                        navigates("ExtintoresSucursal");
+    
+                    } else {
+                        showToast('Ya existe un registro con ese folio', 'danger')
+                    }
+    
+                } catch (error) {
+                    showToast("❌ Error al insertar:", "danger");
+                }
+              
+                // Usar extinguisherFolio...
+              } else {
+                console.warn("Faltan valores requeridos: folio, idCliente o officeId");
+              }
+           
 
 
-          
+
 
 
         }

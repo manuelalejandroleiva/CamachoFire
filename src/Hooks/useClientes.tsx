@@ -10,7 +10,7 @@ import { checkInternetConnection } from "@/lib/Outputs";
 import NetInfo from '@react-native-community/netinfo';
 import { useAppDispatch } from "../Store/hooks";
 import { setCliente } from "../Store/Cliente.store";
-import { debounce } from 'lodash';
+import { debounce, slice } from 'lodash';
 import { Client, Clients, Datum } from "../Interfaces/ClientLightInterface";
 import { ScrollView } from "react-native-gesture-handler";
 
@@ -23,6 +23,7 @@ export const useClientes = () => {
   const [hasMore, setHasMore] = useState<boolean>(true);
   const scrollRef = useRef<ScrollView>(null);
   const [isSearching, setIsSearching] = useState(false);
+  const clientesRef = useRef<Datum[]>([]);
 
 
 
@@ -89,7 +90,9 @@ export const useClientes = () => {
       console.log("Error:", "Failed to connect to the database:", error);
     }
   };
-
+  useEffect(() => {
+    clientesRef.current = clientes;
+  }, [clientes]);
 
   const getClientes = useCallback(async (element?: boolean) => {
     if (!db) {
@@ -114,7 +117,7 @@ export const useClientes = () => {
         const slicedClientes = fetchedClientes.slice(startIndex, endIndex);
 
         const newClientes = slicedClientes.filter(
-          newItem => !clientes.some((existingItem: Datum) => existingItem.id === newItem.id)
+          newItem => !clientesRef.current.some((existingItem: Datum) => existingItem.id === newItem.id)
         );
 
         setClientes(prev => [...prev, ...newClientes]);
@@ -162,8 +165,8 @@ export const useClientes = () => {
         }));
 
         const slicedClientes = localClientes.slice(startIndex, endIndex);
-        setClientes(prev => [...prev, ...slicedClientes]);
-        setCopyClientes(prev => [...prev, ...slicedClientes]);
+        setClientes(slicedClientes);
+        setCopyClientes(slicedClientes);
         setHasMore(slicedClientes.length === limit);
         setLoading(false)
       }
@@ -172,7 +175,7 @@ export const useClientes = () => {
     } finally {
       setLoading(false);
     }
-  }, [page, db, clientes, isSearching]);
+  }, [page, db, isSearching]);
 
 
 

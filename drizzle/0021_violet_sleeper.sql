@@ -1,0 +1,1 @@
+ALTER TABLE `ExtintoresSucursalesTable` ADD `nombre_cliente` text NOT NULL;

@@ -140,10 +140,15 @@ const Inicio = () => {
                                 </View>
                             )
                         })}
-                        <FloatingButton text='Offline' onPress={() => setVisible(!visible)} />
+                        
                     </View>
 
-                    <View style={tw`flex w-full items-center justify-between  `}>
+
+                    <TouchableOpacity style={tw`flex w-[350px] items-center justify-center bg-[${colorpallet.blue}] h-[50px] `} onPress={() => setVisible(!visible)}>
+                        <Text style={tw`text-white`}> MODO SIN CONEXION</Text>
+                    </TouchableOpacity>
+
+                    <View style={tw`flex w-full items-center justify-between mt-2 `}>
                         <View style={tw`flex-grow-1 w-[350px] bg-white rounded-lg border-black shadow-lg gap-8`}>
                             <Text style={tw`text-black font-bold text-xl pt-2 px-2`}>Extintores Procesados</Text>
 

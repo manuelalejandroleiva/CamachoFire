@@ -72,6 +72,7 @@ export interface ExtinguisherSucursal {
 }
 
 export interface ExtinguisherSucursalData {
+    folio?: string;
     id:                number;
     tag?:                 string,
     location?:             string,

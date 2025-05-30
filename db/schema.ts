@@ -44,6 +44,7 @@ export const Extintores = sqliteTable('Extintores', {
 
 export const ExtintoresSucursalesTable = sqliteTable('ExtintoresSucursalesTable', {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    client_name:text('nombre_cliente').notNull(),
     tag: text('etiqueta').notNull(),
     fechafabricacion: text('fechafabricacion').notNull(),
     folio: text('folio').notNull(),

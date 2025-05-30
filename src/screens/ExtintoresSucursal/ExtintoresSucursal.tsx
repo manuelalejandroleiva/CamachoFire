@@ -93,7 +93,8 @@ const ExtintoresSucursal = () => {
 
                 dispatch(setClienteExtintor({ cantidad: fetchedExtinguishers?.length }));
             } else {
-                const existingClients = (await dri.query.ExtintoresSucursalesTable.findMany({})).filter(x => x.idOffice === officeId && x.idCliente === idCLiente);
+                const existingClients = (await dri.query.ExtintoresSucursalesTable.findMany({}))
+                    .filter(x => x.idOffice === officeId && x.idCliente === idCLiente);
 
                 //@ts-ignore
                 const transformed: ExtinguisherSucursalData[] = existingClients.map(item => ({
@@ -107,26 +108,37 @@ const ExtintoresSucursal = () => {
                     lastRecharge: new Date(item.ultima_recarga),
                     id_extintor: item.id_extintor,
                     phDates: item.ph,
-                    status: 1, // Puedes ajustar este valor según lógica de negocio
-                    createdAt: new Date(), // O reemplazar con fecha real si está disponible
+                    status: 1,
+                    createdAt: new Date(),
                     updatedAt: new Date(),
                     deletedAt: null,
-                    client: idCLiente, // Puedes reemplazar con lógica que relacione item.idCliente
-                    office: officeId, // idem con item.idOffice
+                    client: idCLiente,
+                    office: officeId,
                     extinguishers: null,
                     Extinguisherlabel: null,
                     employee: null
                 }));
 
                 if (existingClients?.length === 0) {
-                    setExtinguishers([]); // No hay extintores
-                    setcopyextinguishers([]); // No hay copias de extintores
+                    setExtinguishers([]);
+                    setcopyextinguishers([]);
                 } else {
-                    setExtinguishers(transformed); // Si hay, asignamos los extintores
-                    setcopyextinguishers(transformed); // Y las copias también
+                    setExtinguishers(prev => {
+                        const safePrev = prev ?? [];
+                        const existingIds = new Set(safePrev.map(e => e.id));
+                        const unique = transformed.filter(e => !existingIds.has(e.id));
+                        return [...safePrev, ...unique];
+                    });
+
+                    setcopyextinguishers(prev => {
+                        const safePrev = prev ?? [];
+                        const existingIds = new Set(safePrev.map(e => e.id));
+                        const unique = transformed.filter(e => !existingIds.has(e.id));
+                        return [...safePrev, ...unique];
+                    });
                 }
 
-                setHasMore(false); // No hay más datos que cargar en la base de datos local
+                setHasMore(false);
 
             }
         } catch (error) {
@@ -260,6 +272,8 @@ const ExtintoresSucursal = () => {
                                     </View>
 
                                     <View style={tw`flex w-full items-start justify-start px-4 flex-wrap `}>
+
+                                        <Text style={tw`text-black  text-md`}>Folio: {s.clientFolio || s.folio}</Text>
                                         <Text style={tw`text-black  text-md`}>Extintor: {s.extinguisherLabel?.code || s.tag}</Text>
                                         <Text style={tw`text-black  text-md`}>Ubicacion: {s.clientLocation}</Text>
 
