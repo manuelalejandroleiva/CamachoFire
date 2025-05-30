@@ -92,7 +92,7 @@ const Extintor = () => {
 
                     </View>
                     <View style={tw`flex w-full flex-row items-center justify-start`}>
-                        <Text style={tw`text-gray-600 font-semibold text-md `}> Fecha de fabricacion: </Text>
+                        <Text style={tw`text-gray-600 font-semibold text-md `}> Fecha de fabricación: </Text>
 
                         <Text style={tw`text-gray-600 font-semibold text-md `}>
                             {convertToISO(new Date().toDateString())}</Text>
@@ -107,7 +107,7 @@ const Extintor = () => {
 
                     </View>
                     <View style={tw`flex w-full flex-row items-center justify-start flex-wrap`}>
-                        <Text style={tw`text-gray-600 font-semibold text-md `}> Ubicacion: </Text>
+                        <Text style={tw`text-gray-600 font-semibold text-md `}> Ubicación: </Text>
 
                         <Text style={tw`text-gray-600 font-semibold text-md `}> {instance?.clientLocation}</Text>
 
@@ -136,16 +136,16 @@ const Extintor = () => {
 
                     </View>
                     <View style={tw`flex w-full flex-row items-center justify-start`}>
-                        <Text style={tw`text-black font-semibold text-md `}> Ultima Recarga: </Text>
+                        <Text style={tw`text-gray-600 font-semibold text-md`}> Última Recarga: </Text>
 
-                        <Text style={tw`text-black font-semibold text-md  `}> {convertToISO(instance?.lastRecharge.toString() as string)}</Text>
+                        <Text style={tw`text-gray-600 font-semibold text-md `}> {convertToISO(instance?.lastRecharge.toString() as string)}</Text>
 
 
                     </View>
                     <View style={tw`flex w-full flex-row items-center justify-start flex-wrap pt-2`}>
-                        <Text style={tw`text-black font-semibold text-md `}> Ultimo Servicio</Text>
+                        <Text style={tw`text-gray-600 font-semibold text-md `}> Último Servicio</Text>
 
-                        <Text style={tw`text-black font-semibold text-md  `}> {convertToISO(instance?.lastMaintenance.toString() as string)}</Text>
+                        <Text style={tw`text-gray-600 font-semibold text-md  `}> {convertToISO(instance?.lastMaintenance.toString() as string)}</Text>
 
 
                     </View>

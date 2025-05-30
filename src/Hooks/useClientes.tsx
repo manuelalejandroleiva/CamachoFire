@@ -67,10 +67,10 @@ export const useClientes = () => {
       // Insertar sucursales por cliente
       for (let i = 0; i < uniqueClients.length; i++) {
         const cliente = uniqueClients[i];
-        const sucursales = cliente.offices?.flatMap(s => ({
+        const sucursales = cliente.offices?.map(s => ({
           company_name: String(s.companyName || ""),
           description: String(s.companyName || ""),
-          matriz: s.parentOffice ? "Si" : "No",
+          matriz: s.parentOffice == null || s.parentOffice === false ? "No" : "Si",
           sucursal_id: s.id,
           extintores_sucursal: 0,
           sucursales_clientes: insertedClientes[i]?.id || null,

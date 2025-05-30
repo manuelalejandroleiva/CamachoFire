@@ -65,7 +65,7 @@ const CatalogoClientes = () => {
             id: office.id || 0,
             companyName: office.companyName || '',
             extintores: 0,
-            matriz: !!office.parentOffice,
+            matriz:office.parentOffice,
           }));
 
         // Default structure shared in both cases
@@ -92,19 +92,22 @@ const CatalogoClientes = () => {
         } else {
           const localClients = (await dri.select().from(schema.Sucursales).execute())
             .filter(x => x.sucursales_clientes === data.id);
+            
 
           const sucursales = localClients.map(client => ({
             id: client.sucursal_id || 0,
             companyName: client.company_name || '',
             extintores: 0,
-            matriz: !!client.matriz,
+            matriz: client.matriz,
           }));
 
           dispatch(setClienteExtintor({ idCLiente: data.client_id as number }));
           dispatch(
             setCliente({
               ...basePayload,
+              //@ts-ignore
               sucursales,
+              //@ts-ignore
               sucursales_copy: [...sucursales],
             })
           );
