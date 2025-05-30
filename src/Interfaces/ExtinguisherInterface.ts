@@ -51,7 +51,7 @@ export interface ExtintorForm{
     aditionalComment:string,
     clientLocation:string,
     clientFolio:string,
-    manufacture_date:string,
+    manufacturingDate:string,
     status:number,
     idExtinguisher:number,
     idOffice:number,

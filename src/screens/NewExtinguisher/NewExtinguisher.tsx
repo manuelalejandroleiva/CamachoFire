@@ -111,22 +111,16 @@ const NewExtinguisher = () => {
             aditionalComment: search.coments.value,
             clientLocation: search.ubicacion.value,
             clientFolio: search.folio.value,
-            manufacture_date: search.fechafabricacion.value,
+            manufacturingDate: search.fechafabricacion.value,
             status: 1,
             idExtinguisher: extinguisher?.id as number,
             idOffice: officeId as number,
             idClient: idCLiente as number
         }
-
-
-
-
         const isConnected = await checkInternetConnection();
-
         if (isConnected) {
             try {
                 const request = await ExtinguisherService.postExtinguishers(data);
-                
                 //@ts-ignore
                 if (request && typeof request.msg === "string") {
                     //@ts-ignore
