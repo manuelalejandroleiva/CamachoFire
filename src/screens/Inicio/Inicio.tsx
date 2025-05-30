@@ -132,7 +132,7 @@ const Inicio = () => {
 
                     </View>
 
-                    <View style={tw`flex w-full flex-row items-start justify-evenly flex-wrap pt-4 `}>
+                    <View style={tw`flex w-full flex-row items-start justify-evenly flex-wrap pt-4 shadow-lg`}>
                         {directAccess.map((s, t) => {
                             return (
                                 <View key={s.id} style={tw`flex my-4`}>
@@ -140,10 +140,15 @@ const Inicio = () => {
                                 </View>
                             )
                         })}
-                        <FloatingButton text='Offline' onPress={() => setVisible(!visible)} />
+                        
                     </View>
 
-                    <View style={tw`flex w-full items-center justify-between  `}>
+
+                    <TouchableOpacity style={tw`flex w-[350px] items-center justify-center bg-[${colorpallet.blue}] h-[50px] `} onPress={() => setVisible(!visible)}>
+                        <Text style={tw`text-white`}> MODO SIN CONEXION</Text>
+                    </TouchableOpacity>
+
+                    <View style={tw`flex w-full items-center justify-between mt-2 `}>
                         <View style={tw`flex-grow-1 w-[350px] bg-white rounded-lg border-black shadow-lg gap-8`}>
                             <Text style={tw`text-black font-bold text-xl pt-2 px-2`}>Extintores Procesados</Text>
 
@@ -245,6 +250,7 @@ const Inicio = () => {
                                         setSelectedClientes(prev => prev.filter(cliente => cliente.id !== s.id));
                                     } else {
                                         // Add item to selection
+                                        //@ts-ignore
                                         setSelectedClientes(prev => [...prev, s]);
                                     }
                                 }}
@@ -266,7 +272,7 @@ const Inicio = () => {
                             </TouchableOpacity>
                         );
                     }) : <View style={tw`flex-grow-1 w-full h-full items-center justify-center`}>
-                        <ActivityIndicator size="large" color="#0000ff" />
+                        <ActivityIndicator size="large" color={colorpallet.blue_orange} />
                         <Text style={tw`font-bold text-lg mt-4`}>Cargando Clientes</Text>
                     </View>}
                 </ScrollView>

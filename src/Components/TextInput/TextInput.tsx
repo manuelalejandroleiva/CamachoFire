@@ -200,7 +200,7 @@ const TextInput = (
             "px-2",
             "bg-[#F3F6F9]",
             "border-b-4",
-            "border-indigo-500"
+            
 
           ) : tw.style(
             "w-full",
@@ -210,7 +210,7 @@ const TextInput = (
             "px-2",
             "border-[#F3F6F9]",
             "border-b-4",
-            "border-indigo-500"
+            
 
 
           ),

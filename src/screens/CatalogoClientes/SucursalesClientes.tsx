@@ -16,6 +16,7 @@ import { setClienteExtintor } from '@/src/Store/ClienteExtintor.store'
 import { useFieldControl } from '@/lib/Forms'
 import { CLienteSucursal, setCliente } from '@/src/Store/Cliente.store'
 import { useSQLiteContext } from 'expo-sqlite'
+import * as Animatable from 'react-native-animatable';
 import { drizzle } from 'drizzle-orm/expo-sqlite'
 import *  as schema from '@/db/schema'
 
@@ -54,7 +55,7 @@ const SucursalesClientes = () => {
     contactName,
     id,
     sucursales, sucursales_copy } = useAppSelector((state: RootState) => state.ClienteStore);
-     
+
 
 
   const filterall = async () => {
@@ -62,8 +63,8 @@ const SucursalesClientes = () => {
       //@ts-ignore
       where: { sucursales_clientes: id },
     });
-    
-    console.log(exi.length)
+
+
 
   }
 
@@ -101,12 +102,12 @@ const SucursalesClientes = () => {
         type='user'
         leftIcon={<SearchIcon />}
         style={[tw`rounded rounded-lg border-2 w-[350px]`, { borderBottomWidth: 1, borderBottomColor: colorpallet.primary }]}
-        placeholder="Search"
+        placeholder="Buscar"
         placeholderTextColor={colorpallet.primary}
         value={search.search.value}
         onChangeText={(s) => searchHandle(s)} />
     </LayoutHeader><ScrollView nestedScrollEnabled contentContainerStyle={tw`flex  w-full items-center justify-between`}>
-
+    <Animatable.View animation="bounceIn" duration={600}>
         <View style={tw`flex-1 flex-row w-[350px]  bg-white rounded-lg items-center justify-start my-2  `}>
 
           <View style={tw`flex  items-start justify-between px-2 gap-2`}>
@@ -132,27 +133,31 @@ const SucursalesClientes = () => {
 
         <View style={tw`flex w-[300px] items-center border-b border-gray-300 justify-between`}></View>
 
+      
+          {sucursales?.map((s: any, index: number) => {
 
-        {sucursales?.map((s: any, index: number) => {
-          
-          return (
-            <TouchableOpacity key={`${s.id ?? 'key'}_${index}`} style={tw`flex-1  w-[350px]  bg-white rounded-lg items-start justify-start mt-2 px-4 p-2  `}
-              onPress={() => {
-                dispatch(setClienteExtintor({ officeId: s.id }))
-                navigates('ExtintoresSucursal')
-              }}>
-              <Text style={tw` font-bold  `}>
-                {s.companyName}
-              </Text>
-              <Text style={tw`   `}>
-                Matriz: <Text style={tw`font-bold text-lg`}>{s.matriz ? `Si` : `No`}</Text>
-              </Text>
-              <Text style={tw`   `}>
-                Extintores en sucursal: <Text style={tw`font-bold `}>{s.extintores}</Text>
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
+            return (
+              <TouchableOpacity key={`${s.id ?? 'key'}_${index}`} style={tw`flex-1  w-[350px]  bg-white rounded-lg items-start justify-start mt-2 px-4 p-2  `}
+                onPress={() => {
+                  dispatch(setClienteExtintor({ officeId: s.id }))
+                  navigates('ExtintoresSucursal')
+                }}>
+                <Text style={tw` font-bold  text-md `}>
+                  {s.companyName}
+                </Text>
+                <Text style={tw`   `}>
+                  Matriz: <Text style={tw`font-bold text-md`}>{s.matriz ? `Si` : `No`}</Text>
+                </Text>
+                <Text style={tw`   `}>
+                  Extintores en sucursal: <Text style={tw`font-bold text-md  `}>{s.extintores}</Text>
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+
+
+        </Animatable.View>
+
 
       </ScrollView>
     </>

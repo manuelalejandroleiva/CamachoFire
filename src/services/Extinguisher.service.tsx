@@ -3,7 +3,7 @@ import ApiService from "./api.service";
 
 import AxiosHeaders from "./axiosheaders.service";
 
-import { BulkExtinguisherResponse, ClientExtinguisher, Extinguisher, ExtinguisherData, Extinguishers, ExtinguisherSucursal, ExtinguisherSucursalData, ExtintorForm, ResponseExtintor } from "../Interfaces/ExtinguisherInterface";
+import { BulkExtinguisherResponse, ClientExtinguisher, Extinguisher, ExtinguisherData, Extinguishers, ExtinguisherSucursalData, ExtintorForm, ResponseExtintor } from "../Interfaces/ExtinguisherInterface";
 
 
 class ExtinguisherService {

@@ -1,10 +1,12 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { ExtinguisherSucursalData } from "../Interfaces/ExtinguisherInterface";
 
 
 
 export interface RouteAppsGeneral {
   route:string,
-  id:number
+  id:number,
+  instance?:ExtinguisherSucursalData
   
   
 }

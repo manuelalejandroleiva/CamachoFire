@@ -5,6 +5,7 @@ import { tw } from '@/lib'
 import { useFocusEffect, useRoute } from '@react-navigation/native'
 import { colorpallet } from '../color/color'
 import { useFieldControl } from '@/lib/Forms'
+import { useAuth } from '@/src/Hooks/useAuth'
 
 interface Props {
     formatted?: (s: string) => void,
@@ -18,6 +19,7 @@ const CalendarPicker = ({ formatted, text, disable, textbottom }: Props) => {
     const [dateFormatted, setDateFormatted] = useState<string>("")
     const [showPicker, setShowPicker] = useState<boolean>(false)
     const route = useRoute()
+    const { showToast } = useAuth()
     const search = {
         search: useFieldControl<string>("")
     }
@@ -32,6 +34,7 @@ const CalendarPicker = ({ formatted, text, disable, textbottom }: Props) => {
             setDate(selectedDate)
             toggleDatePicker()
         }
+        setShowPicker(false) // Cierra el picker siempre, sea que seleccione o no
     }
 
     useEffect(() => {
@@ -40,8 +43,13 @@ const CalendarPicker = ({ formatted, text, disable, textbottom }: Props) => {
             const month = (date.getMonth() + 1).toString().padStart(2, '0')
             const day = date.getDate().toString().padStart(2, '0')
             const formattedDate = `${year}/${month}/${day}`
-            setDateFormatted(formattedDate)
-            formatted && formatted(formattedDate)
+            if (date <= new Date()) {
+                setDateFormatted(formattedDate)
+                formatted && formatted(formattedDate)
+            } else {
+                showToast("La fecha no puede ser posterior", 'danger')
+            }
+
         }
     }, [date, route.name])
 

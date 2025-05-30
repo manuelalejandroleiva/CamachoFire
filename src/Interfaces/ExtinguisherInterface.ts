@@ -51,7 +51,7 @@ export interface ExtintorForm{
     aditionalComment:string,
     clientLocation:string,
     clientFolio:string,
-    manufacturingDate:string,
+    manufacture_date:string,
     status:number,
     idExtinguisher:number,
     idOffice:number,
@@ -72,6 +72,7 @@ export interface ExtinguisherSucursal {
 }
 
 export interface ExtinguisherSucursalData {
+    folio?: string;
     id:                number;
     tag?:                 string,
     location?:             string,
@@ -90,8 +91,8 @@ export interface ExtinguisherSucursalData {
     deletedAt:         null;
     client:            Client | null;
     office:            Office | null;
-    extinguishers:     Extinguishers | null;
-    Extinguisherlabel: Extinguisherlabel | null;
+    extinguisher:     Extinguishers | null;
+    extinguisherLabel: Extinguisherlabel | null;
     employee:          null;
 }
 

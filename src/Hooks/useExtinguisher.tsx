@@ -7,11 +7,13 @@ import { useSQLiteContext } from "expo-sqlite";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import NetInfo from '@react-native-community/netinfo';
 import *  as schema from '@/db/schema'
-import { eq } from "drizzle-orm";
+import { and, eq, or } from "drizzle-orm";
 import { tags } from "react-native-svg/lib/typescript/xmlTags";
 import { useAppDispatch, useAppSelector } from "../Store/hooks";
 import { RootState } from "../Store/store";
 import { setCliente } from "../Store/Cliente.store";
+import { checkInternetConnection } from "@/lib/Outputs";
+import { useAuth } from "./useAuth";
 
 
 
@@ -20,6 +22,8 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
     const [extinguishersData, setExtinguisherData] = useState<ExtinguisherData[]>([]);
     const [copyextinguishersData, setcopyextinguishersData] = useState<ExtinguisherData[]>([]);
     const [extinguisherErrors, setExtinguisherErrors] = useState<Record<string, string>>({});
+    const { idCLiente, officeId } = useAppSelector((state: RootState) => state.ClienteExtintor);
+    const { showToast } = useAuth()
 
     const [loading, setLoading] = useState<boolean>(false);
     const [loadingSincronize, setLoadingSincronize] = useState<boolean>(false)
@@ -152,7 +156,8 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
         }
     };
 
-    const changevisiblestate = () => {
+    const changevisiblestate = async () => {
+
 
         setVisible(!visible)
         setExtinguisherData([...copyextinguishersData])
@@ -174,46 +179,63 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
 
 
 
-
     const syncronize = async () => {
         setVisible(true);
         setLoadingSincronize(true);
         try {
-            const data = await dri.query.ExtintoresSucursalesTable.findMany({}).execute();
-            const clientExtinguishers: ClientExtinguisher[] = data.map(s => ({
-                idClient: s.idCliente,
-                idOffice: s.idOffice,
-                idExtinguisher: s.id_extintor,
-                clientFolio: s.folio,
-                labelCode: s.tag,
-                status: 1,
-                manufacturingDate: new Date(s.fechafabricacion),
-                clientLocation: s.ubicacion,
-                aditionalComment: s.comentarios,
-                lastMaintenance: s.ultimo_mantenimiento,
-                lastRecharge: s.ultima_recarga,
-                phDates: s.ph,
-            }));
+            // 1. Obtener extintores locales filtrados por cliente y oficina
+            if (idCLiente != null && officeId != null) {
+                const localData = await dri.query.ExtintoresSucursalesTable.findMany({
+                    where: and(
+                        eq(schema.ExtintoresSucursalesTable.idCliente, idCLiente),
+                        eq(schema.ExtintoresSucursalesTable.idOffice, officeId)
+                    )
+                }).execute();
+                const clientExtinguishers: ClientExtinguisher[] = localData.map(s => ({
+                    idClient: s.idCliente,
+                    idOffice: s.idOffice,
+                    idExtinguisher: s.id_extintor,
+                    clientFolio: s.folio,
+                    labelCode: s.tag,
+                    status: 1,
+                    manufacturingDate: new Date(s.fechafabricacion),
+                    clientLocation: s.ubicacion,
+                    aditionalComment: s.comentarios,
+                    lastMaintenance: s.ultimo_mantenimiento,
+                    lastRecharge: s.ultima_recarga,
+                    phDates: s.ph,
+                }));
 
-            const payload = { clientExtinguishers };
+                // 3. Enviar los datos a la API
+                const payload = { clientExtinguishers };
+                const response = await ExtinguisherService.bulkExtinguisher(payload);
+                //@ts-ignore
+                const resultMap = response.clientExtinguishersResultMap;
 
-            const response = await ExtinguisherService.bulkExtinguisher(payload);
-            //@ts-ignore
-            for (const [key, value] of Object.entries(response.clientExtinguishersResultMap)) {
-                if (String(value).includes("id")) {
-                    const data = (await dri.query.ExtintoresSucursalesTable.findMany({}).execute()).find(x => x.tag === key);
-                    if (data) {
-                        await dri
-                            .delete(schema.ExtintoresSucursalesTable)
-                            .where(eq(schema.ExtintoresSucursalesTable.tag, data.tag));
-                    }
+
+                for (const [key, value] of Object.entries(resultMap)) {
+                    //@ts-ignore
+                    setExtinguisherErrors(prevState => ({
+                        ...prevState,
+                        [key]: value
+                    }));
+                    //@ts-ignore
+                    
+                    await dri.delete(schema.ExtintoresSucursalesTable).where(
+                        and(
+
+                            eq(schema.ExtintoresSucursalesTable.idCliente, idCLiente as number),
+                            eq(schema.ExtintoresSucursalesTable.idOffice, officeId as number),
+                            eq(schema.ExtintoresSucursalesTable.tag, key)
+                        )
+                    );   
                 }
             }
+
+            // 5. Actualizar estado y errores
             dispatch(setCliente({ counter: (counter as number) + 1 }));
+            
 
-
-            //@ts-ignore
-            setExtinguisherErrors(response.clientExtinguishersResultMap);
         } catch (error) {
             console.log("Error sincronizando extintores:", error);
         } finally {
@@ -221,11 +243,20 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
         }
     };
 
-
     const cleanExtingisher = async () => {
-        setExtinguisherErrors({})
-        setVisible(false)
-    }
+        setExtinguisherErrors({});
+        setVisible(false);
+    };
+
+    useEffect(() => {
+        const cleanup = handleNetInfoChange();
+        return cleanup;
+    }, [handleNetInfoChange]);
+
+
+
+
+
 
     useEffect(() => {
         const cleanup = handleNetInfoChange();
@@ -233,7 +264,6 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
     }, [handleNetInfoChange]);
 
     return {
-
         extinguishers,
         extinguisherErrors,
         loading,
@@ -247,6 +277,5 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
         searchExtinguisher,
         getExtinguishersAll,
         syncronize
-
     };
 };

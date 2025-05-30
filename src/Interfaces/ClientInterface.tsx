@@ -9,6 +9,9 @@ export interface ResponseCLient {
 
 
 
+
+
+
 export interface CompanyData {
     id:                              number;
     companyName:                     string;
@@ -44,7 +47,13 @@ export interface CompanyData {
     clientPayment?:                   ClientPayment;
     offices?:                         Office[] ;
     client_id?:                        number | null
+
+
+
+
 }
+
+
 
 export interface ClientContact {
     id:                number;
@@ -58,8 +67,77 @@ export interface ClientContact {
     clients_idclients: number;
     createdAt:         Date;
     updatedAt:         Date;
+    deletedAt:         null;
 }
 
+export interface AccountExecutive {
+    id:                    number;
+    name:                  AccountExecutiveName;
+    lastNames:             LastNames;
+    email:                 Email;
+    userName:              UserName;
+    userLogo:              null | string;
+    country:               Country | null;
+    state:                 State | null;
+    city:                  City | null;
+    zip:                   string;
+    neighborhood:          Neighborhood;
+    street:                string;
+    extNumber:             string;
+    intNumber:             string;
+    phone:                 Phone;
+    cellphone:             Cellphone;
+    status:                boolean;
+    position:              Position;
+    createdAt:             Date;
+    updatedAt:             Date;
+    warehouse_idwarehouse: number | null;
+    roles_idroles:         number;
+    clients_idclient:      null;
+    offices_idoffice:      null;
+    role:                  CompanySize;
+    linesHasUsers:         LinesHasUser[];
+}
+
+
+
+export interface CompanySize {
+    id:          number;
+    description: CompanySizeDescription;
+    createdAt:   Date;
+    updatedAt:   Date;
+    deletedAt:   null;
+    status?:     boolean;
+}
+
+
+export enum CompanySizeDescription {
+    Administrador = "ADMINISTRADOR",
+    EjecutivoDeCuenta = "EJECUTIVO DE CUENTA",
+    Grande = "GRANDE",
+    Mediana = "MEDIANA",
+    Pequeña = "PEQUEÑA",
+}
+
+
+
+export enum AccountExecutiveName {
+    Almendra = "Almendra",
+    Andrea = "Andrea",
+    Carlos = "Carlos",
+    Elena = "Elena",
+    Emmanuel = "Emmanuel ",
+    FernandoElias = "Fernando Elias",
+    GloriaLiliana = "Gloria Liliana",
+    Humberto = "Humberto",
+    JuanCarlos = "Juan Carlos",
+    Luis = "Luis",
+    MiriamElena = "Miriam Elena",
+    Paloma = "Paloma",
+    ReneAlonso = "Rene Alonso",
+    SH07FranciscoAdmin = "SH07 Francisco admin",
+    VictorManuel = "Victor Manuel",
+}
 export interface ClientDocument {
     id:                number;
     name:              null | string;
