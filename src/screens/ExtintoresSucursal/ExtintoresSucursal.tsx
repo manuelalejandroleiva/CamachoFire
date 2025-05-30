@@ -52,6 +52,9 @@ const ExtintoresSucursal = () => {
     const dispatch = useAppDispatch()
     const { syncronize, extinguisherErrors, cleanExtingisher, visible, loadingSincronize } = useExtinguisher()
     const db = useSQLiteContext()
+    const router =useRoute()
+    //@ts-ignore
+    
 
     const dri = drizzle(db, { schema })
 
@@ -150,6 +153,7 @@ const ExtintoresSucursal = () => {
 
 
     useEffect(() => {
+        
         getExtinguishers()
     }, [getExtinguishers])
 

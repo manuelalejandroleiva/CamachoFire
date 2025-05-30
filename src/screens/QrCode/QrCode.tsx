@@ -97,9 +97,7 @@ const QrCode = () => {
     // You can handle the QR scan result here
 
 
-    route && data && navigates(route, {
-      start: false
-    })
+    route && data && navigates(route)
 
 
 
