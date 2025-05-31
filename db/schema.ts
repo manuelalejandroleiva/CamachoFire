@@ -54,6 +54,7 @@ export const ExtintoresSucursalesTable = sqliteTable('ExtintoresSucursalesTable'
     id_extintor:integer('extintor_id').notNull().references(() => Extintores.id_false),
     ultima_recarga: text('ultima_recarga').notNull(),
     ultimo_mantenimiento: text('ultimo_mantenimiento').notNull(),
+    description:text('description').notNull(),
     ph: text('ph', { mode: 'json' })
         .notNull()
         .$type<string[]>()

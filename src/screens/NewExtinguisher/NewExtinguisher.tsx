@@ -155,7 +155,6 @@ const NewExtinguisher = () => {
                 const data = {
                     client_name:'Camacho Fire',
                     tag: search.tag.value,
-                    
                     fechafabricacion: search.fechafabricacion.value,
                     folio: search.folio.value,
                     ubicacion: search.ubicacion.value,
@@ -164,6 +163,7 @@ const NewExtinguisher = () => {
                     id_extintor: existingUsers?.id_false as number,
                     ultima_recarga: search.lastrecharge.value,
                     ultimo_mantenimiento: search.lastmaintenance.value,
+                    description:extinguisher?.description as string,
                     ph: Array.isArray(search.ph.value) ? search.ph.value : [],
                     idCliente: idCLiente as number,
                     idOffice: officeId as number,
