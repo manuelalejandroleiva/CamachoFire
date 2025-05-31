@@ -45,9 +45,6 @@ const Extintor = () => {
             ? instance.phDates
             : JSON.parse(instance?.phDates as string);
         const formatDat = formatDate(phDatesArray);
-        
-
-        
         setData([formatDat])
     }, [instance?.phDates]);
 
@@ -161,11 +158,12 @@ const Extintor = () => {
                     </View>
                     <View style={tw`flex w-full flex-row items-center justify-start flex-wrap`}>
                         {data.map((s: any, t: number) => {
+                            
 
                             return (
                                 <View key={t} style={tw`flex w-[250px] flex-row items-center justify-start my-1`}>
                                     <Text style={tw`text-gray-600 font-semibold text-md`}>Prueba hidrostática {t + 1}: </Text>
-                                    <Text style={tw`text-gray-600 font-semibold text-md`}>{s}</Text>
+                                    <Text style={tw`text-gray-600 font-semibold text-md`}>{s.includes('NaN')?`Ninguna`:s}</Text>
                                 </View>
                             )
                         })}

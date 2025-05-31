@@ -212,14 +212,7 @@ export const useClientes = () => {
 
 
 
-  const clearSearch = async () => {
-    setIsSearching(false);
-    setPage(1);
-    await getClientes(true);
-    scrollRef.current?.scrollTo({ y: 0, animated: true });
-  };
-
-
+  
 
   const searchClientesSU = useCallback(
     debounce(async (client: string) => {

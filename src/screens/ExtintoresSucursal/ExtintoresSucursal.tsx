@@ -52,11 +52,17 @@ const ExtintoresSucursal = () => {
     const dispatch = useAppDispatch()
     const { syncronize, extinguisherErrors, cleanExtingisher, visible, loadingSincronize } = useExtinguisher()
     const db = useSQLiteContext()
+    const router =useRoute()
+    //@ts-ignore
+    
 
     const dri = drizzle(db, { schema })
 
     const { idCLiente, officeId } = useAppSelector((state: RootState) => state.ClienteExtintor);
     const { counter } = useAppSelector((state: RootState) => state.ClienteStore);
+
+    const { 
+        sucursales } = useAppSelector((state: RootState) => state.ClienteStore);
     // const { loadMoreExtinguishers } = useExtinguisher(idCLiente as number, officeId as number)
 
     const [loading, setLoading] = useState<boolean>(false)
@@ -150,6 +156,7 @@ const ExtintoresSucursal = () => {
 
 
     useEffect(() => {
+        
         getExtinguishers()
     }, [getExtinguishers])
 
@@ -258,7 +265,9 @@ const ExtintoresSucursal = () => {
                         extinguishers.map((s: ExtinguisherSucursalData, index: number) => {
                             const phDatesArray = Array.isArray(s.phDates) ? s.phDates : JSON.parse(s.phDates);
                             const lastPhDate = phDatesArray[phDatesArray.length - 1];
-                            const lastmaintenance = `${s.lastMaintenance.getFullYear}` + '-' + `${s.lastMaintenance.getMonth}` + '-' + `${s.lastMaintenance.getDay}`
+                            const sucursal=sucursales?.find(x=>x.id==officeId)
+                            
+
 
 
 
@@ -267,22 +276,32 @@ const ExtintoresSucursal = () => {
                                     onPress={() => navigationRoute(s)} >
                                     <View style={tw`flex flex-row w-full items-start justify-start pt-2`}>
                                         <View style={tw`flex w-[250px] px-4`}>
-                                            <Text style={tw` text-black font-bold text-md uppercase`}>{s.client?.comercialName}</Text>
+                                            <Text style={tw` text-black font-bold text-md uppercase`}>{s.extinguisherLabel?.code || s.tag}</Text>
                                         </View>
                                     </View>
 
-                                    <View style={tw`flex w-full items-start justify-start px-4 flex-wrap `}>
+                                    <View style={tw`flex w-full items-start justify-start px-4 flex-wrap my-2 `}>
 
-                                        <Text style={tw`text-black  text-md`}>Folio: {s.clientFolio || s.folio}</Text>
-                                        <Text style={tw`text-black  text-md`}>Extintor: {s.extinguisherLabel?.code || s.tag}</Text>
-                                        <Text style={tw`text-black  text-md`}>Ubicacion: {s.clientLocation}</Text>
+                                        
+
+                                        <Text style={tw`text-black  text-md`}>Cliente: {s.client?.comercialName || s.client_name}</Text>
+                                        <Text style={tw`text-black  text-md`}>Sucursal: {s.office?.companyName||sucursal?.companyName }</Text>
+                                        <Text style={tw`text-black  text-md`}>Extintor: {s.extinguisher?.description|| s.description }</Text>
 
                                         <Text style={tw`text-black  text-md`}>
-                                            Fecha de último servicio: {s.lastMaintenance ? convertToISO(s.lastMaintenance.toString()) : 'N/A'}
+                                            Ubicacion: {s.location || s.clientLocation}
                                         </Text>
 
                                         <Text style={tw`text-black  text-md`}>
-                                            Fecha de última PH:
+                                            Ultimo servicio:
+                                            {s.lastService}
+                                        </Text>
+                                        <Text style={tw`text-black  text-md`}>
+                                           Fecha de  Ultimo servicio:
+                                            {convertToISO((s.lastMaintenance instanceof Date ? s.lastMaintenance.toISOString() : s.lastMaintenance)  )}
+                                        </Text>
+                                        <Text style={tw`text-black  text-md`}>
+                                            Fecha de ultima PH:
                                             {lastPhDate ? convertToISO(lastPhDate || lastPhDate[0]) : 'N/A'}
                                         </Text>
                                     </View>

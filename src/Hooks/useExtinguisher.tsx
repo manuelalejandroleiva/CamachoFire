@@ -157,11 +157,8 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
     };
 
     const changevisiblestate = async () => {
-
-
         setVisible(!visible)
         setExtinguisherData([...copyextinguishersData])
-
 
     }
 

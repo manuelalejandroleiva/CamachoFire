@@ -1,0 +1,1 @@
+ALTER TABLE `ExtintoresSucursalesTable` ADD `description` text NOT NULL;
