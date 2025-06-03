@@ -91,7 +91,7 @@ const QrCode = () => {
         //@ts-ignore
         code: [...code, { name: name, code: data }]
       }));
-      dispatch(setCamera({ active: false }))
+      dispatch(setCamera({ active: false,start:true }))
 
     }
     // You can handle the QR scan result here

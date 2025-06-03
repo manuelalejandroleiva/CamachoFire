@@ -17,6 +17,7 @@ import { useAuth } from "./useAuth";
 
 
 
+
 export const useExtinguisher = (initialSucursal?: number, initialOffice?: number) => {
     const [extinguishers, setExtinguishers] = useState<ExtinguisherSucursalData[]>([]);
     const [extinguishersData, setExtinguisherData] = useState<ExtinguisherData[]>([]);
@@ -98,7 +99,6 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
 
         } else {
             const existingExtinguishers = await dri.select().from(schema.Extintores).execute();
-
             const companyExtinguishers: ExtinguisherData[] = existingExtinguishers.map(item => ({
                 id: item.id,
                 capacity: 0,
@@ -148,13 +148,61 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
     };
 
 
-    const searchExtinguisher = (description: string) => {
-        if (description) {
-            setExtinguisherData(x => x.filter(s => s.description.toLowerCase().includes(description.toLowerCase())));
-        } else if (visible) {
-            setExtinguisherData([...copyextinguishersData]);
+    const searchExtinguisher = async (description: string) => {
+        const check = await checkInternetConnection()
+        if (check) {
+            if (description) {
+                setExtinguisherData(x => x.filter(s => s.description.toLowerCase().includes(description.toLowerCase())));
+            } else if (visible) {
+                setExtinguisherData(copyextinguishersData);
+            }
+
+        } else {
+            // Paso 1: Obtener los datos
+            const allExtintores = await dri.select().from(schema.Extintores).execute();
+
+            // Paso 2: Filtrar por descripción (si se proporciona)
+            const searchTerm = (description ?? '').trim().toLowerCase();
+            const filtered = allExtintores.filter(x =>
+                x.description?.toLowerCase().includes(searchTerm)
+            );
+
+            // Paso 3: Eliminar duplicados por id_false (o id si no existe)
+            const uniqueByIdFalse = Object.values(
+                filtered.reduce((acc, item) => {
+                    const key = item.id_false ?? item.id;
+                    if (!acc[key]) acc[key] = item;
+                    return acc;
+                }, {} as Record<number, typeof filtered[number]>)
+            );
+            
+
+           // Paso 4: Mapear al formato ExtinguisherData
+           //@ts-ignore
+            const extinguishers: ExtinguisherData[] = uniqueByIdFalse.map(item => ({
+                id: item.id_false ?? item.id,
+                capacity: 0,
+                capacityUnit: 'KILOGRAMOS',
+                description: item.description,
+                status: 1,
+                createdAt: new Date(),
+                updatedAt: new Date(),
+                deletedAt: null,
+                Agents: null,
+                Brands: null,
+            }));
+
+            //console.log(extinguishers)
+
+            //Paso 5: Actualizar estado sin duplicados
+            setExtinguisherData(extinguishers);
+            setcopyextinguishersData(extinguishers);
+
+
+
+
         }
-    };
+    }
 
     const changevisiblestate = async () => {
         setVisible(!visible)
@@ -217,7 +265,7 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
                         [key]: value
                     }));
                     //@ts-ignore
-                    
+
                     await dri.delete(schema.ExtintoresSucursalesTable).where(
                         and(
 
@@ -225,13 +273,13 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
                             eq(schema.ExtintoresSucursalesTable.idOffice, officeId as number),
                             eq(schema.ExtintoresSucursalesTable.tag, key)
                         )
-                    );   
+                    );
                 }
             }
 
             // 5. Actualizar estado y errores
             dispatch(setCliente({ counter: (counter as number) + 1 }));
-            
+
 
         } catch (error) {
             console.log("Error sincronizando extintores:", error);
@@ -275,4 +323,5 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
         getExtinguishersAll,
         syncronize
     };
-};
+}
+

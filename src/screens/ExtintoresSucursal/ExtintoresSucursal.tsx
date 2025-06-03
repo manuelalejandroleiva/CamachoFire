@@ -29,6 +29,7 @@ import { setRouteInternalDigital } from '@/src/Store/IntenalRoute.store'
 import { setCamera } from '@/src/Store/Camera.store'
 import { setRoute } from '@/src/Store/Route.store'
 import { setRouteGeneral } from '@/src/Store/RouteAppsGeneral'
+import { useClientes } from '@/src/Hooks/useClientes'
 
 
 interface Data {
@@ -52,16 +53,17 @@ const ExtintoresSucursal = () => {
     const dispatch = useAppDispatch()
     const { syncronize, extinguisherErrors, cleanExtingisher, visible, loadingSincronize } = useExtinguisher()
     const db = useSQLiteContext()
-    const router =useRoute()
+    const router = useRoute()
+    const { clientes } = useClientes()
     //@ts-ignore
-    
+
 
     const dri = drizzle(db, { schema })
 
     const { idCLiente, officeId } = useAppSelector((state: RootState) => state.ClienteExtintor);
     const { counter } = useAppSelector((state: RootState) => state.ClienteStore);
 
-    const { 
+    const {
         sucursales } = useAppSelector((state: RootState) => state.ClienteStore);
     // const { loadMoreExtinguishers } = useExtinguisher(idCLiente as number, officeId as number)
 
@@ -114,6 +116,7 @@ const ExtintoresSucursal = () => {
                     lastRecharge: new Date(item.ultima_recarga),
                     id_extintor: item.id_extintor,
                     phDates: item.ph,
+                    description: item.description,
                     status: 1,
                     createdAt: new Date(),
                     updatedAt: new Date(),
@@ -156,7 +159,7 @@ const ExtintoresSucursal = () => {
 
 
     useEffect(() => {
-        
+
         getExtinguishers()
     }, [getExtinguishers])
 
@@ -265,12 +268,8 @@ const ExtintoresSucursal = () => {
                         extinguishers.map((s: ExtinguisherSucursalData, index: number) => {
                             const phDatesArray = Array.isArray(s.phDates) ? s.phDates : JSON.parse(s.phDates);
                             const lastPhDate = phDatesArray[phDatesArray.length - 1];
-                            const sucursal=sucursales?.find(x=>x.id==officeId)
-                            
-
-
-
-
+                            const sucursal = sucursales?.find(x => x.id == officeId)
+                            const clientesse = clientes.find(x => x.client_id == idCLiente)?.comercialName
                             return (
                                 <TouchableOpacity key={`${s.id ?? 'key'}_${index}`} style={tw`flex w-[350px] bg-white rounded-lg items-center justify-start my-2 mb-2`}
                                     onPress={() => navigationRoute(s)} >
@@ -280,13 +279,13 @@ const ExtintoresSucursal = () => {
                                         </View>
                                     </View>
 
-                                    <View style={tw`flex w-full items-start justify-start px-4 flex-wrap my-2 `}>
+                                    <View style={tw`flex w-full items-start justify-start px-4 flex-wrap my-1 mb-2 `}>
 
-                                        
 
-                                        <Text style={tw`text-black  text-md`}>Cliente: {s.client?.comercialName || s.client_name}</Text>
-                                        <Text style={tw`text-black  text-md`}>Sucursal: {s.office?.companyName||sucursal?.companyName }</Text>
-                                        <Text style={tw`text-black  text-md`}>Extintor: {s.extinguisher?.description|| s.description }</Text>
+
+                                        <Text style={tw`text-black  text-md`}>Cliente: {s.client?.comercialName || clientesse}</Text>
+                                        <Text style={tw`text-black  text-md`}>Sucursal: {s.office?.companyName || sucursal?.companyName}</Text>
+                                        <Text style={tw`text-black  text-md`}>Extintor: {s.extinguisher?.description || s.description}</Text>
 
                                         <Text style={tw`text-black  text-md`}>
                                             Ubicacion: {s.location || s.clientLocation}
@@ -297,8 +296,8 @@ const ExtintoresSucursal = () => {
                                             {s.lastService}
                                         </Text>
                                         <Text style={tw`text-black  text-md`}>
-                                           Fecha de  Ultimo servicio:
-                                            {convertToISO((s.lastMaintenance instanceof Date ? s.lastMaintenance.toISOString() : s.lastMaintenance)  )}
+                                            Fecha de  Ultimo servicio:
+                                            {convertToISO((s.lastMaintenance instanceof Date ? s.lastMaintenance.toISOString() : s.lastMaintenance))}
                                         </Text>
                                         <Text style={tw`text-black  text-md`}>
                                             Fecha de ultima PH:
