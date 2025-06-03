@@ -37,6 +37,7 @@ import { useSQLiteContext } from 'expo-sqlite'
 import { drizzle } from 'drizzle-orm/expo-sqlite'
 import *  as schema from '@/db/schema'
 import { useToast } from 'react-native-toast-notifications'
+import { useClientes } from '@/src/Hooks/useClientes'
 
 export interface DataModel {
     id?: number,
@@ -62,16 +63,18 @@ const NewExtinguisher = () => {
     const [anothervisible, setanothervisible] = useState<boolean>(false)
     const { idCLiente, officeId } = useAppSelector((state: RootState) => state.ClienteExtintor);
     const { counter } = useAppSelector((state: RootState) => state.ClienteStore);
+    const { clientes} = useClientes()
     const { extinguishersData, loadMoreExtinguishers, searchExtinguisher, loadMinisExtinguishers,
         changevisiblestate, visible
     } = useExtinguisher(idCLiente, officeId)
     const { code } = useAppSelector((state: RootState) => state.RouteInternalSlice);
+    const { start } = useAppSelector((state: RootState) => state.CameraSlice);
     const [extinguisher, setExtinguisher] = useState<Extintor>()
 
     const dispatch = useAppDispatch()
-    const route = useRoute()
+    
     //@ts-ignore
-    const { start } = route.params
+
     const search = {
         tag: useFieldControl<string>(""),
         fechafabricacion: useFieldControl<string>(""),
@@ -93,6 +96,7 @@ const NewExtinguisher = () => {
     useEffect(() => {
         if (code && code.length > 0) {
             const foundCode = [...code].reverse().find(s => s.name === "NEX")?.code
+            dispatch(setCamera({active:true,start:true}))
 
             search.tag.handleInputValue(foundCode as string)
         }
@@ -153,7 +157,7 @@ const NewExtinguisher = () => {
                   )
                 });
                 const data = {
-                    client_name:'Camacho Fire',
+                    client_name:clientes.find(x=>x.client_id==idCLiente)?.comercialName as string,
                     tag: search.tag.value,
                     fechafabricacion: search.fechafabricacion.value,
                     folio: search.folio.value,
@@ -168,6 +172,7 @@ const NewExtinguisher = () => {
                     idCliente: idCLiente as number,
                     idOffice: officeId as number,
                 };
+                
                 try {
                     if (!extinguisherFolio) {
                         await dri.insert(schema.ExtintoresSucursalesTable).values(data).execute();
