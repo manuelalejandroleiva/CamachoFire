@@ -1,3 +1,4 @@
+import { ExtintorForm } from "@/src/Interfaces/ExtinguisherInterface";
 import NetInfo from "@react-native-community/netinfo";
 
 export const convertToSpanishDate = (dateString: string) => {
@@ -32,4 +33,39 @@ export const formatDate = (dateString: string) => {
 export const checkInternetConnection = async (): Promise<boolean> => {
   const state = await NetInfo.fetch();
   return state.isConnected ?? false;
+};
+
+export const fieldNames: Record<keyof ExtintorForm, string> = {
+  labelCode: "Código de etiqueta",
+  phDates: "Fechas PH",
+  lastRecharge: "Última recarga",
+  lastMaintenance: "Último mantenimiento",
+  aditionalComment: "Comentario adicional",
+  clientLocation: "Ubicación",
+  clientFolio: "Folio del cliente",
+  manufacturingDate: "Fecha de fabricación",
+  status: "Estado",
+  idExtinguisher: "ID del extintor",
+  idOffice: "ID de la oficina",
+  idClient: "ID del cliente",
+  extinguisher: 'Extingidor'
+};
+
+export const getMissingFields = (
+  data: ExtintorForm,
+  extraValidations: { field: string; label: string }[] = []
+): string[] => {
+  const optionalFields: (keyof ExtintorForm)[] = ["aditionalComment"]; // Campos opcionales
+
+  const missing = Object.entries(data)
+    .filter(([key, value]) =>
+      !optionalFields.includes(key as keyof ExtintorForm) && (value === null || value === undefined || value === "")
+    )
+    .map(([key]) => fieldNames[key as keyof ExtintorForm]);
+
+  for (const check of extraValidations) {
+    if (!check.field) missing.push(check.label);
+  }
+
+  return missing;
 };

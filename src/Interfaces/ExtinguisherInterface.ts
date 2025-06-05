@@ -46,9 +46,10 @@ export interface Contactos {
 export interface ExtintorForm {
     labelCode: string,
     phDates: string[],
+    extinguisher?:string,
     lastRecharge: string,
     lastMaintenance: string,
-    aditionalComment: string,
+    aditionalComment?: string,
     clientLocation: string,
     clientFolio: string,
     manufacturingDate: string,

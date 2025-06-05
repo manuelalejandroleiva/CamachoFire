@@ -11,10 +11,11 @@ interface Props {
     formatted?: (s: string) => void,
     text?: string,
     disable?: boolean,
+    errorMessage?: string,
     textbottom?: string,
 }
 
-const CalendarPicker = ({ formatted, text, disable, textbottom }: Props) => {
+const CalendarPicker = ({ formatted, text, disable, textbottom, errorMessage }: Props) => {
     const [date, setDate] = useState<Date | null>(null)
     const [dateFormatted, setDateFormatted] = useState<string>("")
     const [showPicker, setShowPicker] = useState<boolean>(false)
@@ -43,22 +44,22 @@ const CalendarPicker = ({ formatted, text, disable, textbottom }: Props) => {
             const month = (date.getMonth() + 1).toString().padStart(2, '0')
             const day = date.getDate().toString().padStart(2, '0')
             const formattedDate = `${year}/${month}/${day}`
-            if (date <= new Date()) {
+            if (date && date <= new Date()) {
                 setDateFormatted(formattedDate)
                 formatted && formatted(formattedDate)
             } else {
-                showToast("La fecha no puede ser posterior", 'danger')
+                showToast(errorMessage as string, 'danger')
             }
 
         }
     }, [date, route.name])
 
-    useFocusEffect(
-        useCallback(() => {
-            setDate(null);
-            setDateFormatted("");
-        }, [])
-    );
+    // useFocusEffect(
+    //     useCallback(() => {
+    //         setDate(null);
+    //         setDateFormatted("");
+    //     }, [])
+    // );
 
     return (
         <View style={tw`flex w-[320px] ${disable ? `flex-col` : `flex-row`} border-b ${disable ? `border-b-[${colorpallet.gray}]` : `border-b-[#000000]`} items-start justify-start`}>

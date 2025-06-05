@@ -228,9 +228,12 @@ const ExtintoresSucursal = () => {
             leftIcon={<TouchableOpacity onPress={handlegoBack} style={tw`flex flex-row items-center justify-between pt-4`}>
                 <ArrowBack color='#D9D9D9' />
             </TouchableOpacity>}
-            rightIcon={<TouchableOpacity onPress={() => navigates('NewExtinguisher', {
-                start: true
-            })} style={tw`flex pt-4`}>
+            rightIcon={<TouchableOpacity onPress={() => {
+                
+                navigates('NewExtinguisher',{
+                    start:"blank"
+                })
+            }} style={tw`flex pt-4`}>
                 <Plus />
 
             </TouchableOpacity>} />
@@ -246,7 +249,9 @@ const ExtintoresSucursal = () => {
                         dispatch(setCamera({ active: true }))
                         dispatch(setRouteInternalDigital({ route: 'ExtintoresSucursal', name: 'EXT_SUCU' }))
 
-                        navigates('Qrcode');
+                        navigates('Qrcode',{
+                            start:"blank"
+                        });
                     }}>
                     <Image source={require('@/assets/img/qr_code_scanner.png')} />
 
@@ -288,19 +293,19 @@ const ExtintoresSucursal = () => {
                                         <Text style={tw`text-black  text-md`}>Extintor: {s.extinguisher?.description || s.description}</Text>
 
                                         <Text style={tw`text-black  text-md`}>
-                                            Ubicacion: {s.location || s.clientLocation}
+                                        Ubicación:: {s.location || s.clientLocation}
                                         </Text>
 
                                         <Text style={tw`text-black  text-md`}>
-                                            Ultimo servicio:
+                                        Último servicio:
                                             {s.lastService}
                                         </Text>
                                         <Text style={tw`text-black  text-md`}>
-                                            Fecha de  Ultimo servicio:
+                                            Fecha de  Último servicio:
                                             {convertToISO((s.lastMaintenance instanceof Date ? s.lastMaintenance.toISOString() : s.lastMaintenance))}
                                         </Text>
                                         <Text style={tw`text-black  text-md`}>
-                                            Fecha de ultima PH:
+                                            Fecha de Última PH:
                                             {lastPhDate ? convertToISO(lastPhDate || lastPhDate[0]) : 'N/A'}
                                         </Text>
                                     </View>

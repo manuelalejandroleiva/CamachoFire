@@ -23,7 +23,7 @@ const QrCode = () => {
   const { route, code, name } = useAppSelector((state: RootState) => state.RouteInternalSlice);
   const { active } = useAppSelector((state: RootState) => state.CameraSlice);
   const dispatch = useAppDispatch()
-  const { handlegoBack } = useGoBack()
+
 
 
 
@@ -63,17 +63,6 @@ const QrCode = () => {
         const newImagePath = datas?.uri;
 
 
-
-        // Update the state with the new image path
-        // dispatch(setPicture({
-        //   path: [...dataPicture.path, newImagePath],
-        //   amount: dataPicture.path.length + 1
-        // }));
-
-        // // Optionally update local state if needed
-        // setImageArray(prevImageArray => [...prevImageArray, newImagePath]);
-
-        // navigates('DFotografias', { name: 'Testing' });
       } catch (error) {
 
         console.log(error)
@@ -82,7 +71,6 @@ const QrCode = () => {
   }
 
   const handleBarCodeScanned = ({ type, data }: { type: string, data: string }) => {
-
     if (active) {
       dispatch(setRouteInternalDigital({
         // Cambia 'cliente' por el nombre real del cliente
@@ -91,39 +79,41 @@ const QrCode = () => {
         //@ts-ignore
         code: [...code, { name: name, code: data }]
       }));
-      dispatch(setCamera({ active: false,start:true }))
+      dispatch(setCamera({ active: false, start: false }))
 
     }
-    // You can handle the QR scan result here
-
-
-    route && data && navigates(route)
-
-
-
+    route && data && navigates(route, {
+      start: true
+    })
   };
 
-  return (
-    
-    <View style={tw`flex-1 w-full relative`}>
-    {/* Botón de retroceso */}
-    <View style={tw`absolute pt-16 left-4 z-10 `}>
-      <TouchableOpacity onPress={handlegoBack} style={tw`bg-black/50 rounded-full p-2`}>
-        <ArrowBack color="white" />
-      </TouchableOpacity>
-    </View>
+  const returnback = () => {
+    route && navigates(route, {
+      start: "blank"
+    })
+  }
 
-    {/* Vista de cámara a pantalla completa */}
-    <CameraView
-      ref={cameraref}
-      style={tw`flex-1 w-full`}
-      onBarcodeScanned={handleBarCodeScanned}
-      facing={facing}
-      barcodeScannerSettings={{
-        barcodeTypes: ["qr"],
-      }}
-    />
-  </View>
+  return (
+
+    <View style={tw`flex-1 w-full relative`}>
+      {/* Botón de retroceso */}
+      <View style={tw`absolute pt-16 left-4 z-10 `}>
+        <TouchableOpacity onPress={returnback} style={tw`bg-black/50 rounded-full p-2`}>
+          <ArrowBack color="white" />
+        </TouchableOpacity>
+      </View>
+
+      {/* Vista de cámara a pantalla completa */}
+      <CameraView
+        ref={cameraref}
+        style={tw`flex-1 w-full`}
+        onBarcodeScanned={handleBarCodeScanned}
+        facing={facing}
+        barcodeScannerSettings={{
+          barcodeTypes: ["qr"],
+        }}
+      />
+    </View>
   );
 };
 

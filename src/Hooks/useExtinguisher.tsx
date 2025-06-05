@@ -236,6 +236,7 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
                         eq(schema.ExtintoresSucursalesTable.idOffice, officeId)
                     )
                 }).execute();
+                
                 const clientExtinguishers: ClientExtinguisher[] = localData.map(s => ({
                     idClient: s.idCliente,
                     idOffice: s.idOffice,
@@ -243,14 +244,14 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
                     clientFolio: s.folio,
                     labelCode: s.tag,
                     status: 1,
-                    manufacturingDate: new Date(s.fechafabricacion),
+                    manufacturingDate: new Date(s.fechafabricacion.replace(/\//g, "-")),
                     clientLocation: s.ubicacion,
                     aditionalComment: s.comentarios,
                     lastMaintenance: s.ultimo_mantenimiento,
                     lastRecharge: s.ultima_recarga,
                     phDates: s.ph,
                 }));
-
+               
                 // 3. Enviar los datos a la API
                 const payload = { clientExtinguishers };
                 const response = await ExtinguisherService.bulkExtinguisher(payload);
@@ -264,7 +265,7 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
                         ...prevState,
                         [key]: value
                     }));
-                    //@ts-ignore
+                    //ts-ignore
 
                     await dri.delete(schema.ExtintoresSucursalesTable).where(
                         and(
