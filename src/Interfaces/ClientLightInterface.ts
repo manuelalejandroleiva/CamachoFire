@@ -42,6 +42,8 @@ export interface Datum {
     clientDocuments:                 Client[];
     clientPayment:                   ClientPayment;
     offices:                         Office[];
+    extinguishersCount?:             number
+    
 }
 
 export interface AccountExecutive {

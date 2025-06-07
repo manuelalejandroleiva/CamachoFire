@@ -58,7 +58,9 @@ const NewExtinguisher = () => {
     const db = useSQLiteContext()
 
     const dri = drizzle(db, { schema })
+    const [resetKey, setResetKey] = useState(0)
     const { showToast } = useAuth()
+   
 
 
     const [anothervisible, setanothervisible] = useState<boolean>(false)
@@ -69,7 +71,7 @@ const NewExtinguisher = () => {
         changevisiblestate, visible
     } = useExtinguisher(idCLiente, officeId)
     const { code } = useAppSelector((state: RootState) => state.RouteInternalSlice);
-    const { start } = useAppSelector((state: RootState) => state.CameraSlice);
+    const { start_native } = useAppSelector((state: RootState) => state.CameraSlice);
     const [extinguisher, setExtinguisher] = useState<Extintor>()
 
     const dispatch = useAppDispatch()
@@ -97,14 +99,14 @@ const NewExtinguisher = () => {
     useEffect(() => {
         if (code && code.length > 0) {
             const foundCode = [...code].reverse().find(s => s.name === "NEX")?.code
-            dispatch(setCamera({ active: true, start: false }))
+            // dispatch(setCamera({ active: true, start_native: true }))
 
             search.tag.handleInputValue(foundCode as string)
-           
+
         }
     }, [code])
 
-    
+
 
 
     const fieldNames: Record<keyof ExtintorForm, string> = {
@@ -161,7 +163,7 @@ const NewExtinguisher = () => {
 
         const missingFields = getMissingFields(data, [
             { field: extinguisher?.id ? extinguisher.id.toString() : null, label: "Extintor" }
-          ])
+        ])
 
         if (missingFields.length > 0) {
             missingFields.forEach(field =>
@@ -182,6 +184,7 @@ const NewExtinguisher = () => {
                         showToast(response.msg, "error");
                     } else {
                         dispatch(setCliente({ counter: (counter as number) + 1 }));
+                        resetSearch()
                         //@ts-ignore
                         showToast(response?.mnsg ?? "Extintor guardado correctamente", "info");
                         setanothervisible(false);
@@ -242,6 +245,7 @@ const NewExtinguisher = () => {
             try {
                 await dri.insert(schema.ExtintoresSucursalesTable).values(offlineData).execute();
                 dispatch(setCliente({ counter: (counter as number) + 1 }));
+                resetSearch()
                 navigates("ExtintoresSucursal");
             } catch (error) {
                 console.error("❌ Error en insert offline:", error);
@@ -252,13 +256,27 @@ const NewExtinguisher = () => {
 
 
 
-    
-      
-   
+
+
+    const resetSearch = () => {
+
+        search.tag.handleInputValue('')
+        search.fechafabricacion.handleInputValue('')
+        search.folio.handleInputValue('')
+        search.ubicacion.handleInputValue('')
+        search.coments.handleInputValue('')
+        search.lastrecharge.handleInputValue('')
+        search.lastmaintenance.handleInputValue('')
+        search.ph.handleInputValue([''])
+        setExtinguisher(undefined)
+        setResetKey(prev => prev + 1)
+
+
+    }
 
 
 
-  
+
 
 
 
@@ -343,8 +361,8 @@ const NewExtinguisher = () => {
                         <CalendarPicker formatted={s => {
                             if (s)
                                 search.fechafabricacion.handleInputValue(s)
-                            
-                        }} text='Fecha de fabricación' errorMessage='Es obligatorio introducir una fecha de fabricacion' />
+
+                        }} text='Fecha de fabricación' errorMessage='Es obligatorio introducir una fecha de fabricacion' resetKey={resetKey} />
 
                     </View>
                     <View style={tw`flex w-[350px]  items-center justify-around  `}>
@@ -373,18 +391,18 @@ const NewExtinguisher = () => {
                             if (s)
                                 search.lastrecharge.handleInputValue(convertToISO(s))
 
-                        }} text='Última recarga' errorMessage='Es obligatorio introducir una ultima fecha de recarga' />
+                        }} text='Última recarga' errorMessage='Es obligatorio introducir una ultima fecha de recarga'  resetKey={resetKey}/>
 
                     </View>
                     <View style={tw`flex w-[350px]  items-center justify-around  `}>
-                        <CalendarPicker  formatted={s => {
+                        <CalendarPicker formatted={s => {
                             if (s)
 
                                 search.lastmaintenance.handleInputValue(convertToISO(s))
-                            else 
+                            else
                                 search.lastmaintenance.handleInputValue(convertToISO(new Date().toString()))
 
-                        }} text='Último mantenimiento' errorMessage='Es obligatorio introducir una fecha de ultimo mantenimiento' />
+                        }} text='Último mantenimiento' errorMessage='Es obligatorio introducir una fecha de ultimo mantenimiento' resetKey={resetKey}  />
 
                     </View>
 
@@ -405,7 +423,7 @@ const NewExtinguisher = () => {
 
                                     }
 
-                                }} text={`Prueba Hidrostatica ${index + 1}`} errorMessage='Es  obligatorio introducir una PH' />
+                                }} text={`Prueba Hidrostatica ${index + 1}`} errorMessage='Es  obligatorio introducir una PH'  resetKey={resetKey} />
 
                             </View>
 

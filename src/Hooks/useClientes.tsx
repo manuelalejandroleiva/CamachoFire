@@ -119,6 +119,7 @@ export const useClientes = () => {
         const newClientes = slicedClientes.filter(
           newItem => !clientesRef.current.some((existingItem: Datum) => existingItem.id === newItem.id)
         );
+        
 
         setClientes(prev => [...prev, ...newClientes]);
         setCopyClientes(prev => [...prev, ...newClientes]);

@@ -30,11 +30,11 @@ const CatalogoClientes = () => {
   const [element, setElement] = useState<number>(0)
   const [company, setCompany] = useState<CompanyData>()
   const dispatch = useAppDispatch()
-  const { clientes, searchClientesSU, loadMoreClientes, loading, loadPreviousClientes,scrollRef } = useClientes()
+  const { clientes, searchClientesSU, loadMoreClientes, loading, loadPreviousClientes, scrollRef } = useClientes()
   const fieldform = {
     search: useFieldControl<string>('', [])
   }
-  
+
 
 
 
@@ -64,8 +64,8 @@ const CatalogoClientes = () => {
           offices.map(office => ({
             id: office.id || 0,
             companyName: office.companyName || '',
-            extintores: 0,
-            matriz:office.parentOffice,
+            extintores: office.extinguishersCount,
+            matriz: office.parentOffice,
           }));
 
         // Default structure shared in both cases
@@ -93,11 +93,12 @@ const CatalogoClientes = () => {
           const localClients = (await dri.select().from(schema.Sucursales).execute())
             .filter(x => x.sucursales_clientes === data.id);
             
-
+          const extinguisherClients = (await dri.select().from(schema.ExtintoresSucursalesTable).execute())
+            .filter(x =>  x.idCliente === data.client_id );
           const sucursales = localClients.map(client => ({
             id: client.sucursal_id || 0,
             companyName: client.company_name || '',
-            extintores: 0,
+            extintores: extinguisherClients.length,
             matriz: client.matriz,
           }));
 
@@ -155,7 +156,7 @@ const CatalogoClientes = () => {
       </View>
 
       <View style={tw`flex-1 relative`}>
-       
+
 
 
         <ScrollView

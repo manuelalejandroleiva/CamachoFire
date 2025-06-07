@@ -21,6 +21,7 @@ import { drizzle } from 'drizzle-orm/expo-sqlite'
 import *  as schema from '@/db/schema'
 
 
+
 interface Items {
   id: number
   name: string,
@@ -59,6 +60,7 @@ const SucursalesClientes = () => {
 
 
   const filterall = async () => {
+    console.log(sucursales)
     const exi = await dri.query.Sucursales.findMany({
       //@ts-ignore
       where: { sucursales_clientes: id },
@@ -107,35 +109,36 @@ const SucursalesClientes = () => {
         value={search.search.value}
         onChangeText={(s) => searchHandle(s)} />
     </LayoutHeader><ScrollView nestedScrollEnabled contentContainerStyle={tw`flex  w-full items-center justify-between`}>
-    <Animatable.View animation="bounceIn" duration={600}>
-        <View style={tw`flex-1 flex-row w-[350px]  bg-white rounded-lg items-center justify-start my-2  `}>
+        <Animatable.View animation="bounceIn" duration={600}>
+          <View style={tw`flex-1 flex-row w-[350px]  bg-white rounded-lg items-center justify-start my-2  `}>
 
-          <View style={tw`flex  items-start justify-between px-2 gap-2`}>
-            <View style={tw`flex w-[340px] items-center border-b border-gray-300 justify-between`}>
-              <Text style={tw`flex text-center text-lg text-[${colorpallet.blue}]`}>
-                Detalles del Cliente
+            <View style={tw`flex  items-start justify-between px-2 gap-2`}>
+              <View style={tw`flex w-[340px] items-center border-b border-gray-300 justify-between`}>
+                <Text style={tw`flex text-center text-lg text-[${colorpallet.blue}]`}>
+                  Detalles del Cliente
+                </Text>
+              </View>
+              <Text >
+                Razon Social: <Text style={tw` text-md font-bold`}>{companyName}</Text>
+              </Text>
+              <Text >
+                Nombre comercial: <Text style={tw`text-md font-bold`}>{comercialName}</Text>
+              </Text>
+              <Text >
+                Ejecutivo de cuenta: <Text style={tw` text-md font-bold`}>{contactName}</Text>
+              </Text>
+              <Text >
+                Sucursales: <Text style={tw` text-md font-bold`}>{sucursales?.length}</Text>
               </Text>
             </View>
-            <Text >
-              Razon Social: <Text style={tw` text-md font-bold`}>{companyName}</Text>
-            </Text>
-            <Text >
-              Nombre comercial: <Text style={tw`text-md font-bold`}>{comercialName}</Text>
-            </Text>
-            <Text >
-              Ejecutivo de cuenta: <Text style={tw` text-md font-bold`}>{contactName}</Text>
-            </Text>
-            <Text >
-              Sucursales: <Text style={tw` text-md font-bold`}>{sucursales?.length}</Text>
-            </Text>
           </View>
-        </View>
 
-        <View style={tw`flex w-[300px] items-center border-b border-gray-300 justify-between`}></View>
+          <View style={tw`flex w-[300px] items-center border-b border-gray-300 justify-between`}></View>
 
-      
+
           {sucursales?.map((s: any, index: number) => {
-              
+            
+            
 
             return (
               <TouchableOpacity key={`${s.id ?? 'key'}_${index}`} style={tw`flex-1  w-[350px]  bg-white rounded-lg items-start justify-start mt-2 px-4 p-2  `}
@@ -147,7 +150,7 @@ const SucursalesClientes = () => {
                   {s.companyName}
                 </Text>
                 <Text style={tw`   `}>
-                  Matriz: <Text style={tw`font-bold text-md`}>{s.matriz}</Text>
+                  Matriz: <Text style={tw`font-bold text-md`}>{s.matriz==='No' ? `No` : `Si`}</Text>
                 </Text>
                 <Text style={tw`   `}>
                   Extintores en sucursal: <Text style={tw`font-bold text-md  `}>{s.extintores}</Text>
