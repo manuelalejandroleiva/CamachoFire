@@ -92,9 +92,13 @@ const CatalogoClientes = () => {
         } else {
           const localClients = (await dri.select().from(schema.Sucursales).execute())
             .filter(x => x.sucursales_clientes === data.id);
-            
+
+          const clienteIds = localClients.map(s => s.sucursal_id);
+
           const extinguisherClients = (await dri.select().from(schema.ExtintoresSucursalesTable).execute())
-            .filter(x =>  x.idCliente === data.client_id );
+            .filter(x => x.idCliente === data.client_id && clienteIds.includes(x.idOffice));
+
+
           const sucursales = localClients.map(client => ({
             id: client.sucursal_id || 0,
             companyName: client.company_name || '',

@@ -109,7 +109,7 @@ const ExtintoresSucursal = () => {
                 const transformed: ExtinguisherSucursalData[] = existingClients.map(item => ({
                     id: item.id,
                     tag: item.tag,
-                    manufacturingDate: new Date(item.fechamanufactura),
+                    manufacturingDate: new Date(item.fechamanufactura.replace(/\//g, "-")),
                     clientFolio: item.folio,
                     clientLocation: item.ubicacion,
                     aditionalComment: item.comentarios,
@@ -207,6 +207,9 @@ const ExtintoresSucursal = () => {
 
 
     const navigationRoute = async (s: ExtinguisherSucursalData) => {
+
+
+        
         dispatch(setRouteGeneral({
             route: s.extinguisherLabel?.code as string,
             id: s.id,
