@@ -17,6 +17,14 @@ export interface ExtinguisherData {
     Brands: Agents | null;
 }
 
+
+
+export interface ResponseReplaceTag {
+    msg:  string;
+    data?: number;
+}
+
+
 export interface Agents {
     id: number;
     name: string;
@@ -57,6 +65,14 @@ export interface ExtintorForm {
     idExtinguisher: number,
     idOffice: number,
     idClient: number
+}
+
+
+
+export interface ClientExtinguisherForm{
+    extinguisherLabelCode:string,
+    idcliente:number,
+    clientextinguisherId:number
 }
 
 

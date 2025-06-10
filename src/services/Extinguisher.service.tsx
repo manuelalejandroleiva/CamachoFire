@@ -3,7 +3,7 @@ import ApiService from "./api.service";
 
 import AxiosHeaders from "./axiosheaders.service";
 
-import { BulkExtinguisherResponse, ClientExtinguisher, Extinguisher, ExtinguisherData, Extinguishers, ExtinguisherSucursalData, ExtintorForm, ResponseExtintor } from "../Interfaces/ExtinguisherInterface";
+import { BulkExtinguisherResponse, ClientExtinguisher, ClientExtinguisherForm, Extinguisher, ExtinguisherData, Extinguishers, ExtinguisherSucursalData, ExtintorForm, ResponseExtintor, ResponseReplaceTag } from "../Interfaces/ExtinguisherInterface";
 
 
 class ExtinguisherService {
@@ -40,8 +40,8 @@ class ExtinguisherService {
 
 
   async postExtinguishers(data: ExtintorForm): Promise<AxiosResponse<any> | null> {
-    
-    
+
+
     try {
       const response = await ApiService.api.post(`clientextinguisher/${data.idClient}/newClientExtinguisher`, data, {
         headers: (await AxiosHeaders.headersWithCredentials()),
@@ -57,8 +57,34 @@ class ExtinguisherService {
       return null; // Return null in case of an error
     }
 
-   
+
   }
+
+
+  async Replacetag(data: ClientExtinguisherForm): Promise<AxiosResponse<ResponseReplaceTag> | null> {
+    console.log(await AxiosHeaders.headersWithCredentials())
+    try {
+      const payload: Pick<ClientExtinguisherForm, 'extinguisherLabelCode'> = {
+        extinguisherLabelCode: data.extinguisherLabelCode,
+      };
+
+      const response = await ApiService.api.put(
+        `clientextinguisher/${data.idcliente}/replaceClientExtinguisherLabel/${data.clientextinguisherId}`,
+        payload,
+        {
+          headers: await AxiosHeaders.headersWithCredentials(),
+          validateStatus: (status) => status >= 200 && status <= 500,
+        }
+      );
+
+      return response.data;
+    } catch (error) {
+      // @ts-ignore
+      console.log(error);
+      return null;
+    }
+  }
+
 
 
 
