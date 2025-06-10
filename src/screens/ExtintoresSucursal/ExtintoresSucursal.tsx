@@ -129,22 +129,32 @@ const ExtintoresSucursal = () => {
                     employee: null
                 }));
 
+                
+
                 if (existingClients?.length === 0) {
                     setExtinguishers([]);
                     setcopyextinguishers([]);
                 } else {
                     setExtinguishers(prev => {
                         const safePrev = prev ?? [];
-                        const existingIds = new Set(safePrev.map(e => e.id));
-                        const unique = transformed.filter(e => !existingIds.has(e.id));
-                        return [...safePrev, ...unique];
+                        const updatedMap = new Map(safePrev.map(e => [e.id, e]));
+
+                        transformed.forEach(e => {
+                            updatedMap.set(e.id, e); // reemplaza si ya existe
+                        });
+
+                        return Array.from(updatedMap.values());
                     });
 
                     setcopyextinguishers(prev => {
                         const safePrev = prev ?? [];
-                        const existingIds = new Set(safePrev.map(e => e.id));
-                        const unique = transformed.filter(e => !existingIds.has(e.id));
-                        return [...safePrev, ...unique];
+                        const updatedMap = new Map(safePrev.map(e => [e.id, e]));
+
+                        transformed.forEach(e => {
+                            updatedMap.set(e.id, e);
+                        });
+
+                        return Array.from(updatedMap.values());
                     });
                 }
 
@@ -209,7 +219,7 @@ const ExtintoresSucursal = () => {
     const navigationRoute = async (s: ExtinguisherSucursalData) => {
 
 
-        
+
         dispatch(setRouteGeneral({
             route: s.extinguisherLabel?.code as string,
             id: s.id,
@@ -262,9 +272,9 @@ const ExtintoresSucursal = () => {
                 </TouchableOpacity>
             </View>
 
-            <ExtinguisherLayout 
-            onpress={syncronize} 
-            extinguishers={extinguishers}>
+            <ExtinguisherLayout
+                onpress={syncronize}
+                extinguishers={extinguishers}>
                 {
                     !loading && extinguishers && extinguishers?.length > 0 ? (
                         extinguishers.map((s: ExtinguisherSucursalData, index: number) => {

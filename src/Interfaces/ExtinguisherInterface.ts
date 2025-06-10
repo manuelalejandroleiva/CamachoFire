@@ -97,7 +97,7 @@ export interface ExtinguisherSucursalData {
     lastService?: string | null
     client_name?:string | null
 
-    manufacturingDate: Date;
+    
     fechafabricacion?:string|null
     clientFolio: string;
     

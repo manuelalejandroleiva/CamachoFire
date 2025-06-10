@@ -21,7 +21,7 @@ import { ClientExtinguisherForm } from '@/src/Interfaces/ExtinguisherInterface'
 const ReplaceTag = () => {
 
     const { handlegoBack } = useGoBack()
-    const { route, instance } = useAppSelector((state: RootState) => state.RouteGeneral);
+    const {  instance } = useAppSelector((state: RootState) => state.RouteGeneral);
     const { idCLiente } = useAppSelector((state: RootState) => state.ClienteExtintor);
     const { code } = useAppSelector((state: RootState) => state.RouteInternalSlice);
     const { replaceTagExtinguishers
@@ -45,7 +45,7 @@ const ReplaceTag = () => {
         const data:ClientExtinguisherForm={
             extinguisherLabelCode: search.tag.value,
             idcliente: idCLiente as number,
-            clientextinguisherId: instance?.extinguisherLabel?.id as number
+            clientextinguisherId: instance?.id as number
         }
 
         await replaceTagExtinguishers(data)

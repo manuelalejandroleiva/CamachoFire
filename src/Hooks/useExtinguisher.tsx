@@ -15,6 +15,7 @@ import { setCliente } from "../Store/Cliente.store";
 import { checkInternetConnection } from "@/lib/Outputs";
 import { useAuth } from "./useAuth";
 import { navigates } from "@/RootNavigation";
+import { setCamera } from "../Store/Camera.store";
 
 
 
@@ -131,7 +132,7 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
 
 
 
-    }, [page, db,counter]);
+    }, [page, db, counter]);
 
 
     // Load more clients when reaching the bottom of the list
@@ -314,30 +315,51 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
 
 
     const replaceTagExtinguishers = async (data: ClientExtinguisherForm) => {
-        if (data.extinguisherLabelCode) {
-            setLoading(true)
-            try {
-                const request = await ExtinguisherService.Replacetag(data)
-                //@ts-ignore
-                if(request.msg.toLowerCase().includes("reemplazada")){
-                    dispatch(setCliente({ counter: (counter as number) + 1 }));
+        const check = await checkInternetConnection()
+        if (check) {
+            if (data.extinguisherLabelCode) {
+                setLoading(true)
+                try {
+                    const request = await ExtinguisherService.Replacetag(data)
                     //@ts-ignore
-                    showToast(request.msg as string,"info")
-                    navigates("ExtintoresSucursal")
-                    setLoading(false)
+                    if (request.msg.toLowerCase().includes("reemplazada")) {
+                        dispatch(setCliente({ counter: (counter as number) + 1 }));
+                        //@ts-ignore
+                        showToast(request.msg as string, "info")
+                        navigates("ExtintoresSucursal")
+                        setLoading(false)
 
-                }else{
-                    //@ts-ignore
-                    showToast(request.msg as string,"danger")
+                    } else {
+                        //@ts-ignore
+                        showToast(request.msg as string, "danger")
+                    }
+
+                } catch (error) {
+                    console.log(error)
                 }
-
-            } catch (error) {
-                console.log(error)
+            } else {
+                showToast("Debe de insertar la etiqueta a consumir", "danger ")
             }
-        }else{
-            showToast("Debe de insertar la etiqueta a consumir","danger ")
+
+        } else {            
+            const result = await dri
+            .update(schema.ExtintoresSucursalesTable)
+            .set({ tag: data.extinguisherLabelCode })
+            .where(eq(schema.ExtintoresSucursalesTable.id, data.clientextinguisherId));
+            if(result.changes){
+                dispatch(setCliente({ counter: (counter as number) + 1 }));
+                navigates("ExtintoresSucursal")
+                setLoading(false)
+            }
+
+
+                      
+
+
+
         }
-        
+
+
 
 
 
