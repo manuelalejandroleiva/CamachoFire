@@ -49,6 +49,7 @@ const ReplaceTag = () => {
         }
 
         await replaceTagExtinguishers(data)
+        search.tag.handleInputValue('')
     }
     return (
         <><LayoutHeader

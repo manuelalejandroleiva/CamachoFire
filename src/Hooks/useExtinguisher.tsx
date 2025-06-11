@@ -15,7 +15,7 @@ import { setCliente } from "../Store/Cliente.store";
 import { checkInternetConnection } from "@/lib/Outputs";
 import { useAuth } from "./useAuth";
 import { navigates } from "@/RootNavigation";
-import { setCamera } from "../Store/Camera.store";
+
 
 
 

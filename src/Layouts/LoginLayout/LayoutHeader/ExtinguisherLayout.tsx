@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { ReactNode } from 'react'
 import { tw } from '@/lib'
 import { ExtinguisherSucursalData } from '@/src/Interfaces/ExtinguisherInterface'
@@ -35,7 +35,7 @@ const ExtinguisherLayout = ({ children, extinguishers, onpress }: Props) => {
             {/* Botón fijo al fondo */}
            {extinguishers && extinguishers?.length>0 &&  <TouchableOpacity
                 style={[
-                    tw`absolute bottom-2 left-4 w-[350px] h-[50px] items-center justify-center rounded-xl`,
+                    tw`relative bottom-1 left-4 w-[${Platform.OS==='ios'?`390px`:`350px`}] h-[50px] items-center justify-center rounded-xl`,
                     { backgroundColor: colorpallet.blue },
                 ]}
                 onPress={onpress}
