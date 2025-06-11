@@ -1,5 +1,5 @@
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react'
 import LayoutHeader from '@/src/Layouts/LoginLayout/LayoutHeader/LayoutHeader'
 import ArrowBack from '@/src/Icons/ArrowBack'
 import { tw } from '@/lib'
@@ -38,6 +38,7 @@ import { drizzle } from 'drizzle-orm/expo-sqlite'
 import *  as schema from '@/db/schema'
 import { useToast } from 'react-native-toast-notifications'
 import { useClientes } from '@/src/Hooks/useClientes'
+import { required } from '@/lib/Rules'
 
 export interface DataModel {
     id?: number,
@@ -57,31 +58,33 @@ const NewExtinguisher = () => {
     const db = useSQLiteContext()
 
     const dri = drizzle(db, { schema })
+    const [resetKey, setResetKey] = useState(0)
     const { showToast } = useAuth()
+   
 
 
     const [anothervisible, setanothervisible] = useState<boolean>(false)
     const { idCLiente, officeId } = useAppSelector((state: RootState) => state.ClienteExtintor);
     const { counter } = useAppSelector((state: RootState) => state.ClienteStore);
-    const { clientes} = useClientes()
+    const { clientes } = useClientes()
     const { extinguishersData, loadMoreExtinguishers, searchExtinguisher, loadMinisExtinguishers,
         changevisiblestate, visible
     } = useExtinguisher(idCLiente, officeId)
     const { code } = useAppSelector((state: RootState) => state.RouteInternalSlice);
-    const { start } = useAppSelector((state: RootState) => state.CameraSlice);
+    const { start_native } = useAppSelector((state: RootState) => state.CameraSlice);
     const [extinguisher, setExtinguisher] = useState<Extintor>()
 
     const dispatch = useAppDispatch()
-    
+
     //@ts-ignore
 
     const search = {
-        tag: useFieldControl<string>(""),
+        tag: useFieldControl<string>("", [required]),
         fechafabricacion: useFieldControl<string>(""),
-        search: useFieldControl<string>(""),
-        folio: useFieldControl<string>(""),
-        ubicacion: useFieldControl<string>(""),
-        fechamanufactura: useFieldControl<string>(""),
+        search: useFieldControl<string>("", [required]),
+        folio: useFieldControl<string>("", [required]),
+        ubicacion: useFieldControl<string>("", [required]),
+        fechamanufactura: useFieldControl<string>("", [required]),
         coments: useFieldControl<string>(""),
         lastrecharge: useFieldControl<string>(""),
         lastmaintenance: useFieldControl<string>(""),
@@ -96,16 +99,52 @@ const NewExtinguisher = () => {
     useEffect(() => {
         if (code && code.length > 0) {
             const foundCode = [...code].reverse().find(s => s.name === "NEX")?.code
-            dispatch(setCamera({active:true,start:true}))
+            // dispatch(setCamera({ active: true, start_native: true }))
 
             search.tag.handleInputValue(foundCode as string)
+
         }
     }, [code])
 
 
 
 
+    const fieldNames: Record<keyof ExtintorForm, string> = {
+        labelCode: "Código de etiqueta",
+        phDates: "Fechas PH",
+        lastRecharge: "Última recarga",
+        lastMaintenance: "Último mantenimiento",
+        aditionalComment: "Comentario adicional",
+        clientLocation: "Ubicación",
+        clientFolio: "Folio del cliente",
+        manufacturingDate: "Fecha de fabricación",
+        status: "Estado",
+        idExtinguisher: "ID del extintor",
+        idOffice: "ID de la oficina",
+        idClient: "ID del cliente",
+        extinguisher: 'Extingidor'
+    };
 
+    // Función auxiliar para validar campos
+    const getMissingFields = (
+        data: ExtintorForm,
+        extraValidations: { field: string | null | undefined; label: string }[] = []
+    ): string[] => {
+        const optionalFields: (keyof ExtintorForm)[] = ["aditionalComment"];
+
+        const missing = Object.entries(data)
+            .filter(([key, value]) =>
+                !optionalFields.includes(key as keyof ExtintorForm) &&
+                (value === null || value === undefined || value === "")
+            )
+            .map(([key]) => fieldNames[key as keyof ExtintorForm]);
+
+        for (const check of extraValidations) {
+            if (!check.field) missing.push(check.label);
+        }
+
+        return missing;
+    };
     const postExtinguisher = async () => {
         const data: ExtintorForm = {
             labelCode: search.tag.value,
@@ -120,86 +159,117 @@ const NewExtinguisher = () => {
             idExtinguisher: extinguisher?.id as number,
             idOffice: officeId as number,
             idClient: idCLiente as number
+        };
+
+        const missingFields = getMissingFields(data, [
+            { field: extinguisher?.id ? extinguisher.id.toString() : null, label: "Extintor" }
+        ])
+
+        if (missingFields.length > 0) {
+            missingFields.forEach(field =>
+                showToast(`Es obligatorio introducir una/o: ${field}`, "error")
+            );
+            return;
         }
+
         const isConnected = await checkInternetConnection();
+
         if (isConnected) {
             try {
-                const request = await ExtinguisherService.postExtinguishers(data);
-                //@ts-ignore
-                if (request && typeof request.msg === "string") {
+                if (extinguisher?.description) {
+                    const response = await ExtinguisherService.postExtinguishers(data);
                     //@ts-ignore
-                    showToast(request.msg ?? "Hubo un error", "error");
-                } else {
-                    dispatch(setCliente({ counter: counter as number + 1 }))
-                    //@ts-ignore
-                    showToast(request.mnsg as string, "info"); // Fallback message
-                    setanothervisible(false)
-                    navigates("ExtintoresSucursal");
+                    if (typeof response?.msg === "string") {
+                        //@ts-ignore
+                        showToast(response.msg, "error");
+                    } else {
+                        dispatch(setCliente({ counter: (counter as number) + 1 }));
+                        resetSearch()
+                        //@ts-ignore
+                        showToast(response?.mnsg ?? "Extintor guardado correctamente", "info");
+                        setanothervisible(false);
+                        navigates("ExtintoresSucursal");
+                    }
 
+                } else {
+                    showToast("Falta seleccionar el extintor", "danger")
                 }
+
             } catch (error) {
                 console.error("❌ Error en postExtinguishers:", error);
+                showToast("Error al enviar los datos al servidor", "error");
+            }
+        } else {
+            if (!idCLiente || !officeId || !search.folio.value || !search.ubicacion.value) {
+                showToast("Faltan datos para guardar localmente", "danger");
+                return;
             }
 
-
-        } else {
-
             const existingUsers = await dri.query.Extintores.findFirst({
-                where: (fields, operators) => operators.eq(fields.description, extinguisher?.description as string),
+                where: (fields, operators) =>
+                    operators.eq(fields.description, extinguisher?.description as string),
             });
 
-            if (idCLiente != null && officeId != null && search.folio.value && search.ubicacion.value) {
-                const extinguisherFolio = await dri.query.ExtintoresSucursalesTable.findFirst({
-                  where: (fields, operator) => operator.and(
-                    operator.eq(fields.folio, search.folio.value),
-                    operator.eq(fields.idCliente, idCLiente),
-                    operator.eq(fields.idOffice, officeId)
-                  )
-                });
-                const data = {
-                    client_name:clientes.find(x=>x.client_id==idCLiente)?.comercialName as string,
-                    tag: search.tag.value,
-                    fechafabricacion: search.fechafabricacion.value,
-                    folio: search.folio.value,
-                    ubicacion: search.ubicacion.value,
-                    fechamanufactura: search.fechafabricacion.value,
-                    comentarios: search.coments.value,
-                    id_extintor: existingUsers?.id_false as number,
-                    ultima_recarga: search.lastrecharge.value,
-                    ultimo_mantenimiento: search.lastmaintenance.value,
-                    description:extinguisher?.description as string,
-                    ph: Array.isArray(search.ph.value) ? search.ph.value : [],
-                    idCliente: idCLiente as number,
-                    idOffice: officeId as number,
-                };
-                
-                try {
-                    if (!extinguisherFolio) {
-                        await dri.insert(schema.ExtintoresSucursalesTable).values(data).execute();
-                        dispatch(setCliente({ counter: counter as number + 1 }));
-                        navigates("ExtintoresSucursal");
-    
-                    } else {
-                        showToast('Ya existe un registro con ese folio', 'danger')
-                    }
-    
-                } catch (error) {
-                    showToast("❌ Error al insertar:", "danger");
-                }
-              
-                // Usar extinguisherFolio...
-              } else {
-                console.warn("Faltan valores requeridos: folio, idCliente o officeId");
-              }
-           
+            const existingFolioWithTag = await dri.query.ExtintoresSucursalesTable.findFirst({
+                where: (fields, op) =>
+                    op.and(
+                        op.eq(fields.folio, search.folio.value),
+                        op.eq(fields.tag, search.tag.value),
+                        op.eq(fields.idCliente, idCLiente),
+                        op.eq(fields.idOffice, officeId)
+                    )
+            });
 
+            if (existingFolioWithTag) {
+                showToast('Ya existe un registro con ese folio', 'danger');
+                return;
+            }
 
+            const offlineData = {
+                client_name: clientes.find(x => x.client_id === idCLiente)?.comercialName ?? "",
+                tag: search.tag.value,
+                fechafabricacion: search.fechafabricacion.value,
+                folio: search.folio.value,
+                ubicacion: search.ubicacion.value,
+                fechamanufactura: search.fechafabricacion.value,
+                comentarios: search.coments.value,
+                id_extintor: existingUsers?.id_false as number,
+                ultima_recarga: search.lastrecharge.value,
+                ultimo_mantenimiento: search.lastmaintenance.value,
+                description: extinguisher?.description ?? "",
+                ph: Array.isArray(search.ph.value) ? search.ph.value : [],
+                idCliente: idCLiente,
+                idOffice: officeId,
+            };
 
-
-
+            try {
+                await dri.insert(schema.ExtintoresSucursalesTable).values(offlineData).execute();
+                dispatch(setCliente({ counter: (counter as number) + 1 }));
+                resetSearch()
+                navigates("ExtintoresSucursal");
+            } catch (error) {
+                console.error("❌ Error en insert offline:", error);
+                showToast("Error al guardar localmente", "danger");
+            }
         }
+    };
 
 
+
+
+
+    const resetSearch = () => {
+
+        search.tag.handleInputValue('')
+        search.fechafabricacion.handleInputValue('')
+        search.folio.handleInputValue('')
+        search.ubicacion.handleInputValue('')
+        search.coments.handleInputValue('')
+        search.lastrecharge.handleInputValue('')
+        search.lastmaintenance.handleInputValue('')
+        search.ph.handleInputValue([''])
+        setExtinguisher(undefined)
+        setResetKey(prev => prev + 1)
 
 
     }
@@ -208,22 +278,6 @@ const NewExtinguisher = () => {
 
 
 
-
-    useFocusEffect(
-        useCallback(() => {
-            if (start) {
-                search.tag.handleInputValue('');
-                search.ph.handleInputValue(['']);
-                search.lastrecharge.handleInputValue('');
-                search.coments.handleInputValue('');
-                search.fechafabricacion.handleInputValue('');
-                search.fechamanufactura.handleInputValue('');
-                search.folio.handleInputValue('');
-                search.ubicacion.handleInputValue('');
-                setExtinguisher({ description: '', id: 0 });
-            }
-        }, [start])
-    );
 
 
 
@@ -244,7 +298,7 @@ const NewExtinguisher = () => {
                 <View style={tw`flex w-[350px]  bg-white rounded-lg border-black shadow-lg my-8  `}>
                     <View style={tw`flex flex-row  w-[240px] items-center justify-evenly  border-b-1`}>
                         <TextInput style={tw`bg-${colorpallet.secondary} w-[235px] px-4 mx-4 `} placeholder='Nueva etiqueta'
-                            value={search.tag.value} onChangeText={(s) => search.tag.handleInputValue(s)}// Muestra el primer código escaneado
+                            value={search.tag.value} onChangeText={(s) => search.tag.handleInputValue(s)} // Muestra el primer código escaneado
                         />
                         <TouchableOpacity style={tw`flex w-[45px] h-[45px] bg-white rounded-lg border items-center justify-center  mx-2 `}
                             onPress={() => {
@@ -305,12 +359,10 @@ const NewExtinguisher = () => {
                     </View>
                     <View style={tw`flex w-[350px]  items-center justify-around bottom-4 `}>
                         <CalendarPicker formatted={s => {
-
                             if (s)
                                 search.fechafabricacion.handleInputValue(s)
-                            else
-                                search.fechafabricacion.handleInputValue('')
-                        }} text='Fecha de fabricación' />
+
+                        }} text='Fecha de fabricación' errorMessage='Es obligatorio introducir una fecha de fabricacion' resetKey={resetKey} />
 
                     </View>
                     <View style={tw`flex w-[350px]  items-center justify-around  `}>
@@ -338,9 +390,8 @@ const NewExtinguisher = () => {
                         <CalendarPicker formatted={s => {
                             if (s)
                                 search.lastrecharge.handleInputValue(convertToISO(s))
-                            else
-                                search.lastrecharge.handleInputValue('')
-                        }} text='Última recarga' />
+
+                        }} text='Última recarga' errorMessage='Es obligatorio introducir una ultima fecha de recarga'  resetKey={resetKey}/>
 
                     </View>
                     <View style={tw`flex w-[350px]  items-center justify-around  `}>
@@ -349,8 +400,9 @@ const NewExtinguisher = () => {
 
                                 search.lastmaintenance.handleInputValue(convertToISO(s))
                             else
-                                search.lastmaintenance.handleInputValue('')
-                        }} text='Último mantenimiento' />
+                                search.lastmaintenance.handleInputValue(convertToISO(new Date().toString()))
+
+                        }} text='Último mantenimiento' errorMessage='Es obligatorio introducir una fecha de ultimo mantenimiento' resetKey={resetKey}  />
 
                     </View>
 
@@ -371,7 +423,7 @@ const NewExtinguisher = () => {
 
                                     }
 
-                                }} text={`Prueba Hidrostatica ${index + 1}`} />
+                                }} text={`Prueba Hidrostatica ${index + 1}`} errorMessage='Es  obligatorio introducir una PH'  resetKey={resetKey} />
 
                             </View>
 

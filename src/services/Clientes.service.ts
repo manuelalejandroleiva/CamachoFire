@@ -22,6 +22,20 @@ class ClientesService {
     }
   }
 
+  async getExtinguishers(sucursal:number):Promise<Clients| Error>{
+    try {
+
+      const response=await ApiService.api.get(`offices/${sucursal}`,{
+        headers: (await AxiosHeaders.headersWithCredentials())
+      })
+      return response.data
+      
+    } catch (error) {
+      return error as Error
+      
+    }
+  }
+
 
 
   async searchCliente(data:string):Promise<Clients| Error>{

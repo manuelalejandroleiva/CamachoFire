@@ -55,7 +55,7 @@ const Extintor = () => {
 
     return (
         <><LayoutHeader
-            text={`Extintor:` + route}
+            text={`Extintor: ` + (route ?? instance?.tag)}
             leftIcon={<TouchableOpacity onPress={handlegoBack} style={tw`flex flex-row items-center justify-between pt-4`}>
                 <ArrowBack color='#D9D9D9' />
             </TouchableOpacity>} />
@@ -77,7 +77,7 @@ const Extintor = () => {
                     <View style={tw`flex w-full flex-row items-center justify-start flex-wrap`}>
                         <Text style={tw`text-gray-600 font-semibold text-md `}> Extintor: </Text>
 
-                        <Text style={tw`text-gray-600 font-semibold text-md `}> {instance?.extinguisherLabel?.code} </Text>
+                        <Text style={tw`text-gray-600 font-semibold text-md `}> {instance?.extinguisherLabel?.code || instance?.tag} </Text>
 
                     </View>
 
@@ -158,12 +158,12 @@ const Extintor = () => {
                     </View>
                     <View style={tw`flex w-full flex-row items-center justify-start flex-wrap`}>
                         {data.map((s: any, t: number) => {
-                            
+
 
                             return (
                                 <View key={t} style={tw`flex w-[250px] flex-row items-center justify-start my-1`}>
                                     <Text style={tw`text-gray-600 font-semibold text-md`}>Prueba hidrostática {t + 1}: </Text>
-                                    <Text style={tw`text-gray-600 font-semibold text-md`}>{s.includes('NaN')?`Ninguna`:s}</Text>
+                                    <Text style={tw`text-gray-600 font-semibold text-md`}>{s.includes('NaN') ? `Ninguna` : s}</Text>
                                 </View>
                             )
                         })}

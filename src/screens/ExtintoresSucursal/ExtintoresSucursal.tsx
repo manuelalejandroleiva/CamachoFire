@@ -30,6 +30,7 @@ import { setCamera } from '@/src/Store/Camera.store'
 import { setRoute } from '@/src/Store/Route.store'
 import { setRouteGeneral } from '@/src/Store/RouteAppsGeneral'
 import { useClientes } from '@/src/Hooks/useClientes'
+import ExtinguisherLayout from '@/src/Layouts/LoginLayout/LayoutHeader/ExtinguisherLayout'
 
 
 interface Data {
@@ -108,7 +109,7 @@ const ExtintoresSucursal = () => {
                 const transformed: ExtinguisherSucursalData[] = existingClients.map(item => ({
                     id: item.id,
                     tag: item.tag,
-                    manufacturingDate: new Date(item.fechamanufactura),
+                    manufacturingDate: new Date(item.fechamanufactura.replace(/\//g, "-")),
                     clientFolio: item.folio,
                     clientLocation: item.ubicacion,
                     aditionalComment: item.comentarios,
@@ -128,22 +129,32 @@ const ExtintoresSucursal = () => {
                     employee: null
                 }));
 
+                
+
                 if (existingClients?.length === 0) {
                     setExtinguishers([]);
                     setcopyextinguishers([]);
                 } else {
                     setExtinguishers(prev => {
                         const safePrev = prev ?? [];
-                        const existingIds = new Set(safePrev.map(e => e.id));
-                        const unique = transformed.filter(e => !existingIds.has(e.id));
-                        return [...safePrev, ...unique];
+                        const updatedMap = new Map(safePrev.map(e => [e.id, e]));
+
+                        transformed.forEach(e => {
+                            updatedMap.set(e.id, e); // reemplaza si ya existe
+                        });
+
+                        return Array.from(updatedMap.values());
                     });
 
                     setcopyextinguishers(prev => {
                         const safePrev = prev ?? [];
-                        const existingIds = new Set(safePrev.map(e => e.id));
-                        const unique = transformed.filter(e => !existingIds.has(e.id));
-                        return [...safePrev, ...unique];
+                        const updatedMap = new Map(safePrev.map(e => [e.id, e]));
+
+                        transformed.forEach(e => {
+                            updatedMap.set(e.id, e);
+                        });
+
+                        return Array.from(updatedMap.values());
                     });
                 }
 
@@ -206,6 +217,9 @@ const ExtintoresSucursal = () => {
 
 
     const navigationRoute = async (s: ExtinguisherSucursalData) => {
+
+
+
         dispatch(setRouteGeneral({
             route: s.extinguisherLabel?.code as string,
             id: s.id,
@@ -228,9 +242,12 @@ const ExtintoresSucursal = () => {
             leftIcon={<TouchableOpacity onPress={handlegoBack} style={tw`flex flex-row items-center justify-between pt-4`}>
                 <ArrowBack color='#D9D9D9' />
             </TouchableOpacity>}
-            rightIcon={<TouchableOpacity onPress={() => navigates('NewExtinguisher', {
-                start: true
-            })} style={tw`flex pt-4`}>
+            rightIcon={<TouchableOpacity onPress={() => {
+                dispatch(setCamera({ active: false, start_native: true }))
+                navigates('NewExtinguisher', {
+                    start: "blank"
+                })
+            }} style={tw`flex pt-4`}>
                 <Plus />
 
             </TouchableOpacity>} />
@@ -246,23 +263,18 @@ const ExtintoresSucursal = () => {
                         dispatch(setCamera({ active: true }))
                         dispatch(setRouteInternalDigital({ route: 'ExtintoresSucursal', name: 'EXT_SUCU' }))
 
-                        navigates('Qrcode');
+                        navigates('Qrcode', {
+                            start: "blank"
+                        });
                     }}>
                     <Image source={require('@/assets/img/qr_code_scanner.png')} />
 
                 </TouchableOpacity>
             </View>
 
-            <View style={tw`flex w-full items-start justify-start px-6`}>
-                <Text style={tw`font-normal text-md `}>Total de extintores: {extinguishers?.length}</Text>
-
-            </View>
-
-            <ScrollView
-                nestedScrollEnabled
-                contentContainerStyle={tw`flex w-full items-center justify-between`}
-            >
-
+            <ExtinguisherLayout
+                onpress={syncronize}
+                extinguishers={extinguishers}>
                 {
                     !loading && extinguishers && extinguishers?.length > 0 ? (
                         extinguishers.map((s: ExtinguisherSucursalData, index: number) => {
@@ -288,19 +300,19 @@ const ExtintoresSucursal = () => {
                                         <Text style={tw`text-black  text-md`}>Extintor: {s.extinguisher?.description || s.description}</Text>
 
                                         <Text style={tw`text-black  text-md`}>
-                                            Ubicacion: {s.location || s.clientLocation}
+                                            Ubicación:: {s.location || s.clientLocation}
                                         </Text>
 
                                         <Text style={tw`text-black  text-md`}>
-                                            Ultimo servicio:
+                                            Último servicio:
                                             {s.lastService}
                                         </Text>
                                         <Text style={tw`text-black  text-md`}>
-                                            Fecha de  Ultimo servicio:
+                                            Fecha de  Último servicio:
                                             {convertToISO((s.lastMaintenance instanceof Date ? s.lastMaintenance.toISOString() : s.lastMaintenance))}
                                         </Text>
                                         <Text style={tw`text-black  text-md`}>
-                                            Fecha de ultima PH:
+                                            Fecha de Última PH:
                                             {lastPhDate ? convertToISO(lastPhDate || lastPhDate[0]) : 'N/A'}
                                         </Text>
                                     </View>
@@ -318,9 +330,7 @@ const ExtintoresSucursal = () => {
                         </View>
                     )
                 }
-
-            </ScrollView>
-            <FloatingButton text='PUSH' onPress={syncronize} />
+            </ExtinguisherLayout>
 
             <Modals heigt='80' stateappear={visible}  >
                 <View style={tw`flex w-full flex-row h-[40px] items-start justify-start  border-b border-b-[${colorpallet.blue}]`} >

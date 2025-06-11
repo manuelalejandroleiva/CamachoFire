@@ -4,14 +4,14 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 export interface CameraActive {
   active:boolean,
-  start?:boolean
+  start_native?:boolean
   
   
 }
 
 const initialState: CameraActive = {
    active:false,
-   start:false
+   start_native:false
     
 };
 

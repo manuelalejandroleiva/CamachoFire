@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import ExtinguisherService from '@/src/services/Extinguisher.service';
 
 import { useRoute } from "@react-navigation/native";
-import { CapacityUnit, ClientExtinguisher, Extinguisher, ExtinguisherData, ExtinguisherSucursalData, ExtintorForm } from "../Interfaces/ExtinguisherInterface";
+import { CapacityUnit, ClientExtinguisher, ClientExtinguisherForm, Extinguisher, ExtinguisherData, ExtinguisherSucursalData, ExtintorForm } from "../Interfaces/ExtinguisherInterface";
 import { useSQLiteContext } from "expo-sqlite";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import NetInfo from '@react-native-community/netinfo';
@@ -14,6 +14,8 @@ import { RootState } from "../Store/store";
 import { setCliente } from "../Store/Cliente.store";
 import { checkInternetConnection } from "@/lib/Outputs";
 import { useAuth } from "./useAuth";
+import { navigates } from "@/RootNavigation";
+
 
 
 
@@ -130,7 +132,7 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
 
 
 
-    }, [page, db]);
+    }, [page, db, counter]);
 
 
     // Load more clients when reaching the bottom of the list
@@ -175,10 +177,10 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
                     return acc;
                 }, {} as Record<number, typeof filtered[number]>)
             );
-            
 
-           // Paso 4: Mapear al formato ExtinguisherData
-           //@ts-ignore
+
+            // Paso 4: Mapear al formato ExtinguisherData
+            //@ts-ignore
             const extinguishers: ExtinguisherData[] = uniqueByIdFalse.map(item => ({
                 id: item.id_false ?? item.id,
                 capacity: 0,
@@ -236,6 +238,7 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
                         eq(schema.ExtintoresSucursalesTable.idOffice, officeId)
                     )
                 }).execute();
+
                 const clientExtinguishers: ClientExtinguisher[] = localData.map(s => ({
                     idClient: s.idCliente,
                     idOffice: s.idOffice,
@@ -243,7 +246,7 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
                     clientFolio: s.folio,
                     labelCode: s.tag,
                     status: 1,
-                    manufacturingDate: new Date(s.fechafabricacion),
+                    manufacturingDate: new Date(s.fechafabricacion.replace(/\//g, "-")),
                     clientLocation: s.ubicacion,
                     aditionalComment: s.comentarios,
                     lastMaintenance: s.ultimo_mantenimiento,
@@ -264,7 +267,7 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
                         ...prevState,
                         [key]: value
                     }));
-                    //@ts-ignore
+                    //ts-ignore
 
                     await dri.delete(schema.ExtintoresSucursalesTable).where(
                         and(
@@ -308,6 +311,60 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
         return cleanup;
     }, [handleNetInfoChange]);
 
+
+
+
+    const replaceTagExtinguishers = async (data: ClientExtinguisherForm) => {
+        const check = await checkInternetConnection()
+        if (check) {
+            if (data.extinguisherLabelCode) {
+                setLoading(true)
+                try {
+                    const request = await ExtinguisherService.Replacetag(data)
+                    //@ts-ignore
+                    if (request.msg.toLowerCase().includes("reemplazada")) {
+                        dispatch(setCliente({ counter: (counter as number) + 1 }));
+                        //@ts-ignore
+                        showToast(request.msg as string, "info")
+                        navigates("ExtintoresSucursal")
+                        setLoading(false)
+
+                    } else {
+                        //@ts-ignore
+                        showToast(request.msg as string, "danger")
+                    }
+
+                } catch (error) {
+                    console.log(error)
+                }
+            } else {
+                showToast("Debe de insertar la etiqueta a consumir", "danger ")
+            }
+
+        } else {            
+            const result = await dri
+            .update(schema.ExtintoresSucursalesTable)
+            .set({ tag: data.extinguisherLabelCode })
+            .where(eq(schema.ExtintoresSucursalesTable.id, data.clientextinguisherId));
+            if(result.changes){
+                dispatch(setCliente({ counter: (counter as number) + 1 }));
+                navigates("ExtintoresSucursal")
+                setLoading(false)
+            }
+
+
+                      
+
+
+
+        }
+
+
+
+
+
+    }
+
     return {
         extinguishers,
         extinguisherErrors,
@@ -321,7 +378,9 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
         loadMinisExtinguishers,
         searchExtinguisher,
         getExtinguishersAll,
-        syncronize
+        syncronize,
+        replaceTagExtinguishers
+
     };
 }
 
