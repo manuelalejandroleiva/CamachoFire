@@ -8,7 +8,7 @@ export const colorpallet={
     green:'#2dd36f',
     red:'#EB445A',
     blue:'#004C91',
-    blue_orange:'004C90',
+    blue_orange:'#004C90',
     white:'#FFFFFF',
     
     

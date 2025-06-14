@@ -14,11 +14,21 @@ import { CustomDropdown as Dropdown } from '@/src/Components/DropDown/Dropdown'
 import { CustomButton as Button } from '@/src/Components/Button/Button'
 import { Contactos } from '@/src/Interfaces/ExtinguisherInterface'
 
+import GetLocation from 'react-native-get-location';
+
+interface Latitude {
+    longitud: number;
+    latitude: number;
+}
 
 
 
 const NewExtinguisherSucursal = () => {
     const { handlegoBack } = useGoBack()
+    const [measures,setMeasures]=useState<Latitude>({
+        longitud: 0,
+        latitude: 0
+    })
     const { companyName } = useAppSelector((state: RootState) => state.ClienteStore);
     const [visible, setVisible] = useState<boolean>(false)
     const changevisiblestate = () => setVisible(!visible)
@@ -50,16 +60,32 @@ const NewExtinguisherSucursal = () => {
         newContactos.splice(contact, 1)
         setContactos([...newContactos])
     }
+
+
+    const getCoordenates=async()=>{
+        // Aquí puedes implementar la lógica para obtener las coordenadas
+        // Por ejemplo, usando la API de geolocalización del dispositivo
+        const { latitude, longitude } = await GetLocation.getCurrentPosition({
+            enableHighAccuracy: true,
+            timeout: 60000,
+        });
+
+        // Actualiza el estado con las coordenadas obtenidas
+        setMeasures({ latitude, longitud: longitude });
+
+    }
+
+    
     return (
         <><LayoutHeader
-            text='Nuevo Extintor'
+            text='Nueva Sucursal'
             leftIcon={<TouchableOpacity onPress={handlegoBack} style={tw`flex flex-row items-center justify-between pt-4`}>
                 <ArrowBack color='#D9D9D9' />
             </TouchableOpacity>} />
             <ScrollView nestedScrollEnabled contentContainerStyle={tw`flex-grow  w-full items-center justify-between z-20`}>
                 <View style={tw`flex w-[350px]  bg-white rounded-lg border-black shadow-lg my-8  `}>
                     <View style={tw`flex w-full items-center justify-between border-b border-b-[${colorpallet.blue}]`}>
-                        <Text style={tw`text-lg`}>Extintor</Text>
+                        <Text style={tw`text-lg text-[${colorpallet.blue}] font-bold`}>Sucursal</Text>
 
                     </View>
 
@@ -278,14 +304,14 @@ const NewExtinguisherSucursal = () => {
                     <View style={tw`flex w-[350px]  items-center justify-around pt-4 `}>
                         <CalendarPicker formatted={s => {
                             console.log(s)
-                        }} disable text='Latitud' />
+                        }} textbottom={measures?.latitude.toString()} disable text='Latitud' />
 
                     </View>
 
                     <View style={tw`flex w-[350px]  items-center justify-around pt-4 `}>
                         <CalendarPicker formatted={s => {
                             console.log(s)
-                        }} disable text='Longitud' />
+                        }} disable text='Longitud' textbottom={measures?.longitud.toString()} />
 
                     </View>
 
@@ -294,7 +320,7 @@ const NewExtinguisherSucursal = () => {
                             color={colorpallet.orange}
 
                             text='CAPTURAR GEOLOCALIZACION'
-                            style={tw`w-[350px] pt-2 uppercase`} onPress={() => { }} />
+                            style={tw`w-[350px] pt-2 uppercase`} onPress={ getCoordenates} />
 
                     </View>
                     <View style={tw`flex w-full items-start justify-start pt-4 `}>

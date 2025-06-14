@@ -1,4 +1,4 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 import React, { useCallback, useEffect, useState } from 'react'
 import LayoutHeader from '@/src/Layouts/LoginLayout/LayoutHeader/LayoutHeader'
 import ArrowBack from '@/src/Icons/ArrowBack'
@@ -95,7 +95,9 @@ const SucursalesClientes = () => {
         <ArrowBack color='white' />
       </TouchableOpacity>}
       rightIcon={
-        <TouchableOpacity onPress={() => { }}>
+        <TouchableOpacity onPress={() => { 
+          navigates('NewExtinguisherSucursal')
+        }}>
           <Plus />
         </TouchableOpacity>
       }
@@ -137,8 +139,8 @@ const SucursalesClientes = () => {
 
 
           {sucursales?.map((s: any, index: number) => {
-            
-            
+
+
 
             return (
               <TouchableOpacity key={`${s.id ?? 'key'}_${index}`} style={tw`flex-1  w-[350px]  bg-white rounded-lg items-start justify-start mt-2 px-4 p-2  `}
@@ -149,9 +151,16 @@ const SucursalesClientes = () => {
                 <Text style={tw` font-bold  text-md `}>
                   {s.companyName}
                 </Text>
-                <Text style={tw`   `}>
-                  Matriz: <Text style={tw`font-bold text-md`}>{s.matriz==='No' ? `No` : `Si`}</Text>
-                </Text>
+                {Platform.OS === 'ios' ? (
+                  <Text style={tw`text-base`}>
+                    Matriz : <Text style={tw`font-bold text-md`}>{!s?.matriz ? 'No' : 'Sí'}</Text>
+                  </Text>
+                ) : (
+                  <Text style={tw`text-base`}>
+                    Matriz : <Text style={tw`font-bold text-md`}>{s?.matriz === 'No' ? 'No' : 'Sí'}</Text>
+                  </Text>
+                )}
+
                 <Text style={tw`   `}>
                   Extintores en sucursal: <Text style={tw`font-bold text-md  `}>{s.extintores}</Text>
                 </Text>

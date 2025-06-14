@@ -267,16 +267,18 @@ export const useExtinguisher = (initialSucursal?: number, initialOffice?: number
                         ...prevState,
                         [key]: value
                     }));
-                    //ts-ignore
-
-                    await dri.delete(schema.ExtintoresSucursalesTable).where(
-                        and(
-
-                            eq(schema.ExtintoresSucursalesTable.idCliente, idCLiente as number),
-                            eq(schema.ExtintoresSucursalesTable.idOffice, officeId as number),
-                            eq(schema.ExtintoresSucursalesTable.tag, key)
-                        )
-                    );
+                    // 4. Actualizar o eliminar los registros en la base de datos local
+                    if (typeof value === "string" && value.toLowerCase().includes("exito")) {
+                        await dri.delete(schema.ExtintoresSucursalesTable).where(
+                            and(
+    
+                                eq(schema.ExtintoresSucursalesTable.idCliente, idCLiente as number),
+                                eq(schema.ExtintoresSucursalesTable.idOffice, officeId as number),
+                                eq(schema.ExtintoresSucursalesTable.tag, key)
+                            )
+                        );
+                    }
+                   
                 }
             }
 

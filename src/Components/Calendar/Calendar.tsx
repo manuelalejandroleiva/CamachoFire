@@ -10,13 +10,14 @@ import { useAuth } from '@/src/Hooks/useAuth'
 interface Props {
     formatted?: (s: string) => void,
     text?: string,
+    bool?:boolean,
     disable?: boolean,
     errorMessage?: string,
     textbottom?: string,
     resetKey?: number, // <-- nueva prop para reiniciar
 }
 
-const CalendarPicker = ({ formatted, text, disable, textbottom, errorMessage, resetKey }: Props) => {
+const CalendarPicker = ({ formatted, text, disable, textbottom, errorMessage, resetKey,bool }: Props) => {
     const [date, setDate] = useState<Date | null>(null)
     const [dateFormatted, setDateFormatted] = useState<string>("")
     const [showPicker, setShowPicker] = useState<boolean>(false)
@@ -59,7 +60,7 @@ const CalendarPicker = ({ formatted, text, disable, textbottom, errorMessage, re
     }, [resetKey])
 
     return (
-        <View style={tw`flex w-[320px] ${disable ? `flex-col` : `flex-row`} border-b ${disable ? `border-b-[${colorpallet.gray}]` : `border-b-[#000000]`} items-start justify-start`}>
+        <View style={tw`flex ${bool?`w-[400px]`:`w-[320px]`} ${disable ? `flex-col` : `flex-row`} border-b ${disable ? `border-b-[${colorpallet.gray}]` : `border-b-[#000000]`} items-start justify-start`}>
             <View style={tw`w-[290px] flex ${disable ? `flex-col` : ``}`}>
                 <Text style={tw`${disable ? 'text-gray-400' : 'text-black'}`}>
                     {text}

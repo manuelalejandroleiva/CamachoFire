@@ -39,6 +39,7 @@
     "react-native-calendars": "^1.1307.0",
     "react-native-elements": "^3.4.3",
     "react-native-gesture-handler": "~2.20.2",
+    "react-native-get-location": "^5.0.0",
     "react-native-gifted-charts": "^1.4.49",
     "react-native-gradle-plugin": "^0.71.19",
     "react-native-maps": "1.18.0",

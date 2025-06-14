@@ -358,7 +358,7 @@ const NewExtinguisher = () => {
 
                     </View>
                     <View style={tw`flex w-[350px]  items-center justify-around bottom-4 `}>
-                        <CalendarPicker formatted={s => {
+                        <CalendarPicker bool={false} formatted={s => {
                             if (s)
                                 search.fechafabricacion.handleInputValue(s)
 
@@ -387,7 +387,7 @@ const NewExtinguisher = () => {
                     </View>
 
                     <View style={tw`flex w-[350px]  items-center justify-around  `}>
-                        <CalendarPicker formatted={s => {
+                        <CalendarPicker bool={false} formatted={s => {
                             if (s)
                                 search.lastrecharge.handleInputValue(convertToISO(s))
 
@@ -395,7 +395,7 @@ const NewExtinguisher = () => {
 
                     </View>
                     <View style={tw`flex w-[350px]  items-center justify-around  `}>
-                        <CalendarPicker formatted={s => {
+                        <CalendarPicker bool={false} formatted={s => {
                             if (s)
 
                                 search.lastmaintenance.handleInputValue(convertToISO(s))
@@ -414,7 +414,7 @@ const NewExtinguisher = () => {
                         return (
                             <View key={index} style={tw`flex w-[350px]  items-center justify-around  `}>
 
-                                <CalendarPicker formatted={s => {
+                                <CalendarPicker bool={false} formatted={s => {
                                     const updatedPh = [...search.ph.value]
                                     if (s) {
                                         updatedPh[index] = convertToISO(s)

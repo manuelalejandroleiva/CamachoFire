@@ -54,6 +54,7 @@ import migrations from '@/drizzle/migrations';
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator'
 import TokenService from '@/src/services/token.service'
 import { databasename } from '@/App';
+import SucursalesNew from '../screens/CatalogoClientes/SucursalesNew';
 
 
 
@@ -121,9 +122,9 @@ const Routes = () => {
     const Drawer = createDrawerNavigator();
     const dispatch = useAppDispatch()
     const data = useAppSelector((state: RootState) => state.RouteSlice);
-    
-   
-    
+
+
+
 
     const handleSetRoute = (name: string) => {
 
@@ -207,7 +208,7 @@ const Routes = () => {
 
 
 
-                            <Drawer.Screen name="Extintor" component={Extintor}
+                        <Drawer.Screen name="Extintor" component={Extintor}
 
                             listeners={{
                                 focus: () => handleSetRoute('Extintor')
@@ -343,6 +344,25 @@ const Routes = () => {
                             component={Inicio}
                             listeners={{
                                 focus: () => handleSetRoute('Sincronizar'),
+                            }}
+                            options={{
+                                headerShown: false,
+                                drawerLabelStyle: {
+                                    color: 'white'
+                                },
+
+                                drawerIcon: () => <Image source={require('@/assets/img/backup.png')} />,
+
+
+                            }}
+                        />
+
+
+                        <Drawer.Screen
+                            name="NBranch"
+                            component={SucursalesNew}
+                            listeners={{
+                                focus: () => handleSetRoute('NBranch'),
                             }}
                             options={{
                                 headerShown: false,

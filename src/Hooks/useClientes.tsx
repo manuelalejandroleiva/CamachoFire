@@ -39,10 +39,18 @@ export const useClientes = () => {
         .from(schema.Clientes)
         .execute();
       const existingClientIds = new Set(existingClients.map(client => client.id));
-
-      // Filtrar solo los clientes nuevos
+  
+      // Separar clientes existentes y nuevos
+      const existing = newClientes.filter(c => existingClientIds.has(c.id));
       const uniqueClients = newClientes.filter(c => !existingClientIds.has(c.id));
-
+  
+      if (existing.length > 0) {
+        const nombres = existing.map(c => c.comercialName || `ID ${c.id}`).join(", ");
+        alert(`Los siguientes clientes ya existen: ${nombres}`);
+      }
+  
+      if (uniqueClients.length === 0) return;
+  
       const objectData = uniqueClients.map(c => ({
         comercialName: String(c.comercialName),
         clientes_id: Number(c.id),
@@ -50,20 +58,20 @@ export const useClientes = () => {
         contactName: String(c.contactName || ""),
         sucursales: Number(c.offices?.length || 0),
       }));
-
+  
       // Insertar clientes únicos
       const insertedClientes = await dri.insert(schema.Clientes)
         .values(objectData)
         .returning({ id: schema.Clientes.id })
         .execute();
-
+  
       // Obtener IDs de sucursales ya existentes
       const existingSucursales = await dri
         .select({ sucursal_id: schema.Sucursales.sucursal_id })
         .from(schema.Sucursales)
         .execute();
       const existingSucursalIds = new Set(existingSucursales.map(s => s.sucursal_id));
-
+  
       // Insertar sucursales por cliente
       for (let i = 0; i < uniqueClients.length; i++) {
         const cliente = uniqueClients[i];
@@ -75,21 +83,21 @@ export const useClientes = () => {
           extintores_sucursal: 0,
           sucursales_clientes: insertedClientes[i]?.id || null,
         })) || [];
-
-        // Filtrar sucursales que ya existen
+  
         const sucursalesToInsert = sucursales.filter(s => !existingSucursalIds.has(s.sucursal_id));
-
+  
         if (sucursalesToInsert.length > 0) {
           //@ts-ignore
           await dri.insert(schema.Sucursales).values(sucursalesToInsert).execute();
         }
       }
-
+  
       alert('Clientes insertados correctamente');
     } catch (error) {
       console.log("Error:", "Failed to connect to the database:", error);
     }
   };
+  
   useEffect(() => {
     clientesRef.current = clientes;
   }, [clientes]);
