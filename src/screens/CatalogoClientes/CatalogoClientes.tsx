@@ -146,11 +146,11 @@ const CatalogoClientes = () => {
         <TextInput
           type="user"
           leftIcon={<SearchIcon />}
-          style={[tw`rounded rounded-lg border-2 w-[350px]`, { borderBottomWidth: 1, borderBottomColor: colorpallet.primary }]}
+          style={[tw`rounded rounded-lg border-2 w-[328px] `, { borderBottomWidth: 1, borderBottomColor: colorpallet.primary }]}
           placeholder="Buscar"
           placeholderTextColor={colorpallet.primary}
           value={fieldform.search.value}
-          onChangeText={(s) => searchclientes(s)}
+          onChangeText={(s) => searchclientes(s)} 
         />
       </LayoutHeader>
 

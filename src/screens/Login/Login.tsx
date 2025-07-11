@@ -35,18 +35,18 @@ const Login = ({ navigation }: any) => {
   };
 
 
-  const getUser = useCallback(async () => {
-    setLoading(true)
-    const token = await TokenService.getFullToken();
-    token?.token && route.name === 'Login' ?
-      navigates('Inicio')
-      : navigates('Login');
-    setLoading(false)
-  }, [dispatch, navigates]);
+  // const getUser = useCallback(async () => {
+  //   setLoading(true)
+  //   const token = await TokenService.getFullToken();
+  //   token?.token && route.name === 'Login' ?
+  //     navigates('Inicio')
+  //     : navigates('Login');
+  //   setLoading(false)
+  // }, [dispatch, navigates]);
 
-  useEffect(() => {
-    getUser();
-  }, [getUser]);
+  // useEffect(() => {
+  //   getUser();
+  // }, [getUser]);
 
   const { handleAuth } = useAuth()
 

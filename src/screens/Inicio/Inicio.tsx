@@ -34,7 +34,7 @@ const Inicio = () => {
     const search = {
         search: useFieldControl<string>('')
     }
-    const { clientes, searchClientesSU, loadMoreClientes, addClientesLocal } = useClientes()
+    const { clientes, searchClientesSU, loadMoreClientes, addClientesLocal,loading } = useClientes()
     const [selectedClientes, setSelectedClientes] = useState<CompanyData[]>([]);
 
 
@@ -124,7 +124,7 @@ const Inicio = () => {
                 </TouchableOpacity>
             } />
             <Subheader msg={token?.msg} />
-            <ScrollView scrollToOverflowEnabled contentContainerStyle={[tw`flex-grow-1 w-full items-center justify-start`, { zIndex: 2 }]}>
+           {!loading ? <><ScrollView scrollToOverflowEnabled contentContainerStyle={[tw`flex-grow-1 w-full items-center justify-start`, { zIndex: 2 }]}>
 
                 <View style={[tw`flex-grow-1  w-full items-center justify-start border-t rounded-t-2xl `]}>
                     <View style={tw`flex w-full items-center justify-start pt-4 `}>
@@ -140,7 +140,7 @@ const Inicio = () => {
                                 </View>
                             )
                         })}
-                        
+
                     </View>
 
 
@@ -197,91 +197,91 @@ const Inicio = () => {
 
                 </View>
 
-            </ScrollView>
-            <Modals heigt='120' stateappear={visible}  >
-                <View style={tw`flex w-full flex-row h-[40px] items-start justify-start  border-b border-b-[${colorpallet.blue}]`} >
-                    <TouchableOpacity style={tw`w-[100px]`} onPress={() => setVisible(!visible)}>
-                        <Text style={tw`text-gray-400 text-lg  `}>
-                            Cancelar
-                        </Text>
+            </ScrollView><Modals heigt='120' stateappear={visible}>
+                    <View style={tw`flex w-full flex-row h-[40px] items-start justify-start  border-b border-b-[${colorpallet.blue}]`}>
+                        <TouchableOpacity style={tw`w-[100px]`} onPress={() => setVisible(!visible)}>
+                            <Text style={tw`text-gray-400 text-lg  `}>
+                                Cancelar
+                            </Text>
 
-                    </TouchableOpacity>
-
-
-                    <TouchableOpacity style={tw`flex w-[250px] items-end justify-end`} onPress={saveClientesDatabaseLocal}>
-                        <Text style={tw`text-gray-400 text-lg font-bold  `}>
-                            Guardar
-                        </Text>
-
-                    </TouchableOpacity>
-                </View>
-
-                <View style={tw`flex w-full items-center justify-around`}>
-                    <TextInput
-                        type='email'
-                        leftIcon={<SearchIcon />}
-                        style={[tw`rounded border-2 w-[350px]`, { borderBottomWidth: 1 }]}
-                        placeholder="Search"
-                        placeholderTextColor={colorpallet.primary}
-                        value={search.search.value}
-                        onChangeText={(s) => searchClientesSU(s)}
-
-                    />
-
-                </View>
+                        </TouchableOpacity>
 
 
-                <ScrollView
-                    showsVerticalScrollIndicator
-                    contentContainerStyle={tw`flex w-full flex-grow bg-white`}
-                    onScrollEndDrag={loadMoreClientes}
-                    onScrollToTop={loadMoreClientes}
-                >
-                    {clientes.length>0 ? clientes?.map((s, t) => {
-                        const isSelected = selectedClientes.some(cliente => cliente.id === s.id); // Check if the item is selected
+                        <TouchableOpacity style={tw`flex w-[250px] items-end justify-end`} onPress={saveClientesDatabaseLocal}>
+                            <Text style={tw`text-gray-400 text-lg font-bold  `}>
+                                Guardar
+                            </Text>
 
-                        return (
-                            <TouchableOpacity
-                                key={`${s.id ?? 'key'}_${t}`}
-                                style={tw`flex w-full flex-row py-2 px-4`}
-                                onPress={() => {
-                                    if (isSelected) {
-                                        // Remove item from selection
-                                        setSelectedClientes(prev => prev.filter(cliente => cliente.id !== s.id));
-                                    } else {
-                                        // Add item to selection
-                                        //@ts-ignore
-                                        setSelectedClientes(prev => [...prev, s]);
-                                    }
-                                }}
-                            >
-                                <View style={tw`flex-1 flex-row w-full items-center justify-between`}>
-                                    <>
-                                        <Text
-                                            style={tw`text-black ${isSelected ? 'font-bold' : ''}`}
-                                            numberOfLines={1}
-                                            ellipsizeMode="middle"
-                                        >
-                                            {s.comercialName}
-                                        </Text>
-                                        <View style={tw`flex items-center justify-end`}>
-                                            {isSelected ? <CircleYellow /> : <Circlegray />}
-                                        </View>
-                                    </>
-                                </View>
-                            </TouchableOpacity>
-                        );
-                    }) : <View style={tw`flex-grow-1 w-full h-full items-center justify-center`}>
-                        <ActivityIndicator size="large" color={colorpallet.blue_orange} />
-                        <Text style={tw`font-bold text-lg mt-4`}>Cargando Clientes</Text>
-                    </View>}
-                </ScrollView>
+                        </TouchableOpacity>
+                    </View>
+
+                    <View style={tw`flex w-full items-center justify-around`}>
+                        <TextInput
+                            type='email'
+                            leftIcon={<SearchIcon />}
+                            style={[tw`rounded border-2 w-[350px]`, { borderBottomWidth: 1 }]}
+                            placeholder="Search"
+                            placeholderTextColor={colorpallet.primary}
+                            value={search.search.value}
+                            onChangeText={(s) => searchClientesSU(s)} />
+
+                    </View>
+
+
+                    <ScrollView
+                        showsVerticalScrollIndicator
+                        contentContainerStyle={tw`flex w-full flex-grow bg-white`}
+                        onScrollEndDrag={loadMoreClientes}
+                        onScrollToTop={loadMoreClientes}
+                    >
+                        {clientes.length > 0 ? clientes?.map((s, t) => {
+                            const isSelected = selectedClientes.some(cliente => cliente.id === s.id) // Check if the item is selected
+
+                            return (
+                                <TouchableOpacity
+                                    key={`${s.id ?? 'key'}_${t}`}
+                                    style={tw`flex w-full flex-row py-2 px-4`}
+                                    onPress={() => {
+                                        if (isSelected) {
+                                            // Remove item from selection
+                                            setSelectedClientes(prev => prev.filter(cliente => cliente.id !== s.id))
+                                        } else {
+                                            // Add item to selection
+                                            //@ts-ignore
+                                            setSelectedClientes(prev => [...prev, s])
+                                        }
+                                    } }
+                                >
+                                    <View style={tw`flex-1 flex-row w-full items-center justify-between`}>
+                                        <>
+                                            <Text
+                                                style={tw`text-black ${isSelected ? 'font-bold' : ''}`}
+                                                numberOfLines={1}
+                                                ellipsizeMode="middle"
+                                            >
+                                                {s.comercialName}
+                                            </Text>
+                                            <View style={tw`flex items-center justify-end`}>
+                                                {isSelected ? <CircleYellow /> : <Circlegray />}
+                                            </View>
+                                        </>
+                                    </View>
+                                </TouchableOpacity>
+                            )
+                        }) : <View style={tw`flex-grow-1 w-full h-full items-center justify-center`}>
+                            <ActivityIndicator size="large" color={colorpallet.blue_orange} />
+                            <Text style={tw`font-bold text-lg mt-4`}>Cargando Clientes</Text>
+                        </View>}
+                    </ScrollView>
 
 
 
 
 
-            </Modals>
+                </Modals></>:<View style={tw`flex-1 items-center justify-center`}>
+    <ActivityIndicator size="large" color={colorpallet.blue_orange} />
+  </View>} 
+            
 
 
 

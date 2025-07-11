@@ -45,7 +45,17 @@ const headersWithCredentials = async () => {
   };
 }
 
-
+// Headers with Bearer Auth
+const headersWithBearer = async () => {
+  //Get token to Log In
+  const token = await (TokenService.getFullToken());
+ 
+  return {
+    ...defaultHeaders,
+    'Bearer': `${token?.token}`,
+    
+  };
+}
 
 
 
@@ -65,6 +75,7 @@ const AxiosHeaders = {
   headersWithCredentials,
   headersWithCredentialsFile,
   header,
+  headersWithBearer,
 
   headerNormal,
 

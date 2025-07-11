@@ -52,6 +52,29 @@ class ClientesService {
     }
 
   }
+
+
+  async getallData():Promise<any| Error>{
+
+    try {
+      const response = await ApiService.api.get(`mobile/extinguishers/technician`, {
+        headers: await AxiosHeaders.headersWithCredentials(),
+        validateStatus:(status)=>{
+          return status>=200 && status<=500
+
+        }
+      });
+
+      return response.data;
+    } catch (error) {
+      return error as Error; // Return null in case of an error
+    }
+
+
+  }
+
+
+
 }
 
 const singleton = new ClientesService();

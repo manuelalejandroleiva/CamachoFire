@@ -119,5 +119,13 @@ export const useAuth = () => {
     };
 
 
-    return { handleAuth, showToast }
+    const closeSession=async()=>{
+        const remove=await TokenService.removeToken()
+        navigates('Login')
+
+
+    }
+
+
+    return { handleAuth, showToast,closeSession }
 }
