@@ -35,6 +35,17 @@ export const Sucursales = sqliteTable('sucursales', {
 })
 
 
+export const Rutas=sqliteTable('rutas',{
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    name:text('route_name').notNull(),
+    fecha:text('fecha').notNull(),
+    offices_visit:integer('oficinas_visit').notNull(),
+    route_type:text('tipo_ruta').notNull(),
+    taller:text('taller').notNull(),
+
+})
+
+
 export const Extintores = sqliteTable('Extintores', {
     id: integer('id').primaryKey({ autoIncrement: true }),
     description: text('description').notNull(),
@@ -73,6 +84,9 @@ export type Clientes = typeof Clientes.$inferSelect
 
 export type SucursalesInsert = typeof Sucursales.$inferInsert
 export type Sucursales = typeof Sucursales.$inferSelect
+
+export type RutasInsert = typeof Rutas.$inferInsert
+export type Rutas = typeof Rutas.$inferSelect
 
 
 export type ExtintoresInsert = typeof Extintores.$inferInsert

@@ -29,8 +29,8 @@ const Login = ({ navigation }: any) => {
 
   const [isSecureEntry, setIsSecureEntry] = useState(true);
   const userData = {
-    email: useFieldControl<string>("SUPERUSER", []),
-    password: useFieldControl<string>("superuser", []),
+    email: useFieldControl<string>("eduardos", []),
+    password: useFieldControl<string>("12345678", []),
     error: useFieldControl<boolean>(false, [])
   };
 

@@ -116,91 +116,82 @@ export const useClientes = () => {
   
     if (isSearching) return;
   
-    setLoading(true);
     const limit = 20;
     const startIndex = (page - 1) * limit;
   
+    setLoading(true);
+  
     try {
-      setLoading(true)
       const response = await ClienteService.getallData();
-      if (response instanceof Error) throw response;
-  
-      const clientData = response;
-  
-      if (typeof clientData.msg === 'string' && clientData.msg.includes('Error')) {
-        showToast(clientData.error ?? 'Error desconocido', 'danger');
+      if (response instanceof Error || response?.msg?.includes('Error')) {
+        showToast(response?.error ?? 'Error desconocido', 'danger');
         return;
       }
   
-      const fetchedClientes: Data = clientData.data;
+      const { clients, extinguisherRoutes }: Data = response.data;
   
-      // Obtener clientes existentes
-      const existingClients = await dri.select().from(schema.Clientes).execute();
-      const existingClientIds = existingClients.map(c => c.clientes_id);
+      await insertNuevosClientes(clients);
+      await insertNuevasRutas(extinguisherRoutes);
   
-      // Filtrar clientes nuevos
-      const nuevosClientesRaw = fetchedClientes.clients.filter(client =>
-        !existingClientIds.includes(client.id)
-      );
-  
-      if (nuevosClientesRaw.length > 0) {
-        const nuevosClientes_reduced = nuevosClientesRaw.map(client => ({
-          companyName: client.companyName,
-          comercialName: client.comercialName,
-          clientes_id: client.id,
-          contactName: '',
-          sucursales: fetchedClientes.offices.filter(x => x.id === client.id).length,
-        }));
-  
-        const cliente_insert = await dri
-          .insert(schema.Clientes)
-          .values(nuevosClientes_reduced)
-          .returning({ id: schema.Clientes.id })
-          .execute();
-  
-        // Obtener sucursales existentes para evitar duplicados
-        const existingSucursales = await dri.select().from(schema.Sucursales).execute();
-        const existingSucursalIds = new Set(existingSucursales.map(s => s.sucursal_id));
-  
-        for (let i = 0; i < nuevosClientesRaw.length; i++) {
-          const cliente = nuevosClientesRaw[i];
-          const clienteId = cliente_insert[i]?.id ?? null;
-  
-          const sucursales = fetchedClientes.offices
-            .filter(s => s.id === cliente.id)
-            .map(s => ({
-              company_name: String(s.companyName || ""),
-              description: String(s.companyName || ""),
-              matriz: s.parentOffice == null || s.parentOffice === false ? "No" : "Sí",
-              sucursal_id: s.id,
-              extintores_sucursal: 0,
-              sucursales_clientes: clienteId,
-            }));
-  
-          const sucursalesToInsert = sucursales.filter(s => !existingSucursalIds.has(s.sucursal_id));
-  
-          if (sucursalesToInsert.length > 0) {
-            await dri.insert(schema.Sucursales).values(sucursalesToInsert).execute();
-          }
-        }
-      }
-  
-      // Paginación local opcional (para mostrar en UI)
       const localClientes = await dri.select().from(schema.Clientes).execute();
       const slicedClientes = localClientes.slice(startIndex, startIndex + limit);
+      
       //@ts-ignore
-      setClientes(slicedClientes );
+      setClientes(slicedClientes);
       //@ts-ignore
       setCopyClientes(slicedClientes);
       setHasMore(slicedClientes.length === limit);
-      setLoading(false)
     } catch (error) {
-      console.error(error);
-      setLoading(false)
+      console.error("Error al obtener clientes:", error);
     } finally {
       setLoading(false);
     }
-  }, [page, db, isSearching]);
+  }, [page, db]);
+  
+  // Helpers
+  const insertNuevosClientes = async (fetchedClients: any[]) => {
+    const existing = await dri.select().from(schema.Clientes).execute();
+    const existingIds = new Set(existing.map(c => c.clientes_id));
+  
+    const nuevos = fetchedClients.filter(c => !existingIds.has(c.id))
+      .map(c => ({
+        companyName: c.companyName,
+        comercialName: c.comercialName,
+        clientes_id: c.id,
+        contactName: '',
+        sucursales: 0,
+      }));
+  
+    if (nuevos.length)
+      await dri.insert(schema.Clientes).values(nuevos).returning({ id: schema.Clientes.id }).execute();
+  };
+  
+  const insertNuevasRutas = async (fetchedRoutes: any[]) => {
+    const existing = await dri.select().from(schema.Rutas).execute();
+    const existingIds = new Set(existing.map(r => r.name));
+  
+    const nuevos = fetchedRoutes
+      .filter(r => !existingIds.has(r.name)) // Usa r.code para verificar duplicado
+      .map(r => ({
+        name: r.code, // Coincide con lo que se usa para la verificación
+        fecha: r.openedAt instanceof Date ? r.openedAt.toISOString() : r.openedAt ?? '',
+        offices_visit: 0,
+        route_type: r.type,
+        taller: r.workshop?.name ?? ''
+      }));
+
+      
+  
+    if (nuevos.length) {
+      await dri
+        .insert(schema.Rutas)
+        .values(nuevos)
+        .returning({ id: schema.Rutas.id })
+        .execute();
+    }
+  };
+  
+  
   
 
 

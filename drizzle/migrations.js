@@ -22,6 +22,7 @@ import m0019 from './0019_strange_ken_ellis.sql';
 import m0020 from './0020_brainy_exodus.sql';
 import m0021 from './0021_violet_sleeper.sql';
 import m0022 from './0022_eminent_phantom_reporter.sql';
+import m0023 from './0023_puzzling_slapstick.sql';
 
   export default {
     journal,
@@ -46,7 +47,8 @@ m0018,
 m0019,
 m0020,
 m0021,
-m0022
+m0022,
+m0023
     }
   }
   

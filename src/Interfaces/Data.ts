@@ -238,6 +238,7 @@ export interface Office {
     phone:        string;
     email:        string;
     parentOffice: boolean;
+    clients_idclient:number;
     lat:          string;
     lon:          string;
     epp:          null;
