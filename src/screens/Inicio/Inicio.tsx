@@ -34,7 +34,7 @@ const Inicio = () => {
     const search = {
         search: useFieldControl<string>('')
     }
-    const { clientes, searchClientesSU, loadMoreClientes, addClientesLocal,loading } = useClientes()
+    const { clientes, searchClientesSU, loadMoreClientes, addClientesLocal, loading } = useClientes()
     const [selectedClientes, setSelectedClientes] = useState<CompanyData[]>([]);
 
 
@@ -85,7 +85,7 @@ const Inicio = () => {
 
 
         }])
-    const [cliente, setCliente] = useState<Partial<CompanyData>>();
+
 
 
     const saveClientesDatabaseLocal = async () => {
@@ -124,7 +124,7 @@ const Inicio = () => {
                 </TouchableOpacity>
             } />
             <Subheader msg={token?.msg} />
-           {!loading ? <><ScrollView scrollToOverflowEnabled contentContainerStyle={[tw`flex-grow-1 w-full items-center justify-start`, { zIndex: 2 }]}>
+            {!loading ? <><ScrollView scrollToOverflowEnabled contentContainerStyle={[tw`flex-grow-1 w-full items-center justify-start`, { zIndex: 2 }]}>
 
                 <View style={[tw`flex-grow-1  w-full items-center justify-start border-t rounded-t-2xl `]}>
                     <View style={tw`flex w-full items-center justify-start pt-4 `}>
@@ -250,7 +250,7 @@ const Inicio = () => {
                                             //@ts-ignore
                                             setSelectedClientes(prev => [...prev, s])
                                         }
-                                    } }
+                                    }}
                                 >
                                     <View style={tw`flex-1 flex-row w-full items-center justify-between`}>
                                         <>
@@ -278,10 +278,11 @@ const Inicio = () => {
 
 
 
-                </Modals></>:<View style={tw`flex-1 items-center justify-center`}>
-    <ActivityIndicator size="large" color={colorpallet.blue_orange} />
-  </View>} 
-            
+                </Modals></> : <View style={tw`flex-1 items-center justify-center`}>
+                <ActivityIndicator size="large" color={colorpallet.blue_orange} />
+                <Text style={tw`text-lg text-[${colorpallet.blue_orange}] font-semibold `}>Obteniendo datos</Text>
+            </View>}
+
 
 
 

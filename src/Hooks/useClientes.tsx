@@ -14,7 +14,7 @@ import { debounce, slice } from 'lodash';
 import { Client, Clients, Datum } from "../Interfaces/ClientLightInterface";
 import { ScrollView } from "react-native-gesture-handler";
 import { useAuth } from "./useAuth";
-import { Data } from "../Interfaces/Data";
+import { Data, Office } from "../Interfaces/Data";
 
 
 export const useClientes = () => {
@@ -113,29 +113,31 @@ export const useClientes = () => {
       console.error("Database is not initialized or closed");
       return;
     }
-  
+
     if (isSearching) return;
-  
+
     const limit = 20;
     const startIndex = (page - 1) * limit;
-  
+
     setLoading(true);
-  
+
     try {
       const response = await ClienteService.getallData();
       if (response instanceof Error || response?.msg?.includes('Error')) {
         showToast(response?.error ?? 'Error desconocido', 'danger');
         return;
       }
-  
-      const { clients, extinguisherRoutes }: Data = response.data;
-  
+
+      const { clients, extinguisherRoutes, offices }: Data = response.data;
+
       await insertNuevosClientes(clients);
       await insertNuevasRutas(extinguisherRoutes);
-  
+      await insertNuevasOffices(offices)
+
+
       const localClientes = await dri.select().from(schema.Clientes).execute();
       const slicedClientes = localClientes.slice(startIndex, startIndex + limit);
-      
+
       //@ts-ignore
       setClientes(slicedClientes);
       //@ts-ignore
@@ -147,12 +149,12 @@ export const useClientes = () => {
       setLoading(false);
     }
   }, [page, db]);
-  
+
   // Helpers
   const insertNuevosClientes = async (fetchedClients: any[]) => {
     const existing = await dri.select().from(schema.Clientes).execute();
     const existingIds = new Set(existing.map(c => c.clientes_id));
-  
+
     const nuevos = fetchedClients.filter(c => !existingIds.has(c.id))
       .map(c => ({
         companyName: c.companyName,
@@ -161,15 +163,15 @@ export const useClientes = () => {
         contactName: '',
         sucursales: 0,
       }));
-  
+
     if (nuevos.length)
       await dri.insert(schema.Clientes).values(nuevos).returning({ id: schema.Clientes.id }).execute();
   };
-  
+
   const insertNuevasRutas = async (fetchedRoutes: any[]) => {
     const existing = await dri.select().from(schema.Rutas).execute();
     const existingIds = new Set(existing.map(r => r.name));
-  
+
     const nuevos = fetchedRoutes
       .filter(r => !existingIds.has(r.name)) // Usa r.code para verificar duplicado
       .map(r => ({
@@ -180,8 +182,6 @@ export const useClientes = () => {
         taller: r.workshop?.name ?? ''
       }));
 
-      
-  
     if (nuevos.length) {
       await dri
         .insert(schema.Rutas)
@@ -190,9 +190,32 @@ export const useClientes = () => {
         .execute();
     }
   };
-  
-  
-  
+
+  const insertNuevasOffices = async (offices: Office[]) => {
+
+    const existing = await dri.select().from(schema.Sucursales).execute();
+    const existingIds = new Set(existing.map(c => c.company_name));
+
+    const nuevos = offices.filter(c => !existingIds.has(c.companyName))
+      .map(c => ({
+        ...c,
+        company_name: c.companyName,
+        description: c.eppDocument,
+        sucursal_id: c.id,
+        matriz: '',
+        extintores_sucursal: 0,
+        sucursales_clientes: c.clients_id,
+        contact_name: '', // si lo requiere el esquema
+      }));
+    if (nuevos.length)
+      await dri.insert(schema.Sucursales).values(nuevos).returning({ id: schema.Sucursales.id }).execute();
+
+
+
+  }
+
+
+
 
 
 
